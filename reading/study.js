@@ -210,7 +210,7 @@ function showSection(section) {
     byId(panel).hidden = panel !== section;
     byId(tab).setAttribute('aria-pressed',String(panel === section));
   }
-  if (section === 'books') { renderBooks(); if (syncedBooks) syncBooks(); }
+  if (section === 'books') renderBooks();
   if (section === 'report') renderDashboard();
   window.scrollTo(0,0);
 }
@@ -3904,17 +3904,14 @@ function answerBlanks(answer,passage,check) {
   return [count,line,actions,element('p','hint',check)];
 }
 
-const syncedBooks = Boolean(accountScope) && !guestMode;
-async function requestBooks(action) {
-  const response = await fetch('/api/reading-books', action ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(action)} : {});
-  if (!response.ok) throw new Error('단어장을 서버에서 저장하거나 불러오지 못했어요.');
-  books = await response.json();
+// 단어장은 이 기기(localStorage)에 저장하고, 로그인한 학생은 account.js 가 서버와 동기화해요.
+// 화면 위 '내 단어장'이나 '단어 저장'에서 바꾸면 여기서도 새로 읽어요.
+window.addEventListener('storage',event => {
+  if (event.key !== keys.books || guestMode) return;
+  books = read(keys.books,[{name:'기본 단어장',words:[]}]);
   selectedBook = Math.min(selectedBook,books.length - 1);
-}
-async function syncBooks(action) {
-  try { await requestBooks(action); renderBooks(); if (action && typeof notifyBooksChanged === 'function') notifyBooksChanged(); return true; }
-  catch (error) { notify(error.message); return false; }
-}
+  renderBooks();
+});
 function renderBooks() {
   options('book',books.map(({name},i) => [name,i]),selectedBook);
   options('destination',books.map(({name},i) => [name,i]));
@@ -3933,10 +3930,6 @@ function renderBooks() {
     remove.type = 'button';
     remove.setAttribute('aria-label',english + ' 삭제');
     remove.onclick = async () => {
-      if (syncedBooks) {
-        if (await syncBooks({type:'remove',name:books[selectedBook].name,word:[english,korean]})) notify('단어장에서 삭제했어요.');
-        return;
-      }
       books[selectedBook].words.splice(index,1);
       if (store(keys.books,books)) notify('단어장에서 삭제했어요.');
       renderBooks();
@@ -4061,10 +4054,6 @@ byId('save').onclick = async () => {
     notify('이미 단어장에 있는 표현이에요.');
     return;
   }
-  if (syncedBooks) {
-    if (await syncBooks({type:'add',name:book.name,word:[english,meaning,audio]})) { notify('단어장에 추가했어요.'); closeWord(true); }
-    return;
-  }
   book.words.push([english,meaning,audio]);
   if (!store(keys.books,books)) {
     book.words.pop();
@@ -4079,10 +4068,6 @@ byId('create').onsubmit = async event => {
   if (!name) return;
   if (books.some(book => book.name === name)) {
     notify('이미 같은 이름의 단어장이 있어요.');
-    return;
-  }
-  if (syncedBooks) {
-    if (await syncBooks({type:'create',name})) { byId('name').value = ''; notify('새 단어장을 만들었어요.'); }
     return;
   }
   books.push({name,words:[]});
@@ -4104,6 +4089,5 @@ if (new URLSearchParams(location.search).has('embedded')) {
 }
 mountPassageRanges();
 renderBooks();
-if (syncedBooks) syncBooks();
 bookmark();
 openPassage(false);
