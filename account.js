@@ -89,12 +89,22 @@ if (report) {
   showReport();
 }
 
+const mainBook = '기본 단어장';
+
+function notifyBooksChanged() {
+  if (window.parent === window) window.dispatchEvent(new Event('midterm-books-changed'));
+  else window.parent.postMessage('midterm-books-changed', location.origin);
+}
+
+async function saveAccountWord(english, korean = '', name = mainBook) {
+  await accountRequest('reading-books', {type:'add',name,word:[english.trim(),korean.trim()]});
+  notifyBooksChanged();
+}
+
 function addStudentAccount(name) {
   const panel = document.createElement('details');
   panel.className = 'wordbook';
-  panel.innerHTML = `<summary>내 단어장</summary>
-    <form><label>저장할 단어 <input name="word" class="field" required maxlength="100"></label> <button>저장</button></form>
-    <ul></ul>`;
+  panel.innerHTML = '<summary>내 단어장</summary><form><label>영어 <input name="word" class="field" required maxlength="100"></label> <label>뜻 <input name="meaning" class="field" maxlength="300"></label> <label>단어장 <select name="book"></select></label> <button>저장</button></form><div class="saved-account-words"></div>';
   const form = panel.querySelector('form');
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
@@ -103,38 +113,107 @@ function addStudentAccount(name) {
   const signOut = document.createElement('button');
   signOut.textContent = '로그아웃';
   signOut.onclick = () => logout().catch(error => { status.textContent = error.message; });
+  let refresh = 0;
 
   async function loadWords() {
-    const words = await accountRequest('words');
-    const items = words.map(word => {
-      const row = document.createElement('li');
-      const remove = document.createElement('button');
-      remove.textContent = '삭제';
-      remove.setAttribute('aria-label', word + ' 삭제');
-      remove.onclick = () => changeWord({ word, remove: true });
-      row.append(word + ' ', remove);
-      return row;
+    const request = ++refresh;
+    const books = await accountRequest('reading-books');
+    if (request !== refresh) return;
+    const select = form.elements.book;
+    const selected = select.value;
+    select.replaceChildren(...books.map(book => new Option(book.name,book.name)));
+    if (books.some(book => book.name === selected)) select.value = selected;
+    const groups = books.map(book => {
+      const group = document.createElement('section');
+      const title = document.createElement('h3');
+      title.textContent = book.name;
+      const list = document.createElement('ul');
+      for (const [word, meaning] of book.words) {
+        const row = document.createElement('li');
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = '삭제';
+        remove.setAttribute('aria-label', word + ' 삭제');
+        remove.onclick = async () => {
+          try {
+            await accountRequest('reading-books',{type:'remove',name:book.name,word:[word,meaning]});
+            await loadWords();
+            status.textContent = '단어를 삭제했습니다.';
+          } catch (error) { status.textContent = error.message; }
+        };
+        row.append(word + (meaning ? ' · ' + meaning : '') + ' ', remove);
+        list.append(row);
+      }
+      group.append(title,list);
+      return group;
     });
-    panel.querySelector('ul').replaceChildren(...items);
+    panel.querySelector('.saved-account-words').replaceChildren(...groups);
   }
-  async function changeWord(data) {
-    try {
-      await accountRequest('words', data);
-      await loadWords();
-      status.textContent = data.remove ? '단어를 삭제했습니다.' : '단어를 저장했습니다.';
-    } catch (error) {
-      status.textContent = error.message;
-    }
-  }
-  panel.addEventListener('toggle', () => {
+  function refreshOpenBook() {
     if (panel.open) loadWords().catch(error => { status.textContent = error.message; });
+  }
+  panel.addEventListener('toggle', refreshOpenBook);
+  window.addEventListener('midterm-books-changed', refreshOpenBook);
+  window.addEventListener('message', event => {
+    const frame = accountElement('content').querySelector('iframe');
+    if (event.origin === location.origin && frame?.contentWindow === event.source && event.data === 'midterm-books-changed') refreshOpenBook();
   });
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    await changeWord({ word: new FormData(form).get('word') });
+    const {word,meaning,book} = Object.fromEntries(new FormData(form));
+    try {
+      await saveAccountWord(word,meaning,book || mainBook);
+      form.elements.word.value = '';
+      form.elements.meaning.value = '';
+      status.textContent = '단어를 저장했습니다.';
+    } catch (error) { status.textContent = error.message; }
   });
   panel.append(status);
-  document.querySelector('header').append(user, signOut, panel);
+  document.querySelector('header').append(user,signOut,panel);
+  installWordCollector();
+}
+
+function installWordCollector() {
+  const launcher = document.createElement('button');
+  launcher.type = 'button';
+  launcher.className = 'word-collector-launch';
+  launcher.textContent = '단어 저장';
+  const dialog = document.createElement('dialog');
+  dialog.className = 'word-collector';
+  dialog.innerHTML = '<form><p><label>영어 단어 또는 표현 <input name="term" maxlength="100" required></label></p><p><label>뜻 <input name="meaning" maxlength="300"></label></p><button type="submit">내 단어장에 저장</button> <button type="button">닫기</button><p role="status"></p></form>';
+  const form = dialog.querySelector('form');
+  const status = dialog.querySelector('[role=status]');
+  let selected = '';
+  document.addEventListener('selectionchange', () => {
+    if (dialog.open) return;
+    const selection = window.getSelection()?.toString().trim().replace(/\s+/g,' ');
+    if (selection) selected = selection.length <= 100 ? selection : '';
+  });
+  const open = term => {
+    form.reset();
+    form.elements.term.value = term || selected;
+    selected = '';
+    status.textContent = '';
+    if (!dialog.open) dialog.showModal();
+  };
+  launcher.onclick = () => open();
+  document.addEventListener('midterm-select-word', event => { selected = event.detail; });
+  window.addEventListener('message', event => {
+    const frame = accountElement('content').querySelector('iframe');
+    if (event.origin === location.origin && frame?.contentWindow === event.source && event.data?.type === 'midterm-word-selection' && typeof event.data.text === 'string' && event.data.text.length <= 100) selected = event.data.text;
+  });
+  form.querySelector('[type=button]').onclick = () => dialog.close();
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const submit = form.querySelector('[type=submit]');
+    submit.disabled = true;
+    try {
+      await saveAccountWord(form.elements.term.value,form.elements.meaning.value);
+      status.textContent = '단어장에 저장했습니다.';
+    } catch (error) { status.textContent = error.message; }
+    finally { submit.disabled = false; }
+  };
+  document.body.append(launcher,dialog);
 }
 
 function trackStudy(getCategory) {

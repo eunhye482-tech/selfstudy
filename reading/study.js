@@ -210,7 +210,7 @@ function showSection(section) {
     byId(panel).hidden = panel !== section;
     byId(tab).setAttribute('aria-pressed',String(panel === section));
   }
-  if (section === 'books') renderBooks();
+  if (section === 'books') { renderBooks(); if (syncedBooks) syncBooks(); }
   if (section === 'report') renderDashboard();
   window.scrollTo(0,0);
 }
@@ -3912,7 +3912,7 @@ async function requestBooks(action) {
   selectedBook = Math.min(selectedBook,books.length - 1);
 }
 async function syncBooks(action) {
-  try { await requestBooks(action); renderBooks(); return true; }
+  try { await requestBooks(action); renderBooks(); if (action && typeof notifyBooksChanged === 'function') notifyBooksChanged(); return true; }
   catch (error) { notify(error.message); return false; }
 }
 function renderBooks() {

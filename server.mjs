@@ -85,7 +85,17 @@ function addStudyTime(name, category, start, end) {
 
 function readingBooks(name) {
   const row = get('SELECT content FROM reading_books WHERE name = ?', name);
-  return row ? JSON.parse(row.content) : [{ name: '기본 단어장', words: [] }];
+  const books = row ? JSON.parse(row.content) : [{ name: '기본 단어장', words: [] }];
+  const legacy = all('SELECT word FROM words WHERE name = ?', name);
+  if (legacy.length) {
+    const [first] = books;
+    for (const { word } of legacy) {
+      if (!books.some(book => book.words.some(([term]) => term.toLowerCase() === word.toLowerCase()))) first.words.push([word,'',null]);
+    }
+    sql('INSERT OR REPLACE INTO reading_books VALUES (?, ?)', name, JSON.stringify(books));
+    sql('DELETE FROM words WHERE name = ?', name);
+  }
+  return books;
 }
 
 function changeReadingBooks(res, name, { type, name: bookName, word }) {
@@ -96,7 +106,7 @@ function changeReadingBooks(res, name, { type, name: bookName, word }) {
     if (typeof bookName !== 'string' || !bookName.trim() || bookName.length > 30 || books.length >= 100) return error();
     if (!book) books.push({ name: bookName.trim(), words: [] });
   } else {
-    if (!book || !Array.isArray(word) || !word.slice(0,2).every(value => typeof value === 'string' && value.trim() && value.length <= 300) || word.length < 2) return error();
+    if (!book || !Array.isArray(word) || typeof word[0] !== 'string' || !word[0].trim() || word[0].length > 100 || typeof word[1] !== 'string' || word[1].length > 300) return error();
     const [english, korean, audio] = word;
     const matches = ([term, meaning]) => term.toLowerCase() === english.toLowerCase() && meaning === korean;
     if (type === 'remove') book.words = book.words.filter(entry => !matches(entry));
@@ -104,7 +114,9 @@ function changeReadingBooks(res, name, { type, name: bookName, word }) {
       if (book.words.length >= 5000) return error();
       const audioId = Number.isSafeInteger(audio) && audio > 0 ? audio
         : typeof audio === 'string' && /^\/2\/audio\/\d+\.mp3$/.test(audio) ? audio : null;
-      if (!book.words.some(matches)) book.words.push([english,korean,audioId]);
+      const existing = book.words.find(([term, meaning]) => term.toLowerCase() === english.toLowerCase() && (meaning === korean || !meaning || !korean));
+      if (!existing) book.words.push([english,korean,audioId]);
+      else if (!existing[1] && korean) existing.splice(0,3,english,korean,audioId);
     } else return error();
   }
   sql('INSERT OR REPLACE INTO reading_books VALUES (?, ?)', name, JSON.stringify(books));
@@ -163,17 +175,6 @@ async function api(req, res, url, session, now) {
   if (session.role !== 'student') return json(res, 403, { error: '학생 계정이 필요합니다.' });
   if (path === '/api/reading-books' && req.method === 'GET') return json(res, 200, readingBooks(session.name));
   if (path === '/api/reading-books' && post) return changeReadingBooks(res, session.name, await readBody(req));
-  if (path === '/api/words' && req.method === 'GET') {
-    return json(res, 200, all('SELECT word FROM words WHERE name = ? ORDER BY word', session.name).map(row => row.word));
-  }
-  if (path === '/api/words' && post) {
-    const { word, remove } = await readBody(req);
-    const term = typeof word === 'string' ? word.trim().normalize('NFC') : '';
-    if (!term || term.length > 100 || /[\r\n]/.test(term)) return json(res, 400, { error: '단어를 100자 이내로 입력하세요.' });
-    if (remove === true) sql('DELETE FROM words WHERE name = ? AND word = ?', session.name, term);
-    else sql('INSERT OR IGNORE INTO words VALUES (?, ?)', session.name, term);
-    return json(res, 200, {});
-  }
   if (path === '/api/study' && post) {
     const { category, tab } = await readBody(req);
     if (typeof tab !== 'string' || !/^[a-z0-9-]{16,64}$/i.test(tab) || (category !== null && !categories.includes(category))) {
@@ -205,7 +206,7 @@ function serveFile(req, res, pathname, session) {
   }
   if (session?.role === 'student' && extname(file) === '.html') {
     const scope = tokenHash('account:' + session.name);
-    const bridge = /^\/grade[123]\/index\.html$/.test(pathname) ? '<script src="/account.js"></script>' : '<script src="/study-frame.js" defer></script>';
+    const bridge = /^\/grade[123]\/index\.html$/.test(pathname) ? '<script src="/account.js"></script><link rel="stylesheet" href="/wordbook.css">' : '<script src="/account.js" defer></script><script src="/study-frame.js" defer></script>';
     const html = readFileSync(file, 'utf8').replace(/<head\b[^>]*>/i, head => head + '<meta name="midterm-account" content="' + scope + '">' + bridge);
     res.writeHead(200, { 'Content-Type': type, 'Content-Length': Buffer.byteLength(html) });
     return res.end(req.method === 'HEAD' ? undefined : html);
@@ -242,7 +243,7 @@ createServer(async (req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return res.writeHead(405).end();
     const redirect = target => res.writeHead(302, { Location: target }).end();
     if (path === '/' || path === '/index.html') return redirect(session?.role === 'teacher' ? '/teacher.html' : session ? '/grade1/' : '/login.html');
-    if (['/login.html', '/account.js', '/listening.css'].includes(path)) return serveFile(req, res, path);
+    if (['/login.html', '/account.js', '/listening.css', '/study-theme.css', '/wordbook.css'].includes(path)) return serveFile(req, res, path);
     if (path === '/teacher.html') {
       return session?.role === 'teacher' ? serveFile(req, res, path) : redirect('/');
     }

@@ -1,0 +1,13 @@
+:is([data-subject=grammar],[data-study-theme=grammar]){--subject:#9f283b;--subject-soft:#fce8eb;--subject-line:#e9b2bb}
+:is([data-subject=reading],[data-study-theme=reading]){--subject:#176044;--subject-soft:#e8f5ed;--subject-line:#a9d5bd}
+:is([data-subject=speaking],[data-study-theme=speaking]){--subject:#755000;--subject-soft:#fff4cc;--subject-line:#e0b736}
+:is([data-subject=writing],[data-study-theme=writing]){--subject:#934009;--subject-soft:#fff0e3;--subject-line:#efb783}
+:is([data-subject=listening],[data-study-theme=listening]){--subject:#1555a0;--subject-soft:#e8f2ff;--subject-line:#aacaf1}
+:is([data-subject=mock],[data-study-theme=mock]){--subject:#584284;--subject-soft:#f1ebff;--subject-line:#c6b7e4}
+html[data-study-theme] body{background:var(--subject-soft)}
+html[data-study-theme] header{border-top:5px solid var(--subject);background:var(--subject-soft);color:var(--subject)}
+html[data-study-theme] header :is(.brand,h1,h2){color:var(--subject)}
+html[data-study-theme] :is(nav button[aria-pressed=true],button.primary){background:var(--subject);border-color:var(--subject);color:#fff}
+html[data-study-theme] :is(.overview,.toolbar,.report-table){border-color:var(--subject-line)}
+html[data-study-theme] .overview summary{color:var(--subject)}
+html[data-study-theme=grammar] header{border-top-color:#9f283b}
