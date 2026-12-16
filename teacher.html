@@ -1,18 +1,305 @@
 <!doctype html>
 <html lang="ko">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>교사용 학습 기록</title>
-<link rel="stylesheet" href="/listening.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>선생님 화면 · 학습 기록</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,sans-serif;background:#eef3f8;color:#172b45}
+header{background:#142b48;color:#fff;padding:18px max(16px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:21px}
+main{max-width:1100px;margin:auto;padding:18px}
+.panel{background:#fff;border:1px solid #dce4ee;border-radius:12px;padding:18px;margin-bottom:16px;overflow-x:auto}
+h2{margin:0 0 12px;font-size:18px}h3{margin:14px 0 8px;font-size:16px}
+button{font:inherit;border:1px solid #c4d0e0;background:#fff;color:#173454;padding:7px 12px;border-radius:8px;cursor:pointer}
+button.primary{background:#1768bb;color:#fff;border-color:#1768bb;font-weight:700}
+button.danger{color:#b42318;border-color:#f0b8b2}
+header button{background:#294665;color:#fff;border-color:#45617e}
+header button.active{background:#fff;color:#173454}
+input,textarea{font:inherit;padding:8px;border:1px solid #b9c9da;border-radius:8px}
+textarea{width:100%;min-height:110px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{border-bottom:1px solid #e3e9f0;padding:7px 8px;text-align:center;white-space:nowrap}
+th{background:#f3f6fa;font-weight:600;font-size:14px}
+td:first-child,th:first-child{text-align:left}
+td.zero{color:#b0bccb}
+.total{font-weight:700}
+.muted{color:#66798d;font-size:13px}
+.err{color:#b42318;min-height:22px}
+.times{white-space:normal;text-align:left;font-size:13px;color:#344d68}
+details{border-top:1px solid #e3e9f0;padding:8px 0}
+summary{cursor:pointer;font-weight:600}
+#login{max-width:360px;margin:60px auto}
+#login input{width:100%;margin:6px 0 10px}
+.hidden{display:none}
+</style>
+</head>
 <body>
-  <header><h1>교사용 학습 기록</h1><button id="logout" type="button">로그아웃</button></header>
-  <main>
-    <article>
-      <label>조회 날짜 (한국 시간) <input id="report-day" type="date"></label>
-      <p id="account-status" role="status"></p>
-      <div class="report-scroll"><table id="report"></table></div>
-    </article>
-  </main>
-  <script src="/account.js"></script>
+<header><h1>선생님 화면</h1><nav class="row hidden" id="tabs"><button data-tab="report" class="active">학습 기록</button><button data-tab="students">학생 관리</button><button id="out">나가기</button></nav></header>
+<main>
+  <form id="login" class="panel">
+    <h2>선생님 로그인</h2>
+    <label for="tpw">선생님 비밀번호</label>
+    <input id="tpw" type="password" autocomplete="current-password" required>
+    <button class="primary" type="submit">들어가기</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+
+  <section id="report" class="hidden">
+    <div class="panel">
+      <div class="row">
+        <label>시작 <input type="date" id="from"></label>
+        <label>끝 <input type="date" id="to"></label>
+        <button class="primary" id="show">보기</button>
+        <button data-range="0">오늘</button><button data-range="6">최근 7일</button><button data-range="29">최근 30일</button>
+      </div>
+      <p class="muted">시간은 학생이 그 메뉴를 열어 두고 실제로 화면을 조작하거나 소리를 듣는 동안만 셉니다. 5분 넘게 아무 조작이 없거나 다른 앱으로 나가면 세지 않아요. 날짜와 시각은 한국 시간입니다.</p>
+      <div class="err" id="reportErr"></div>
+      <div id="summary"></div>
+    </div>
+    <div class="panel"><h2>학생별 날짜별 기록</h2><div id="detail" class="muted">위에서 기간을 고르고 '보기'를 누르세요.</div></div>
+  </section>
+
+  <section id="students" class="hidden">
+    <div class="panel">
+      <h2>학생 추가</h2>
+      <p class="muted">이름이 학생의 아이디입니다. 비밀번호는 4자 이상. 이미 있는 이름을 넣으면 그 학생의 비밀번호가 바뀌어요.</p>
+      <div class="row"><input id="newName" placeholder="이름" maxlength="40"><input id="newPw" placeholder="비밀번호"><button class="primary" id="add">추가</button></div>
+      <h3>여러 명 한꺼번에</h3>
+      <p class="muted">한 줄에 한 명씩 <b>이름,비밀번호</b> 로 적으세요.</p>
+      <textarea id="bulk" placeholder="김민준,1234&#10;이서연,5678"></textarea>
+      <div class="row"><button class="primary" id="addBulk">모두 추가</button></div>
+      <div class="err" id="studentErr"></div>
+    </div>
+    <div class="panel"><h2>학생 목록</h2><div id="list"></div></div>
+    <div class="panel">
+      <h2>선생님 비밀번호 변경</h2>
+      <div class="row"><input id="newTpw" type="password" placeholder="새 비밀번호 (6자 이상)" autocomplete="new-password"><button id="changeTpw">변경</button></div>
+    </div>
+  </section>
+</main>
+<script src="account/config.js?v=1"></script>
+<script>
+const cfg = window.MIDTERM_SUPABASE || {};
+const SECTIONS = ['문법', '독해', '말하기', '쓰기', '듣기', '모의고사'];
+const $ = id => document.getElementById(id);
+const KEY = 'midtermTeacher';
+let tpw = sessionStorage.getItem(KEY) || '';
+
+const MESSAGES = {
+  bad_teacher_password: '선생님 비밀번호가 맞지 않아요.',
+  too_many_attempts: '여러 번 틀려서 10분 동안 들어갈 수 없어요.',
+  bad_name: '이름을 1~40자로 적어 주세요.',
+  short_password: '비밀번호가 너무 짧아요.',
+  name_taken: '이미 같은 이름의 학생이 있어요.'
+};
+async function rpc(fn, args) {
+  if (!cfg.url || !cfg.key) throw new Error('account/config.js 에 Supabase 주소와 공개 키를 먼저 넣어 주세요.');
+  const headers = { apikey: cfg.key, 'Content-Type': 'application/json' };
+  if (cfg.key.startsWith('eyJ')) headers.Authorization = 'Bearer ' + cfg.key;
+  const res = await fetch(cfg.url.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, { method: 'POST', headers, body: JSON.stringify(args) });
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new Error((body && body.message) || ('서버 오류 ' + res.status));
+  if (body && body.error) {
+    if (body.error === 'bad_teacher_password') logoutTeacher();
+    throw new Error(MESSAGES[body.error] || body.error);
+  }
+  return body;
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function dur(sec) {
+  if (!sec) return '-';
+  const m = Math.round(sec / 60);
+  if (m < 1) return '1분 미만';
+  const h = Math.floor(m / 60);
+  return h ? h + '시간 ' + (m % 60) + '분' : m + '분';
+}
+const dayFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' });
+const timeFmt = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false });
+const fullFmt = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+function dayOf(d) { return dayFmt.format(d); }
+function daysAgo(n) { return dayOf(new Date(Date.now() - n * 86400000)); }
+function weekday(day) { return '일월화수목금토'[new Date(day + 'T00:00:00+09:00').getUTCDay()]; }
+
+// ---------------------------------------------------------------- 로그인
+function enter() {
+  $('login').classList.add('hidden');
+  $('tabs').classList.remove('hidden');
+  showTab('report');
+  setRange(6);
+  loadReport();
+}
+function logoutTeacher() {
+  tpw = '';
+  sessionStorage.removeItem(KEY);
+  $('login').classList.remove('hidden');
+  $('tabs').classList.add('hidden');
+  $('report').classList.add('hidden');
+  $('students').classList.add('hidden');
+}
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  $('loginErr').textContent = '';
+  try {
+    tpw = $('tpw').value;
+    await rpc('teacher_students', { p_tpw: tpw });
+    sessionStorage.setItem(KEY, tpw);
+    $('tpw').value = '';
+    enter();
+  } catch (ex) {
+    logoutTeacher();
+    $('loginErr').textContent = ex.message;
+  }
+};
+$('out').onclick = logoutTeacher;
+function showTab(name) {
+  for (const b of document.querySelectorAll('[data-tab]')) b.classList.toggle('active', b.dataset.tab === name);
+  $('report').classList.toggle('hidden', name !== 'report');
+  $('students').classList.toggle('hidden', name !== 'students');
+  if (name === 'students') loadStudents();
+}
+for (const b of document.querySelectorAll('[data-tab]')) b.onclick = () => showTab(b.dataset.tab);
+
+// ---------------------------------------------------------------- 학습 기록
+function setRange(n) { $('from').value = daysAgo(n); $('to').value = daysAgo(0); }
+for (const b of document.querySelectorAll('[data-range]')) b.onclick = () => { setRange(+b.dataset.range); loadReport(); };
+$('show').onclick = loadReport;
+
+async function loadReport() {
+  $('reportErr').textContent = '';
+  let from = $('from').value, to = $('to').value;
+  if (!from || !to) return;
+  if (from > to) [from, to] = [to, from];
+  try {
+    const [rep, st] = await Promise.all([
+      rpc('teacher_report', { p_tpw: tpw, p_from: from, p_to: to }),
+      rpc('teacher_students', { p_tpw: tpw })
+    ]);
+    renderReport(rep, st.students, from, to);
+  } catch (ex) { $('reportErr').textContent = ex.message; }
+}
+
+function renderReport(rep, students, from, to) {
+  // 이름 -> { day -> { section -> seconds } }, 이름 -> { day -> [접속 시각] }
+  const time = {}, access = {};
+  for (const s of students) { time[s.name] = {}; access[s.name] = {}; }
+  for (const t of rep.time) {
+    const byDay = time[t.name] ??= {};
+    (byDay[t.day] ??= {})[t.section] = t.seconds;
+  }
+  for (const a of rep.access) {
+    const d = new Date(a.at);
+    ((access[a.name] ??= {})[dayOf(d)] ??= []).push(a);
+  }
+  const names = Object.keys(time).sort((a, b) => a.localeCompare(b, 'ko'));
+  const last = Object.fromEntries(students.map(s => [s.name, s.last_access]));
+
+  // 기간 합계
+  let h = '<h2>기간 합계 (' + from + ' ~ ' + to + ')</h2><table><thead><tr><th>학생</th>'
+    + SECTIONS.map(s => '<th>' + s + '</th>').join('') + '<th>합계</th><th>접속 일수</th><th>마지막 접속</th></tr></thead><tbody>';
+  for (const n of names) {
+    const sum = {}; let total = 0;
+    for (const sec of Object.values(time[n])) for (const [k, v] of Object.entries(sec)) { sum[k] = (sum[k] || 0) + v; total += v; }
+    const days = new Set([...Object.keys(time[n]), ...Object.keys(access[n] || {})]).size;
+    h += '<tr><td>' + esc(n) + '</td>' + SECTIONS.map(s => '<td class="' + (sum[s] ? '' : 'zero') + '">' + dur(sum[s]) + '</td>').join('')
+      + '<td class="total">' + dur(total) + '</td><td>' + days + '일</td><td>' + (last[n] ? fullFmt.format(new Date(last[n])) : '-') + '</td></tr>';
+  }
+  if (!names.length) h += '<tr><td colspan="10">학생이 없어요. \'학생 관리\'에서 추가하세요.</td></tr>';
+  $('summary').innerHTML = h + '</tbody></table>';
+
+  // 학생별 날짜별
+  let d = '';
+  for (const n of names) {
+    const days = [...new Set([...Object.keys(time[n]), ...Object.keys(access[n] || {})])].sort().reverse();
+    let total = 0;
+    for (const sec of Object.values(time[n])) for (const v of Object.values(sec)) total += v;
+    d += '<details><summary>' + esc(n) + ' <span class="muted">· ' + dur(total) + ' · ' + days.length + '일 접속</span></summary>';
+    if (!days.length) { d += '<p class="muted">이 기간에 기록이 없어요.</p></details>'; continue; }
+    d += '<table><thead><tr><th>날짜</th>' + SECTIONS.map(s => '<th>' + s + '</th>').join('') + '<th>합계</th><th>접속 시각</th></tr></thead><tbody>';
+    for (const day of days) {
+      const sec = time[n][day] || {};
+      const dt = Object.values(sec).reduce((a, b) => a + b, 0);
+      const acc = (access[n][day] || []).map(a => timeFmt.format(new Date(a.at)) + (a.kind === 'login' ? ' (로그인)' : '')).join(', ');
+      d += '<tr><td>' + day + ' (' + weekday(day) + ')</td>' + SECTIONS.map(s => '<td class="' + (sec[s] ? '' : 'zero') + '">' + dur(sec[s]) + '</td>').join('')
+        + '<td class="total">' + dur(dt) + '</td><td class="times">' + (acc || '-') + '</td></tr>';
+    }
+    d += '</tbody></table></details>';
+  }
+  $('detail').className = '';
+  $('detail').innerHTML = d || '<p class="muted">학생이 없어요.</p>';
+}
+
+// ---------------------------------------------------------------- 학생 관리
+async function loadStudents() {
+  try {
+    const { students } = await rpc('teacher_students', { p_tpw: tpw });
+    const list = $('list');
+    if (!students.length) { list.innerHTML = '<p class="muted">아직 학생이 없어요.</p>'; return; }
+    list.innerHTML = '<table><thead><tr><th>이름</th><th>마지막 접속</th><th></th></tr></thead><tbody>'
+      + students.map((s, i) => '<tr><td>' + esc(s.name) + '</td><td>' + (s.last_access ? fullFmt.format(new Date(s.last_access)) : '-') + '</td><td>'
+        + '<button data-pw="' + i + '">비밀번호 바꾸기</button> <button data-rename="' + i + '">이름 바꾸기</button> <button class="danger" data-del="' + i + '">삭제</button></td></tr>').join('')
+      + '</tbody></table>';
+    for (const b of list.querySelectorAll('[data-pw]')) b.onclick = async () => {
+      const name = students[b.dataset.pw].name;
+      const pw = prompt(name + ' 학생의 새 비밀번호 (4자 이상)');
+      if (!pw) return;
+      await act(() => rpc('teacher_set_student', { p_tpw: tpw, p_name: name, p_password: pw }), name + ' 학생의 비밀번호를 바꿨어요. 다시 로그인해야 해요.');
+    };
+    for (const b of list.querySelectorAll('[data-rename]')) b.onclick = async () => {
+      const name = students[b.dataset.rename].name;
+      const nn = prompt('새 이름', name);
+      if (!nn || nn.trim() === name) return;
+      await act(() => rpc('teacher_rename_student', { p_tpw: tpw, p_name: name, p_new_name: nn }), '이름을 바꿨어요. 학생은 새 이름으로 로그인해야 해요.');
+    };
+    for (const b of list.querySelectorAll('[data-del]')) b.onclick = async () => {
+      const name = students[b.dataset.del].name;
+      if (!confirm(name + ' 학생을 삭제할까요?\n저장된 단어장·학습 기록·시간 기록이 모두 지워지고 되돌릴 수 없어요.')) return;
+      await act(() => rpc('teacher_delete_student', { p_tpw: tpw, p_name: name }), name + ' 학생을 삭제했어요.');
+    };
+  } catch (ex) { $('studentErr').textContent = ex.message; }
+}
+async function act(fn, done) {
+  $('studentErr').textContent = '';
+  try { await fn(); if (done) alert(done); } catch (ex) { $('studentErr').textContent = ex.message; }
+  loadStudents();
+}
+$('add').onclick = async () => {
+  const name = $('newName').value.trim(), pw = $('newPw').value;
+  if (!name || !pw) { $('studentErr').textContent = '이름과 비밀번호를 모두 적어 주세요.'; return; }
+  await act(() => rpc('teacher_set_student', { p_tpw: tpw, p_name: name, p_password: pw }));
+  $('newName').value = ''; $('newPw').value = '';
+};
+$('addBulk').onclick = async () => {
+  const lines = $('bulk').value.split('\n').map(l => l.trim()).filter(Boolean);
+  const bad = [];
+  let ok = 0;
+  for (const line of lines) {
+    const i = line.search(/[,\t]/);
+    const name = i < 0 ? '' : line.slice(0, i).trim(), pw = i < 0 ? '' : line.slice(i + 1).trim();
+    try {
+      if (!name || !pw) throw new Error('형식 오류');
+      await rpc('teacher_set_student', { p_tpw: tpw, p_name: name, p_password: pw });
+      ok++;
+    } catch (ex) { bad.push(line + ' → ' + ex.message); }
+  }
+  $('studentErr').textContent = bad.length ? '추가하지 못한 줄: ' + bad.join(' / ') : '';
+  if (ok) { alert(ok + '명을 추가(또는 비밀번호 변경)했어요.'); $('bulk').value = bad.map(b => b.split(' → ')[0]).join('\n'); }
+  loadStudents();
+};
+$('changeTpw').onclick = async () => {
+  const np = $('newTpw').value;
+  if (!np) return;
+  try {
+    await rpc('teacher_change_password', { p_tpw: tpw, p_new: np });
+    tpw = np; sessionStorage.setItem(KEY, np); $('newTpw').value = '';
+    alert('선생님 비밀번호를 바꿨어요.');
+  } catch (ex) { alert(ex.message); }
+};
+
+if (tpw) rpc('teacher_students', { p_tpw: tpw }).then(enter, logoutTeacher);
+</script>
 </body>
 </html>
