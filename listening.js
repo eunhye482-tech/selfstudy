@@ -81,7 +81,7 @@ function render() {
       }
       if (middleGrammarGrade === 2 || middleGrammarGrade === 3) {
         const grammar = document.createElement('iframe');
-        grammar.src = middleGrammarGrade === 2 ? '/midterm/grammar/middle2/index.html' : '/midterm/grammar/middle3/index.html';
+        grammar.src = middleGrammarGrade === 2 ? '../grammar/middle2/index.html' : '../grammar/middle3/index.html';
         grammar.title = '중급 Level ' + middleGrammarGrade + ' 문법';
         grammar.setAttribute('allow', 'autoplay');
         grammar.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
@@ -91,7 +91,7 @@ function render() {
     }
     if (level === '고급') {
       const grammar = document.createElement('iframe');
-      grammar.src = '/midterm/grammar/high/index.html';
+      grammar.src = '../grammar/high/index.html';
       grammar.title = '고급 문법';
       grammar.setAttribute('allow', 'autoplay');
       grammar.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
@@ -130,7 +130,7 @@ function render() {
         }, mockGrade === round));
       }
       const mock = document.createElement('iframe');
-      mock.src = '/midterm/mock/' + folder + '/' + mockGrade + '/index.html' + (guestMode ? '?mode=guest' : '');
+      mock.src = '../mock/' + folder + '/' + mockGrade + '/index.html' + (guestMode ? '?mode=guest' : '');
       mock.title = level + ' 모의고사 ' + mockGrade + '회';
       mock.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
       content.append(mock);
@@ -149,7 +149,7 @@ function render() {
     content.append(heading);
     if (level === '초급' || level === '중급' || level === '고급') {
       const speaking = document.createElement('iframe');
-      speaking.src = '/midterm/speaking/index.html?v=' + SPEAKING_VERSION + '&embedded=1&level=' + encodeURIComponent(level);
+      speaking.src = '../speaking/index.html?v=' + SPEAKING_VERSION + '&embedded=1&level=' + encodeURIComponent(level);
       speaking.title = level + ' 말하기';
       speaking.allow = 'autoplay';
       speaking.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
@@ -174,7 +174,7 @@ function render() {
     }
     if (middleGrammarGrade === 2 || middleGrammarGrade === 3) {
       const writing = document.createElement('iframe');
-      writing.src = '/midterm/grammar/middle' + middleGrammarGrade + '-writing/index.html';
+      writing.src = '../grammar/middle' + middleGrammarGrade + '-writing/index.html';
       writing.title = '중급 Level ' + middleGrammarGrade + ' 영작';
       writing.setAttribute('allow', 'autoplay');
       writing.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
@@ -191,7 +191,7 @@ function render() {
     heading.textContent = '쓰기';
     content.append(heading);
     const writing = document.createElement('iframe');
-    writing.src = '/midterm/grammar/high-writing/index.html';
+    writing.src = '../grammar/high-writing/index.html';
     writing.title = '고급 영작';
     writing.setAttribute('allow', 'autoplay');
     writing.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
