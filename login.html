@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>영어 학습센터 로그인</title>
+<link rel="stylesheet" href="/listening.css">
+<body>
+  <header><h1>영어 학습센터</h1></header>
+  <main>
+    <article>
+      <h2>로그인</h2>
+      <form id="login-form">
+        <p><label>이름 <input class="field" name="name" autocomplete="username" required maxlength="80"></label></p>
+        <p><label>비밀번호 <input class="field" name="password" type="password" autocomplete="current-password" required maxlength="256"></label></p>
+        <button type="submit">로그인</button>
+        <p id="account-status" role="status"></p>
+      </form>
+    </article>
+  </main>
+  <script src="/account.js"></script>
+</body>
+</html>

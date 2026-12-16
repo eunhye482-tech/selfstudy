@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>교사용 학습 기록</title>
+<link rel="stylesheet" href="/listening.css">
+<body>
+  <header><h1>교사용 학습 기록</h1><button id="logout" type="button">로그아웃</button></header>
+  <main>
+    <article>
+      <label>조회 날짜 (한국 시간) <input id="report-day" type="date"></label>
+      <p id="account-status" role="status"></p>
+      <div class="report-scroll"><table id="report"></table></div>
+    </article>
+  </main>
+  <script src="/account.js"></script>
+</body>
+</html>
