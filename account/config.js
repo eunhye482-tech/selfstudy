@@ -3,6 +3,6 @@
 // 공개 키는 원래 웹페이지에 넣도록 만든 키라서 저장소에 올려도 괜찮아요.
 // (secret key 나 service_role 키는 절대 넣지 마세요.)
 window.MIDTERM_SUPABASE = {
-  url: '',
-  key: ''
+  url: 'https://truyjexgwprynfdlxawq.supabase.co',
+  key: 'sb_publishable_9ZaKByAZQLmdle7dsEBGTw_bRSRvrTX'
 };
