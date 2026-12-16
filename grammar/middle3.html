@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>중급 Level 3 문법 · 문장의 기초</title><style>
+:root{color-scheme:light;--navy:#142b48;--blue:#1768bb;--ink:#172b45;--muted:#52677e;--line:#d8e3ef;--pale:#eef4fa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pale);color:var(--ink);font:16px/1.6 system-ui,-apple-system,sans-serif}
+main{max-width:920px;margin:0 auto;padding:clamp(12px,3vw,32px)}
+h1{margin:.15rem 0 .35rem;font-size:clamp(1.55rem,4vw,2.3rem);line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+p{margin:.5rem 0}
+button,input{font:inherit}
+button{border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--navy);cursor:pointer;min-height:44px;padding:9px 14px}
+button:hover{border-color:var(--blue)}
+button:focus-visible,input:focus-visible{outline:3px solid #247ac7;outline-offset:2px}
+h1:focus{outline:none}
+.hero{padding:clamp(18px,4vw,34px);border-radius:16px;background:var(--navy);color:#fff}
+.hero .path,.hero .summary{color:#c9daee}
+.section-head{padding:16px;border:1px solid var(--line);background:#fff;border-radius:14px}
+.section-head h1{margin-top:.6rem}
+.summary,.path{font-size:.91rem;color:var(--muted)}
+.unit-groups{display:grid;gap:14px;margin-top:16px}
+.group,.question{padding:clamp(14px,3vw,22px);border:1px solid var(--line);background:#fff;border-radius:14px}
+.section-link{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;gap:10px;padding:12px;margin-top:8px}
+.section-link span{flex-shrink:0;font-size:.84rem;color:var(--muted)}
+.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:650}
+.question-list,.controls{display:grid;gap:12px;margin-top:14px}
+.question{min-width:0}
+.prompt-row{display:flex;gap:12px;align-items:flex-start}
+.prompt{white-space:pre-line;overflow-wrap:anywhere;margin:0}
+.number{display:grid;place-items:center;flex:none;min-width:2rem;height:2rem;padding:0 6px;border-radius:8px;background:#e8f1fb;color:var(--navy);font-weight:750;font-variant-numeric:tabular-nums}
+.choices{min-width:0;margin:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+legend{color:var(--muted);padding:0 5px;font-size:.88rem}
+.choice{display:flex;gap:9px;min-height:44px;align-items:flex-start;padding:9px 2px;border-radius:6px;cursor:pointer}
+.choice:hover{background:var(--pale)}
+.choice input{flex:none;margin-top:5px;accent-color:var(--blue)}
+.choice span{white-space:pre-line;overflow-wrap:anywhere}
+.text-answer{display:grid;gap:4px;font-size:.9rem;color:var(--muted)}
+.text-answer input{min-width:0;border:1px solid #b6c7da;border-radius:8px;min-height:44px;padding:8px 10px;color:var(--ink)}
+.question-actions,.pagination{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.feedback{border-radius:8px;margin-top:10px}
+.feedback:empty{display:none}
+.feedback:not(:empty){padding:10px 12px;background:#e8f1fb}
+.feedback.correct{background:#e5f3ec;color:#20523c}
+.feedback.incorrect{background:#fff2dd;color:#503914}
+.feedback p{margin:.35rem 0 0;overflow-wrap:anywhere}
+.concept{padding-top:6px;border-top:1px solid #e5d3ad}
+.word-bank{padding:8px 10px;background:#e8f1fb;border-radius:8px}
+.source-figure{display:block;margin:12px 0 4px;max-width:100%;height:auto}
+</style></head><body><main id="app"></main><p id="storageStatus" role="status"></p><script>
+
+function section(id,title,instructions,questions,wordBank) {
+  return {id,title,instructions,questions,wordBank};
+}
+
+function parts(prompt,answers,explanation,labels) {
+  return {prompt,fields:answers.map((value,index)=>({
+    options:null,
+    accepted:value.split('|'),
+    label:labels?.[index] || (value.endsWith("형식") ? "문장 형식" : answers.length===1 ? "답안" : "답안 "+(index+1))
+  })),explanation};
+}
+
+function fill(prompt,answer,explanation) {
+  return parts(prompt,[answer],explanation);
+}
+
+function pair(prompt,keys,explanation) {
+  const matches = [...prompt.matchAll(/\(([^(),]+),\s*([^()]+)\)/g)];
+  const answers = Array.isArray(keys) ? keys : [keys];
+  if (matches.length !== answers.length) throw Error("선택지 수: " + prompt);
+  return {prompt,fields:matches.map((m,i)=>({
+    options:[m[1],m[2]],accepted:[String(answers[i])],label:"선택 "+(i+1)
+  })),explanation};
+}
+
+function choice(prompt,options,correct,explanation) {
+  const answers = Array.isArray(correct) ? correct : [correct];
+  return {prompt,fields:[{label:"보기",options,accepted:answers.map(v=>String(v-1)),multiple:answers.length>1}],explanation};
+}
+
+function picture(prompt,answers,explanation) {
+  return {...parts(prompt,answers,explanation,["(1) 답안","(2) 답안"]),figure:true};
+}
+const diagram = "data:image/webp;base64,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";
+
+const sections = [
+  section("1-1","부가의문문 I","다음 문장의 빈칸에 알맞은 부가의문문을 쓰세요.",[
+    fill("Junho is preparing for the test, ___?","isn't he","앞이 긍정이고 be동사가 is예요. 부가의문문에는 부정형 isn't와 Junho를 가리키는 he를 써요."),
+    fill("You haven’t watched this movie yet, ___?","have you","앞이 부정인 현재완료라서 긍정형 have를 쓰고 주어는 you 그대로예요."),
+    fill("We should wear uniforms on that day, ___?","shouldn't we","긍정 조동사 should를 부정형으로 바꾸고 주어 we를 붙여요."),
+    fill("Those motorcycles aren’t cheap in Vietnam, ___?","are they","앞이 부정인 be동사 문장이므로 are를 써요. 복수 Those motorcycles는 they로 받아요."),
+    fill("Ms. Lee couldn’t use her earphones because of earache, ___?","could she","부정 조동사 couldn't는 꼬리에서 could가 돼요. Ms. Lee는 she로 받아요."),
+    fill("They had a chance to go abroad as a prize, ___?","didn't they","여기서 had는 ‘기회가 있었다’라는 일반동사의 과거형이에요. 긍정 과거 일반동사의 부가의문문에는 didn't를 써요."),
+    fill("The customers in the restaurants were very understanding, ___?","weren't they","주절의 were는 긍정이므로 weren't로 바꿔요. 복수 주어는 they예요."),
+    fill("You and I don’t have to hand in this report right now, ___?","do we","앞의 don't가 부정이므로 긍정 do를 써요. You and I에는 화자가 포함되어 we로 받아요."),
+    fill("This is Beethoven’s Symphony No. 9, ___?","isn't it","긍정형 is의 꼬리는 isn't예요. 단수 지시대명사 This는 it으로 받아요."),
+    fill("Your father doesn’t allow you to come home late, ___?","does he","부정형 doesn't 다음에는 긍정형 does를 써요. Your father는 he로 받아요.")
+  ]),
+  section("1-2","부가의문문 II","다음 문장의 빈칸에 알맞은 부가의문문을 쓰세요.",[
+    fill("Be polite when you speak to the elderly, ___?","will you|won't you","긍정 명령문 뒤에는 will you를 쓰며, 정중히 권하는 어조에서 won't you도 가능해요."),
+    fill("That’s your favorite book, ___?","isn't it","That’s는 여기서 That is예요. 긍정형 is 뒤에는 isn't, 단수 That은 it으로 받아요."),
+    fill("Let’s ask the principal what to do next, ___?","shall we","함께 하자고 제안하는 Let's 뒤에는 shall we를 써요."),
+    fill("I’m your true friend, ___?","am I not|aren't I","긍정 I am의 부가의문문은 am I not 또는 관용적인 aren't I예요."),
+    fill("You can make a decision about the matter yourself, ___?","can't you","긍정 조동사 can 뒤에서는 부정형 can't와 주어 you를 써요."),
+    fill("Let’s not waste time on Web surfing any more, ___?","shall we","Let's not도 함께 하는 행동에 대한 제안이므로 shall we를 써요."),
+    fill("There weren’t any tall buildings in the town, ___?","were there","there로 시작한 문장은 꼬리에서도 there를 유지해요. weren't가 부정이므로 were를 써요."),
+    fill("Don’t look at your phone while walking, ___?","will you","부정 명령문 Don't … 뒤에는 will you를 써요."),
+    fill("They don’t know what is important in life, ___?","do they","부가의문문은 안쪽의 is가 아니라 주절의 don't에 맞춰 do they를 써요."),
+    fill("There are several serious environmental problems, ___?","aren't there","There are가 긍정이므로 부정형 aren't와 there를 써요.")
+  ]),
+  section("1-3","간접의문문 I","다음 주어진 문장을 간접의문문으로 바꾸어 문장을 완성하세요.",[
+    fill("What does she want?\n→ Could you tell me ___?","what she wants","간접의문문은 what + 주어 + 동사예요. does를 빼고 단수 she에 맞춰 wants로 써요."),
+    fill("How did the food taste?\n→ She explained ___.","how the food tasted","how + the food + tasted 순서예요. did를 빼되 과거 시제는 tasted에 남겨요."),
+    fill("What made her so happy?\n→ Can you tell me ___?","what made her so happy","what 자체가 made의 주어예요. 주어인 의문사 뒤에는 원래 어순을 유지해요."),
+    fill("When did the tragic accident happen?\n→ Nobody knows ___.","when the tragic accident happened","when 뒤에 the tragic accident를 먼저 쓰고, did가 나타낸 과거를 happened에 옮겨요."),
+    fill("Did he get married to the English girl?\n→ Can you tell me ___?","if he got married to the English girl|whether he got married to the English girl","의문사가 없는 의문문은 if 또는 whether로 이어요. 어순을 he got married로 바꿔요."),
+    fill("Who will look after her while her parents are working?\n→ I wonder ___.","who will look after her while her parents are working","who 자체가 주어이므로 who will look after의 순서를 유지해요."),
+    fill("Why didn’t you agree with him?\n→ Please tell me ___.","why you didn't agree with him|why you did not agree with him","why 뒤는 주어 you + 부정 동사 didn't agree의 평서문 어순이에요."),
+    fill("Will my dream come true?\n→ I’d like to know ___.","if my dream will come true|whether my dream will come true","의문사가 없어서 if/whether를 붙이고 my dream will come true 순서로 써요.")
+  ]),
+  section("1-4","간접의문문 II","다음 주어진 두 문장을 연결하여 한 문장으로 바꾸어 쓰세요.",[
+    fill("Do you think? + Why did she quit school?","Why do you think she quit school?|Why do you think she quitted school?","의문사 why가 문장 맨 앞으로 가고 think 뒤는 she quit school 어순이에요. 과거형을 유지해요."),
+    fill("Do you guess? + How can you discover your hidden talents?","How do you guess you can discover your hidden talents?","how를 문장 맨 앞으로 보내고 guess 뒤는 you can discover 순서예요."),
+    fill("I want to know. + Are you the captain of the team?","I want to know if you are the captain of the team.|I want to know whether you are the captain of the team.","의문사가 없는 간접의문문이므로 if/whether 뒤에 you are 순서로 써요."),
+    fill("Do you suppose? + Where does he come from?","Where do you suppose he comes from?","where를 맨 앞으로 보내고 does 대신 단수 현재형 comes를 써요."),
+    fill("I know. + What did you do after school yesterday?","I know what you did after school yesterday.","know 뒤에서는 what을 그 자리에 두고 you did의 평서문 어순을 써요."),
+    fill("Do you believe? + When can you afford to buy the house?","When do you believe you can afford to buy the house?","when을 맨 앞으로 보내고 believe 뒤는 you can afford 순서예요."),
+    fill("Do you think? + Which is the faster way to go there?","Which do you think is the faster way to go there?","which는 is의 주어예요. 문장 맨 앞으로 보낸 뒤 do you think를 넣고 is를 이어요."),
+    fill("Do you guess? + Where did you lose your passport?","Where do you guess you lost your passport?","where를 문장 맨 앞으로 보내요. did lose는 과거형 lost로 바뀌어요.")
+  ]),
+  section("2-1","목적어 유무에 따른 동사 구분","〈보기〉에서 밑줄 친 부분에 해당하는 문장 성분의 번호를 차례대로 쓰세요. 그다음 문장의 형식을 쓰세요.",[
+    parts("[[The Sun]] [[rises]] in the east.",["①","②","1형식"],"The Sun은 주어, rises는 동사예요. in the east는 장소를 덧붙이므로 필수 성분은 주어와 동사뿐이에요."),
+    parts("[[Mr. Kim]] [[teaches]] [[English]] to us every Thursday and Friday.",["①","②","③","3형식"],"English가 teaches의 목적어예요. to us는 전치사구이므로 간접목적어 자리에 있지 않아요."),
+    parts("At first, [[I]] [[thought]] [[him]] [[honest]].",["①","②","③","⑦","5형식"],"honest는 목적어 him의 상태를 설명해요. 주어·동사·목적어·목적격 보어의 5형식이에요."),
+    parts("[[It]] [[was getting]] [[colder and colder]].",["①","②","⑥","2형식"],"get이 ‘~해지다’라는 뜻일 때 뒤의 형용사는 주어의 상태를 설명하는 주격 보어예요."),
+    parts("There [[is]] [[an old castle]] on the hill.",["②","①","1형식"],"There는 자리만 채워요. is가 동사, an old castle이 실제 주어예요."),
+    parts("[[The audience]] [[gave]] [[the lead male and female actors]] [[a big hand]].",["①","②","④","⑤","4형식"],"박수를 받은 배우들이 간접목적어, 전달한 a big hand가 직접목적어예요."),
+    parts("[[He]] [[remained]] [[calm and patient]] unlike others.",["①","②","⑥","2형식"],"remain은 상태가 계속됨을 나타내요. calm and patient는 주어 He를 설명해요."),
+    parts("[[He]] [[wanted]] [[her]] [[to do it]] instead of himself.",["①","②","③","⑦","5형식"],"want + 목적어 + to부정사에서 to do it은 her가 하기를 바라는 동작이에요.")
+  ],"① 주어 · ② 동사 · ③ 목적어 · ④ 간접목적어 · ⑤ 직접목적어 · ⑥ 주격 보어 · ⑦ 목적격 보어"),
+  section("2-2","주격 보어를 필요로 하는 불완전자동사 I","괄호 안에 들어갈 알맞은 말을 고르세요.",[
+    pair("The boy was absolutely (brilliant, brilliantly).",0,"was 뒤에서 주어가 어떤 사람인지 설명하므로 형용사 brilliant가 필요해요."),
+    pair("The weather remained (cloud, cloudy).",1,"remained 뒤에 날씨의 상태를 설명하는 형용사 cloudy를 써요."),
+    pair("You can get (tiring, tired) easily after a long walk.",1,"피로를 느끼는 쪽은 You이므로 tired를 써요. tiring은 피로를 일으키는 대상에 써요."),
+    pair("We kept (silent, silently) while Peter was talking with Sally.",0,"keep이 ‘~한 상태를 유지하다’이면 주어 상태를 말하는 형용사 silent가 와요."),
+    pair("Luckily, he became (popular, popularly) after his first performance.",0,"became 뒤에 he의 달라진 상태를 말하는 형용사 popular가 와요."),
+    pair("She can speak four languages quite (fluent, fluently).",1,"말하는 방식을 설명하므로 동사 speak를 꾸미는 부사 fluently가 필요해요."),
+    pair("The weather turned very (cold, coldly) after the rain.",0,"turn이 상태 변화를 표시하므로 날씨의 상태를 나타내는 형용사 cold가 와요."),
+    pair("I was (late, lately) for an important meeting this morning.",0,"be late for는 ‘~에 늦다’예요. lately는 ‘최근에’라는 부사예요."),
+    pair("His wound on his left thigh got (serious, seriously).",0,"got은 여기서 ‘~해졌다’예요. 상처의 상태를 설명하는 형용사 serious가 와요."),
+    pair("The pilot (calm, calmly) landed the plane during the storm.",1,"landed라는 행동의 방식을 설명하는 부사 calmly를 써요."),
+    pair("The food will go (bad, badly) if you don’t put it in the refrigerator.",0,"go bad는 ‘상하다’예요. food의 상태를 나타내는 형용사 bad를 써요."),
+    pair("His face grew (pale, palely) and he began to tremble.",0,"grew가 ‘~해졌다’라는 뜻이므로 얼굴의 상태를 설명하는 형용사 pale을 써요."),
+    pair("James (quick, quickly) shut the door.",1,"문을 닫는 속도를 설명하므로 shut을 꾸미는 부사 quickly가 와요."),
+    pair("The river ran (dry, dryly) after months without rain.",0,"run dry는 ‘말라 버리다’예요. 강의 상태를 나타내는 형용사 dry를 써요."),
+    pair("Despite his apology, she continued to treat him (cold, coldly).",1,"그를 대하는 방식을 설명하므로 treat를 꾸미는 부사 coldly를 써요.")
+  ]),
+  section("2-3","주격 보어를 필요로 하는 불완전자동사 II","괄호 안에 들어갈 알맞은 말을 고르세요.",[
+    pair("Those apples in the basket taste (good, well).",0,"맛이 어떤지를 설명하는 주격 보어가 필요해요. taste 뒤에는 형용사 good을 써요."),
+    pair("His speech sounded (strange, strangely) to me.",0,"말이 어떻게 들렸는지 주어의 성질을 말하므로 sounded 뒤에 형용사 strange를 써요."),
+    pair("She (looks, looks like) her sister.",1,"her sister는 명사구예요. ‘~처럼 보이다’의 뜻으로 명사 앞에는 looks like를 써요."),
+    pair("The cats were moving (dull, dully) along the fence.",1,"moving이라는 동작을 꾸미므로 부사 dully가 와요."),
+    pair("The cold water made me feel (freshly, fresh) and (energetic, energetically).",[1,0],"feel 뒤에서 me가 느낀 상태를 나타내므로 fresh와 energetic 둘 다 형용사예요."),
+    pair("You look (youth, young) for your age.",1,"look 뒤에는 주어의 모습이나 상태를 말하는 형용사 young이 와요. youth는 명사예요."),
+    pair("The man doesn’t feel (guilty, guiltily) about the accident.",0,"feel 뒤에는 남자의 감정을 나타내는 형용사 guilty를 써요."),
+    pair("The book in your hands seemed very (heavy, heavily).",0,"seemed의 보어는 책의 상태를 나타내는 형용사 heavy예요."),
+    pair("The Coke doesn’t sell well because it tastes too (sweetly, sweet).",1,"tastes 뒤는 음료의 맛을 말하는 자리예요. 형용사 sweet가 필요해요."),
+    pair("The Kims appear (rich, richly) but very (stingy, stingily).",[0,0],"appear가 ‘~처럼 보이다’일 때 주어를 설명하는 형용사 rich와 stingy가 필요해요."),
+    pair("The students worked (good, well) together as a team to complete the project.",1,"worked라는 행동을 꾸미므로 부사 well을 써요."),
+    pair("That (sounds, sounds like) an excellent movie!",1,"an excellent movie가 명사구이므로 sounds like로 이어야 해요."),
+    pair("Due to the traffic jam, the commute to work was (great, greatly) delayed.",1,"여기서 delayed는 지연되었다는 동사 부분이에요. 지연 정도를 설명하는 부사 greatly가 와요.")
+  ]),
+  section("2-4","주의해야 할 완전타동사","〈보기〉에서 알맞은 전치사를 골라 빈칸에 쓰세요.",[
+    fill("Cows provide us ___ milk.","with","provide A with B는 ‘A에게 B를 제공하다’예요. A가 us, B가 milk예요."),
+    fill("The newborn baby was named ___ a famous TV star.","after","be named after는 ‘~의 이름을 따서 이름이 지어지다’예요."),
+    fill("They supplied the tsunami victims ___ clothing and food.","with","supply A with B는 ‘A에게 B를 공급하다’라는 구조예요."),
+    fill("I prefer pop music ___ classical music.","to","prefer A to B는 ‘B보다 A를 더 좋아하다’예요. 비교의 전치사는 to예요."),
+    fill("I paid $500 ___ the mask and costume for Halloween.","for","pay 금액 for 물건은 ‘물건에 대해 그 금액을 지불하다’예요."),
+    fill("Her ankle injury may prevent her ___ playing in today’s game.","from","prevent A from -ing는 ‘A가 ~하지 못하게 막다’예요."),
+    fill("I’ll help you ___ your homework.","with","help 사람 with 일은 ‘사람이 그 일을 하도록 돕다’예요."),
+    fill("They named the statue ___ the angel “Gabriel.”","after","name A after B는 ‘B의 이름을 따 A의 이름을 짓다’예요."),
+    fill("Could you help me ___ this suitcase?","with","help 사람 with 대상은 그 대상과 관련된 일을 돕는다는 표현이에요."),
+    fill("My sister prefers winter ___ summer because she can’t stand hot weather.","to","prefer A to B 구조에서 더 좋아하는 winter를 먼저 쓰고 to로 summer를 이어요."),
+    fill("I prefer being an early bird ___ being a night owl.","to","prefer A to B에서 A와 B에 동명사구가 들어가도 가운데 전치사는 to예요."),
+    fill("Did you pay a lot of money ___ that dress?","for","pay money for 물건은 ‘물건값으로 돈을 내다’예요.")
+  ],"after · for · from · to · with")
+];
+
+sections.push(
+  section("2-5","두 개의 목적어를 필요로 하는 동사","다음 4형식 문장을 3형식 문장으로 바꾸어 쓰세요.",[
+    fill("My wife’s full support gave me strength.","My wife's full support gave strength to me.","give는 받는 대상 앞에 to를 써요. 직접목적어 strength를 먼저 놓아요."),
+    fill("He teaches the children English speaking and writing.","He teaches English speaking and writing to the children.","teach는 배우는 대상 앞에 to를 써요. 가르치는 내용이 먼저예요."),
+    fill("They didn’t ask me anything.","They didn't ask anything of me.|They did not ask anything of me.","ask는 이 구조에서 ask + 직접목적어 + of + 사람의 어순을 써요."),
+    fill("I bought my friend an ice cream cone and a soft drink.","I bought an ice cream cone and a soft drink for my friend.","buy는 누군가를 위해 사는 동작이에요. 산 물건을 먼저 놓고 for my friend를 붙여요."),
+    fill("Can you tell us the reason for your decision?","Can you tell the reason for your decision to us?","tell 뒤에 전달하는 내용을 먼저 놓고, 말해 주는 상대 앞에 to를 써요."),
+    fill("The machine will make you different types of cookies.","The machine will make different types of cookies for you.","make는 누군가를 위해 만드는 뜻이므로 만들어지는 물건 뒤에 for + 사람을 붙여요."),
+    fill("Would you do me a favor?","Would you do a favor for me?","do someone a favor는 do a favor for someone으로 바꿀 수 있어요."),
+    fill("The instructor showed me how to snowboard.","The instructor showed how to snowboard to me.","show는 보여 주는 내용을 먼저 쓰고 받는 사람 앞에 to를 써요."),
+    fill("The gentleman found me my diamond necklace.","The gentleman found my diamond necklace for me.","find는 누군가를 위해 찾아 주는 문장이므로 직접목적어 뒤에 for를 써요."),
+    fill("A customer wrote the manager a thank-you email.","A customer wrote a thank-you email to the manager.","write의 메일을 받는 상대는 to the manager로 써요.")
+  ]),
+  section("2-6","목적격 보어를 필요로 하는 동사 I","괄호 안에 들어갈 알맞은 말을 고르세요.",[
+    pair("Did you find the novel (interest, interesting)?",1,"find 뒤의 형용사 interesting은 소설이 어떤지 설명하는 목적격 보어예요."),
+    pair("She asked us (come, to come) over to her house the other day.",1,"ask + 사람 + to부정사로 무엇을 해 달라고 요청하는지 표현해요."),
+    pair("I will persuade him (go, to go) camping tomorrow.",1,"persuade + 사람 + to부정사는 그 사람에게 어떤 행동을 하도록 설득한다는 뜻이에요."),
+    pair("Jason made me (angry, angrily) because he didn’t keep his promise again.",0,"여기서 make는 me를 어떤 상태로 만들었다는 뜻이에요. 상태는 형용사 angry로 말해요."),
+    pair("Why didn’t you keep the children (quiet, quietly)?",0,"keep이 ‘~을 어떤 상태로 두다’이면 형용사가 목적격 보어예요. children의 상태는 quiet로 표현해요."),
+    pair("The police want him (to confess, confessing) everything about the crime.",0,"want + 사람 + to부정사로 그 사람이 무엇을 하기를 원하는지를 나타내요."),
+    pair("My teacher encouraged me (having, to have) an interest in paintings.",1,"encourage + 사람 + to부정사로 권하거나 격려한 행동을 말해요."),
+    pair("Hot temperatures turned the milk (sour, sourly) and (smelly, smell).",[0,0],"turn은 여기서 우유의 상태 변화예요. sour와 smelly는 그 상태를 설명하는 형용사예요."),
+    pair("The man allowed the students (go, to go) to the haunted house.",1,"allow + 사람 + to부정사로 허락한 행동을 표현해요."),
+    pair("Mom told me (get, to get) rid of stains on the wall.",1,"tell + 사람 + to부정사이므로 me 뒤에 to get을 써요.")
+  ]),
+  section("2-7","목적격 보어를 필요로 하는 동사 II","괄호 안에 들어갈 알맞은 말을 고르세요.",[
+    pair("Let me (help, to help) you fix the computer.",0,"사역동사 let 뒤에는 목적어 me와 동사원형 help가 와요."),
+    pair("You have to get her (wake, to wake) up early.",1,"이 뜻의 get은 get + 사람 + to부정사 구조예요."),
+    pair("Sujin had her daughter (decorate, decorated) the living room for the holidays.",0,"딸이 직접 꾸미는 능동 관계이므로 have + 사람 + 동사원형을 써요."),
+    pair("You may find yourself (enjoyed, enjoying) the music.",1,"스스로 음악을 즐기고 있는 상황이므로 능동·진행을 나타내는 enjoying을 써요."),
+    pair("The man helped his guests (carry, carrying) their bags.",0,"help + 목적어 뒤에는 동사원형이나 to부정사를 쓸 수 있어요. 보기에서는 carry가 맞아요."),
+    pair("What makes you (think, to think) so?",0,"you가 직접 생각하므로 사역동사 make 뒤에서는 동사원형 think를 써요."),
+    pair("I will get the wedding invitations (printed, to print) next month.",0,"청첩장은 인쇄를 하는 게 아니라 인쇄되는 대상이므로 과거분사 printed예요."),
+    pair("Where will you have your shoes (repair, repaired)?",1,"신발은 수선을 받는 대상이에요. have + 사물 + 과거분사 구문을 써요."),
+    pair("She tried to do everything to make her husband (succeed, to succeed).",0,"남편이 성공하는 능동 관계에서는 make + 목적어 + 동사원형을 써요."),
+    pair("Did you see the people (to cross, crossing) the street at the red light?",1,"지각동사 see 뒤에서 진행 중인 동작은 현재분사 crossing으로 나타낼 수 있어요."),
+    pair("I had all the household chores (do, done) by Liz.",1,"집안일은 Liz가 하는 일이므로 목적어와 보어가 수동 관계예요. 과거분사 done을 써요."),
+    pair("The boss got me (attend, to attend) the meeting on Friday.",1,"get + 사람 + to부정사예요. me가 참석하므로 to attend를 써요."),
+    pair("Ms. Smith let her son (buy, bought) all that he wanted.",0,"아들이 직접 사는 능동 관계이므로 let + 목적어 + 동사원형 buy예요."),
+    pair("We watched the full moon (to rise, rising) yesterday evening.",1,"watch의 목적어가 떠오르는 장면이므로 현재분사 rising을 써요."),
+    pair("He had his hair (cut, to cut) by his sister.",0,"머리는 잘리는 대상이에요. cut은 원형과 과거분사가 같은 형태예요."),
+    pair("Let’s have the car (washed, wash) on the way.",0,"자동차는 세차되는 대상이므로 have + 사물 + 과거분사 washed예요."),
+    pair("Team sports help children (develop, developing) their social skills.",0,"help + 목적어 뒤에는 동사원형 또는 to부정사를 써요. 보기 중 develop이 맞아요."),
+    pair("I felt the chair (to move, moving) back little by little.",1,"느낀 동작이 서서히 진행 중이므로 지각동사 felt 뒤에 현재분사 moving을 써요."),
+    pair("I’ll have you (know, to know) that I’m a black belt in taekwondo.",0,"사역동사 have 뒤에서 you가 직접 알게 되므로 동사원형 know를 써요."),
+    pair("Nothing will make me (change, to change) my mind.",0,"me가 직접 마음을 바꾸는 능동 관계이므로 make + 목적어 + 동사원형 change예요."),
+    pair("Did you hear the teenagers (fighting, fought) each other last night?",0,"십 대들이 직접 싸우는 장면을 들은 것이므로 능동을 나타내는 현재분사 fighting이 와요."),
+    pair("You should see our baby (walk, to walk) by himself.",0,"지각동사 see에서 baby가 직접 하는 동작을 나타낼 때 동사원형 walk를 쓸 수 있어요."),
+    pair("She had her watch (steal, stolen) a few weeks ago.",1,"시계는 도난당하는 대상이므로 과거분사 stolen이 필요해요."),
+    pair("Those rules helped the town (to be, being) kept clean.",0,"help의 목적격 보어에 to부정사를 쓸 수 있어요. 마을은 깨끗하게 유지되는 대상이므로 to be kept라고 해요."),
+    pair("I find myself (thinking, thought) about Nick.",0,"스스로 생각하는 동작이 진행 중이라는 뜻이므로 능동의 현재분사 thinking이 맞아요.")
+  ])
+);
+
+sections.push(section("review","중간·기말고사 대비문제","지시에 맞게 답을 고르거나 써 보세요.",[
+  choice("다음 밑줄 친 단어의 형태가 옳은 것은?",[
+    "He wants to [[success]] in his new business.","The [[explain]] of the experiment was confusing.","He gave me a [[recommend]] for a good restaurant.",
+    "She made a quick [[decision]] before leaving the office.","She has been working as a medical [[translation]] for over 10 years."
+  ],4,"a quick 뒤에는 명사 decision이 맞아요. 나머지는 각각 succeed, explanation, recommendation, translator가 필요해요."),
+  choice("다음 우리말을 영어로 바르게 옮긴 것은?\n패스트푸드를 먹을 때 당신의 건강을 위해 큰 사이즈를 주문하지 마세요, 알겠죠?",[
+    "When you eat fast food, don’t order large portions for the sake of your health, don’t you?",
+    "When you eat fast food, don’t order large portions for the sake of your health, do you?",
+    "When you eat fast food, don’t order large portions for the sake of your health, will you?",
+    "When you ate fast food, don’t order large portions for the sake of your health, did you?",
+    "When you will eat fast food, don’t order large portions for the sake of your health, will you?"
+  ],3,"Don’t order …는 부정 명령문이어서 꼬리는 will you예요. 시간을 나타내는 when절에서는 이 문장처럼 현재형 eat을 써요."),
+  fill("주어진 두 문장을 한 문장으로 바꿔 쓰세요. (단, 간접의문문을 포함할 것.)\nShe wants to know. + How long does it take to get to the airport?",
+    "She wants to know how long it takes to get to the airport.","know 뒤에서는 how long + 주어 it + 동사 takes 순서예요. does를 빼고 단수 현재형 takes를 써요."),
+  choice("다음 밑줄 친 부분 중 어법상 틀린 것은?",[
+    "He was very scared, but he [[remained calm]].","You can [[get healthy]] through this training.","I think your symptom is part of [[growing older]].",
+    "As his turn approached, he [[became nervously]].","While studying, you can’t [[stay focused]] with the TV on."
+  ],4,"became 뒤에는 주어가 어떤 상태가 되었는지 나타내는 형용사 nervous가 필요해요. nervously는 부사예요."),
+  choice("다음 중 네모 안의 밑줄 친 단어와 의미가 다른 것은?\n[[Lies]] may hide the truth for a while, but not forever.",[
+    "His strength [[lies]] in his determination.","They tried to cover up the truth with [[lies]].","Trust is fragile and easily shattered by [[lies]].",
+    "His [[lies]] made it hard for people to believe him.","She learned that [[lies]] always have consequences."
+  ],1,"보기의 lies는 ‘거짓말’이라는 명사예요. ①의 lies in은 ‘~에 있다’라는 동사 표현이에요."),
+  choice("밑줄 친 부분의 문장 성분이 나머지 넷과 다른 것은?",[
+    "We gave [[some food]] to the hungry dog.","I finished [[my homework]] before dinner.","The students elected Mina [[class president]].",
+    "Tom refused [[to answer the question]].","They invited [[all their classmates]] to the party."
+  ],3,"class president는 Mina가 어떤 지위에 선출됐는지 설명하는 목적격 보어예요. 나머지 밑줄은 동사의 목적어예요."),
+  parts("주어진 우리말과 같은 뜻이 되도록 빈칸을 채우세요.\n그녀는 회의에 참석해 달라고 나에게 요청했다.\nShe has ___ me ___ ___ the meeting.",
+    ["asked|requested","to","attend"],"ask/request + 사람 + to부정사에서 요청하는 행동은 to attend예요. 현재완료 has 뒤에는 과거분사 asked 또는 requested가 와요."),
+  choice("다음의 우리말을 영어로 바르게 옮긴 것을 모두 고르세요.\n매일 운동하는 것은 우리가 병에 걸리는 것을 막아 준다.",[
+    "Working out every day stops us of getting sick.","Working out every day prevent us from getting sick.","Working out every day prevents us from getting sick.",
+    "Working out every day prevents us to get sick.","Working out every day keeps us from getting sick."
+  ],[3,5],"prevent/keep/stop + 목적어 + from -ing가 맞아요. Working out every day 전체가 단수 주어이므로 prevents 또는 keeps를 써요."),
+  choice("〈보기〉의 문장 중 어법상 틀린 것끼리 짝지어진 것은?\nⓐ I think you look a lot like your father.\nⓑ She stayed calm at her mother’s death.\nⓒ His singing sounded beautifully to everyone.\nⓓ Your new perfume smells well.\nⓔ Her voice became quietly when she heard the bad news.",[
+    "ⓐ, ⓑ, ⓒ","ⓐ, ⓑ, ⓔ","ⓑ, ⓒ, ⓓ","ⓑ, ⓓ, ⓔ","ⓒ, ⓓ, ⓔ"
+  ],5,"sound, smell, become이 주어의 상태를 나타낼 때 보어는 형용사예요. ⓒ beautiful, ⓓ good, ⓔ quiet가 맞아요."),
+  choice("주어진 문장과 문장의 형식이 같은 것을 모두 고르세요.\nThe doctors in the hospital just called it a miracle.",[
+    "He saw an old friend of his on the street.","She heard a baby cat crying for food.","Minsu gave us a big hand on our new project.",
+    "She taught me a lot of things about the history of Canada.","The lava from the volcanoes made the land smooth."
+  ],[2,5],"보기는 called + it(목적어) + a miracle(목적격 보어)의 5형식이에요. ②의 crying과 ⑤의 smooth도 각각 목적어를 설명해요."),
+  fill("다음 두 문장을 연결하여 한 문장으로 쓰세요.\nDo you know? + Do the birds cry like human beings?",
+    "Do you know if the birds cry like human beings?|Do you know whether the birds cry like human beings?","의문사 없는 의문문을 문장 안에 넣을 때는 if/whether를 쓰고 the birds cry의 평서문 어순을 사용해요."),
+  choice("[A]~[C]에 들어갈 표현이 바르게 짝지어진 것은?\n• My daughter always helps me ___ [A] care of our pets when I’m away.\n• I felt something ___ [B] my leg.\n• Let our dreams ___ [C] high.",[
+    "to take — crawl up — soaring","take — crawled up — soar","take — crawl up — soaring","taking — crawling up — soar","to take — crawling up — soar"
+  ],5,"help는 목적어 뒤의 to take를 허용해요. 지각동사 felt는 진행 동작 crawling up을, 사역동사 let은 동사원형 soar를 취해요."),
+  fill("아래 〈조건〉을 모두 만족하도록 빈칸에 알맞은 말을 쓰세요.\n너는 그가 왜 그 규칙을 어겼다고 생각하니?\n1. 간접의문문을 사용할 것\n2. why, think, break를 사용할 것 (필요시 시제 및 어형 변화 가능)",
+    "Why do you think he broke the rule?","생각을 묻는 Do you think?에서는 why가 문장 앞으로 가요. 뒤는 he broke the rule의 평서문 어순이고 break의 과거는 broke예요."),
+  choice("a~g 중에서 어법상 맞는 것을 있는 대로 고른 것은?\na. The news made their sad.\nb. He often makes me angry.\nc. Friends make our hearts warmer.\nd. Eating the soup made her warm.\ne. Waiting for the subway makes tired me.\nf. The final test makes the students nervously.\ng. The wrapping paper made the gift beautifully.",[
+    "a, c","a, b, e","b, c, d","b, c, d, e","b, d, f, g"
+  ],3,"make + 목적어 + 형용사에서 b·c·d는 어순과 형태가 맞아요. a는 them, e는 makes me tired, f는 nervous, g는 beautiful로 고쳐요."),
+  choice("괄호 안에 주어진 단어를 활용했을 때 〈보기〉의 밑줄 친 부분과 활용된 형태가 같은 것은?\nYoonju had her hair [[cut]] last week.",[
+    "He saw a woman (stand) on the hill.","What makes you (think) that it’s true?","I had to have my dog (wash) after a walk.",
+    "I suddenly found myself (enjoy) the concert.","Kelly asked them (be) quiet during the class."
+  ],3,"머리는 잘리는 대상이라 cut은 과거분사예요. ③에서도 개는 씻기는 대상이므로 과거분사 washed를 써요."),
+  choice("다음 문장 중 어법상 옳은 문장의 개수는?\nⓐ The children were exciting about the picnic.\nⓑ I don’t remember where she went yesterday.\nⓒ Could you tell me how can I get to the library?\nⓓ We need to find out what caused the problem.\nⓔ People have been shocked by the news since it was announced.",[
+    "0개","1개","2개","3개","4개"
+  ],4,"ⓑ·ⓓ·ⓔ가 옳아요. ⓐ는 감정을 느끼는 주어라 excited, ⓒ는 간접의문문의 평서문 어순 how I can get이 맞아요."),
+  choice("빈칸에 들어갈 전치사로 알맞은 것은?\nI couldn’t do anything when she asked a favor ___ me. I feel really sorry for her.",[
+    "to","in","of","for","from"
+  ],3,"ask + 직접목적어 + of + 사람을 써요. ask me a favor를 바꾸면 ask a favor of me예요."),
+  choice("빈칸에 들어갈 말로 알맞은 것을 모두 고르세요.\nYou may also be able to read many books, which will help you ___ more about other cultures.",[
+    "learn","learning","learned","be learned","to learn"
+  ],[1,5],"help + 목적어 뒤에는 원형부정사 learn과 to부정사 to learn 둘 다 가능해요."),
+  fill("다음 대화의 빈칸에 알맞은 부가의문문을 쓰세요.\nA: Let’s find out the best way to improve our English speaking skills in a short period of time, ___?\nB: That’s a good idea.",
+    "shall we","함께 행동하자는 Let's로 시작하므로 부가의문문은 shall we예요."),
+  fill("괄호 안에 주어진 단어를 올바르게 배열하여 문장을 완성하세요.\n여유 시간이 있을 때, 그는 외출하는 것보다는 집에서 책을 읽는 것을 더 좋아한다.\nWhen he has free time, ___.\n(prefers, going out, to, he, reading books, at home)",
+    "he prefers reading books at home to going out","prefer A to B에서 더 선호하는 reading books at home을 먼저 쓰고 to going out을 이어요."),
+  choice("다음 문장의 빈칸 중 어떤 위치에도 들어갈 수 없는 단어는?\na. What part of the book did you like the ___?\nb. Some kinds of drinks are ___ hot only.\nc. I was so ___ by my mistake during the presentation.\nd. People sometimes forget how ___ rest is.\ne. He made ___ of his language skills during his trip to Spain.",[
+    "important","most","embarrassing","use","served"
+  ],3,"a는 most, b는 served, c는 감정을 느끼므로 embarrassed, d는 important, e는 use예요. embarrassing은 창피함을 일으키는 대상을 설명해요."),
+  choice("다음 대화의 빈칸에 들어갈 말로 알맞은 것은?\nA: There are so many things for us to know in this alarming world, ___?\nB: You’re absolutely right.",[
+    "don’t you","do you","are there","aren’t there","aren’t you"
+  ],4,"There are가 긍정이므로 부가의문문을 부정형 aren’t로 바꾸고 there를 유지해요."),
+  choice("빈칸에 들어갈 전치사가 차례대로 짝지어진 것은?\n• Her father named the girl ___ her grandmother.\n• Thank you for helping me ___ this matter.",[
+    "from — on","on — with","after — with","after — to","from — to"
+  ],3,"name A after B는 ‘B의 이름을 따서 A의 이름을 짓다’, help A with B는 ‘A가 B를 하도록 돕다’예요."),
+  choice("다음 대화 중 어법상 틀린 것은?",[
+    "A: He has gone back to Germany, hasn’t he?\nB: No, he hasn’t. He is still in Seoul.",
+    "A: They were on vacation last week, weren’t they?\nB: Yes, they were. They went to Tokyo.",
+    "A: Let’s go on a short trip tomorrow, shall we?\nB: I’m sorry. I’m going to visit my aunt.",
+    "A: You had a long conversation with Jina last night, hadn’t you?\nB: Yes, we talked for about three hours.",
+    "A: Jihoon didn’t do his homework yesterday, did he?\nB: No, he didn’t."
+  ],4,"④의 had는 have a conversation이라는 일반동사의 과거형이에요. 조동사 had가 아니어서 꼬리는 didn't you?예요."),
+  parts("①~④ 중 잘못된 것을 두 개 찾아서 바르게 고치세요.\nMinsu is a new student. I would like to know ① [[where he comes from]]. I wonder ② [[he thinks what about our school]]. I want to know ③ [[what he usually does in his free time]]. After class, I will ④ [[help him finding his locker]].",
+    ["②|2","what he thinks about our school","④|4","help him find his locker|help him to find his locker"],"②에서는 간접의문문이 what + he + thinks 순서예요. ④ help + 사람 뒤에는 find 또는 to find를 써요. 틀린 번호는 작은 것부터 적으세요.",["첫 번째 틀린 번호","첫 번째 고친 표현","두 번째 틀린 번호","두 번째 고친 표현"]),
+  choice("다음 중 어법상 틀린 것은?",[
+    "His story appears very likely, but I can’t believe it.","The baby plays all the time but never seems tired.","Everything in the ads sounds truly but the fact is different.",
+    "The cookies that my dad had bought in Belgium tasted good.","Whenever I visit the country, I feel friendly without any reason."
+  ],3,"sounds 뒤에는 주어의 성질을 설명하는 형용사 true가 필요해요. truly는 부사예요."),
+  choice("〈보기〉의 단어들을 재배열하여 빈칸 (A)를 완성할 때, 4번째로 쓸 단어는?\nOnline classes are a common way to learn for many students these days, especially for middle school students. Do you want to know ___ (A) through online classes?\n〈보기〉 can, how, better, study, you",[
+    "can","how","better","study","you"
+  ],4,"간접의문문은 how + you + can + study + better 순서예요. 네 번째는 study예요."),
+  parts("ⓐ와 ⓑ를 각각 어법에 맞게 고치세요.\nAfter finishing the science project, I told my teacher ⓐ [[how challenging was the experiment]] and ⓑ [[what a great result did we achieve]]. She praised our effort.",
+    ["how challenging the experiment was","what a great result we achieved"],"간접 표현에서는 주어가 동사 앞에 와요. ⓐ the experiment was, ⓑ we achieved 순서이고 did는 빼요.",["ⓐ 고친 표현","ⓑ 고친 표현"]),
+  picture("그림을 보고 주어진 〈조건〉에 맞게 빈칸에 알맞은 말을 쓰세요.\n간접의문문을 활용하여 그림 상황에 맞는 문장을 완성할 것.\n예시: The girl wants to know who he is.\n(1) The man is asking the park guard ___.\n(2) The boy doesn’t know ___.",
+    ["where the restroom is","what that sign means"],"직접의문문의 Where is the restroom?은 where the restroom is로, What does that sign mean?은 what that sign means로 바꿔요."),
+  choice("다음 중 어법상 올바른 문장끼리 짝지어진 것은?\n(a) We watched the players practicing on the field.\n(b) He heard his name mention in the conversation.\n(c) The shoes made in Italy look nice.\n(d) After five laps of swimming, he was breathing heavy.\n(e) Drinking more water helped me feel more energetic.\n(f) Don’t let shyness keeps you from making new friends.",[
+    "(a), (b), (d)","(a), (c), (e)","(b), (c), (f)","(a), (e), (f)","(c), (d), (e)"
+  ],2,"(a) 지각동사 + 목적어 + 현재분사, (c) look + 형용사, (e) help + 목적어 + 원형이 맞아요. (b) mentioned, (d) heavily, (f) keep으로 고쳐요."),
+  choice("다음 중 어법상 알맞은 문장을 모두 고르면?",[
+    "I wonder whether the rumor is true.","Do you think who needs the most help?","Let’s consider how can we solve the problem.",
+    "What language do you know he wants to learn?","I’d like to know how long you will stay at my place."
+  ],[1,5],"①·⑤는 의문사나 whether 뒤에 평서문 어순이 맞아요. ②는 Who do you think …?, ③은 how we can solve, ④는 이 문맥에서 Do you know what language he wants to learn?이 적절해요."),
+  fill("다음 두 문장을 연결하여 한 문장으로 쓰세요.\nI wonder. + Why did they wear uncomfortable high heels?",
+    "I wonder why they wore uncomfortable high heels.","wonder 뒤에 why + they + wore를 써요. did를 빼고 wear의 과거형 wore를 유지해요."),
+  choice("다음 중 어법상 올바른 대화는?",[
+    "A: Where can you tell me I can find more information on the event?\nB: You can visit our website www.seoulvillage.com.",
+    "A: Who encouraged you becoming a scientist?\nB: My science teacher in high school did.",
+    "A: What do you like about your partner James?\nB: His jokes always make me to laugh.",
+    "A: Did you feel the earth to move?\nB: No, I didn’t. Did you?",
+    "A: What’s wrong? You look really upset.\nB: I had my wallet stolen on the bus. All my credit cards were in it."
+  ],5,"⑤ 지갑은 도난당하므로 had my wallet stolen이 맞아요. ① Can you tell me where …?, ② to become, ③ laugh, ④ move 또는 moving이 맞아요."),
+  choice("밑줄 친 ⓐ~ⓔ 중, 어법상 틀린 것의 개수는?\nMrs. Park, my homeroom teacher, told us ⓐ [[to prepare]] for the talent show at the end of the semester. She asked each of us ⓑ [[to decide]] what to do. My classmates began to talk about their plans, but I had ⓒ [[to stay silently]] because I had no ideas. I wanted someone ⓓ [[help]] me make a decision. After school, I asked Mom to give me some advice. She encouraged me ⓔ [[choosing]] what I would enjoy performing and not to worry too much about how well I would do.",[
+    "1개","2개","3개","4개","5개"
+  ],3,"교재의 목표 구조에서는 ⓒ 상태를 나타내는 stay 뒤에 silent, ⓓ want + 목적어 뒤에 to help, ⓔ encourage + 목적어 뒤에 to choose를 써요."),
+  choice("다음 중 어법상 옳은 문장을 모두 고른 것은?\nⓐ Sujin doesn’t even make an effort to get it done on time.\nⓑ Regular reading helps us to expand our vocabulary.\nⓒ Lauren lets her kids to do whatever they like.\nⓓ The railway workers’ strike made me waited for an hour.\nⓔ Mom tells me where to shop for the best bargains.\nⓕ I just had new tires putting on the car.\nⓖ I couldn’t get Tommy signing the agreement.",[
+    "ⓐ, ⓑ, ⓔ","ⓑ, ⓓ, ⓕ","ⓒ, ⓔ, ⓖ","ⓐ, ⓑ, ⓓ, ⓖ","ⓐ, ⓔ, ⓕ"
+  ],1,"ⓐ·ⓑ·ⓔ가 맞아요. ⓒ let + 원형 do, ⓓ make + 원형 wait, ⓕ 타이어는 달리는 대상이므로 과거분사 put, ⓖ get + 사람 + to sign이 맞아요.")
+]));
+
+const root = document.getElementById("app");
+const recordKey = "midterm:grammar:middle3:chapter1";
+const marks = "①②③④⑤⑥⑦";
+let progress = {};
+try { progress = JSON.parse(localStorage.getItem(recordKey)) || {}; } catch {}
+let activeSection;
+const findSection = id => sections.find(s=>s.id === id);
+const allQuestions = sections.reduce((sum,s)=>sum+s.questions.length,0);
+
+function el(tag,className,text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function button(label,fn,className) {
+  const node = el("button",className,label);
+  node.type = "button";
+  node.addEventListener("click",fn);
+  return node;
+}
+
+function markup(target,text) {
+  text.split(/(\[\[.*?\]\])/).forEach(part=>{
+    target.append(part.startsWith("[[") && part.endsWith("]]") ? el("u","",part.slice(2,-2)) : part);
+  });
+  return target;
+}
+
+function normalize(value) {
+  return value.normalize("NFKC").toLowerCase()
+    .replace(/[’‘]/g,"'").replace(/[“”]/g,'"')
+    .replace(/[‐‑–—]/g,"-")
+    .replace(/\bwon't\b/g,"will not").replace(/\bcan't\b/g,"can not")
+    .replace(/\bcannot\b/g,"can not")
+    .replace(/\b(is|are|was|were|do|does|did|has|have|had|could|would|should)n['’]t\b/g,"$1 not")
+    .replace(/\bi'm\b/g,"i am").replace(/\bi'll\b/g,"i will")
+    .replace(/[^a-z0-9가-힣'\s-]/g," ").replace(/\s+/g," ").trim();
+}
+
+function shownAnswer(field) {
+  return field.options
+    ? field.accepted.map(value=>field.options[Number(value)]).join(" / ")
+    : field.accepted.join(" / ");
+}
+
+function matchesAnswer(field,answer) {
+  if (field.multiple) {
+    return answer.length === field.accepted.length && field.accepted.every(v=>answer.includes(v));
+  }
+  const value = answer[0] || "";
+  if (field.options) return field.accepted.includes(value);
+  const normalized = normalize(value);
+  if (field.label === "문장 형식") {
+    return field.accepted.some(correct=>normalize(correct).replace(/\s*형식$/,"")===normalized.replace(/\s*형식$/,""));
+  }
+  return field.accepted.some(correct=>normalize(correct)===normalized);
+}
+
+function assessment(question,values) {
+  const fields = question.fields;
+  const direct = fields.map((field,i)=>matchesAnswer(field,values[i]));
+  if (fields[0].label === "첫 번째 틀린 번호" && !direct.every(Boolean)) {
+    const swapped = [values[2],values[3],values[0],values[1]];
+    if (fields.every((field,i)=>matchesAnswer(field,swapped[i]))) return fields.map(()=>true);
+  }
+  return direct;
+}
+
+function save() {
+  try { localStorage.setItem(recordKey,JSON.stringify(progress)); }
+  catch { document.getElementById("storageStatus").textContent = "이 브라우저에 학습 기록을 저장하지 못했어요."; }
+}
+
+function sectionSummary(s) {
+  const checked = s.questions.filter((_,i)=>progress[s.id+"-"+i]?.correct).length;
+  return checked + " / " + s.questions.length + " 정답";
+}
+
+function refreshRoute() {
+  activeSection = findSection(location.hash.slice(1));
+  if (activeSection) renderSection(activeSection);
+  else renderHome();
+  window.scrollTo(0,0);
+  root.querySelector("h1").focus({preventScroll:true});
+}
+
+function navigate(id) {
+  const hash = id ? "#"+id : "";
+  if (location.hash === hash) refreshRoute();
+  else location.hash = hash;
+}
+
+function renderHome() {
+  const top = el("section","hero");
+  const heading = el("h1","","1단원 · 문장의 기초");
+  heading.tabIndex = -1;
+  const totalCorrect = Object.values(progress).filter(value=>value.correct).length;
+  top.append(el("p","path","문법 / 중급 / Level 3"),heading,
+    el("p","summary","문제 "+allQuestions+"개 · "+totalCorrect+"개 정답"));
+  const categories = [
+    ["의문문",sections.filter(s=>s.id.startsWith("1-"))],
+    ["문장의 5형식",sections.filter(s=>s.id.startsWith("2-"))],
+    ["시험 대비",sections.filter(s=>s.id==="review")]
+  ];
+  const list = el("div","unit-groups");
+  for (const [title,items] of categories) {
+    const group = el("section","group");
+    group.append(el("h2","",title));
+    for (const s of items) {
+      const entry = button("",()=>navigate(s.id),"section-link");
+      entry.append(el("strong","",s.id === "review" ? s.title : s.id + " " + s.title),
+        el("span","",sectionSummary(s)));
+      group.append(entry);
+    }
+    list.append(group);
+  }
+  root.replaceChildren(top,list);
+}
+
+function renderSection(s) {
+  const top = el("section","section-head");
+  const heading = el("h1","",s.id==="review" ? s.title : s.id+" "+s.title);
+  heading.tabIndex = -1;
+  const progressLabel = el("p","summary",sectionSummary(s));
+  top.append(button("1단원 목록",()=>navigate(null),"back"),heading,el("p","",s.instructions),progressLabel);
+  if (s.wordBank) top.append(el("p","word-bank","보기 · "+s.wordBank));
+  const list = el("div","question-list");
+  s.questions.forEach((q,i)=>list.append(renderQuestion(s,q,i,progressLabel)));
+  const index = sections.indexOf(s);
+  const nav = el("nav","pagination");
+  if (index > 0) nav.append(button("이전 유형",()=>navigate(sections[index-1].id)));
+  nav.append(button("1단원 목록",()=>navigate(null)));
+  if (index+1 < sections.length) nav.append(button("다음 유형",()=>navigate(sections[index+1].id),"primary"));
+  root.replaceChildren(top,list,nav);
+}
+
+function renderQuestion(s,q,index,progressLabel) {
+  const id = s.id+"-"+index;
+  const form = el("form","question");
+  const title = el("div","prompt-row");
+  const prompt = markup(el("p","prompt"),q.prompt);
+  prompt.id = "prompt-"+id;
+  title.append(el("span","number",String(index+1)),prompt);
+  form.append(title);
+  if (q.figure) {
+    const figure = el("img","source-figure");
+    figure.src = diagram;
+    figure.alt = "공원에서 남자가 경비원에게 화장실 위치를 묻고, 소년은 표지판이 무엇을 뜻하는지 묻는다. 다른 소녀는 남자가 누구인지 궁금해한다.";
+    form.append(figure);
+  }
+  const controls = el("div","controls");
+  controls.setAttribute("aria-describedby",prompt.id);
+  const previous = progress[id];
+  q.fields.forEach((field,fieldIndex)=>{
+    const name = "answer-"+fieldIndex;
+    if (field.options) {
+      const group = el("fieldset","choices");
+      group.append(el("legend","",field.label + (field.multiple ? " · 해당하는 것을 모두 선택" : "")));
+      field.options.forEach((option,optionIndex)=>{
+        const label = el("label","choice");
+        const input = el("input");
+        input.type = field.multiple ? "checkbox" : "radio";
+        input.name = name;
+        input.value = String(optionIndex);
+        input.checked = previous?.values?.[fieldIndex]?.includes(input.value) || false;
+        const caption = markup(el("span",""),(field.options.length > 2 ? (marks[optionIndex] || "")+" " : "")+option);
+        label.append(input,caption);
+        group.append(label);
+      });
+      controls.append(group);
+    } else {
+      const label = el("label","text-answer",field.label);
+      const input = el("input");
+      input.type = "text";
+      input.name = name;
+      input.autocomplete = "off";
+      input.spellcheck = false;
+      input.value = previous?.values?.[fieldIndex]?.[0] || "";
+      label.append(input);
+      controls.append(label);
+    }
+  });
+
+  const footer = el("div","question-actions");
+  const submit = el("button","primary","채점하기");
+  submit.type = "submit";
+  footer.append(submit);
+  const feedback = el("div","feedback");
+  feedback.setAttribute("aria-live","polite");
+  const showResult = (values,status) => {
+    const correct = status.every(Boolean);
+    feedback.className = "feedback "+(correct ? "correct" : "incorrect");
+    feedback.replaceChildren(el("strong","",correct ? "정답입니다." : "다시 확인해 보세요."));
+    if (!correct) {
+      q.fields.forEach((field,i)=>{
+        if (!status[i]) feedback.append(el("p","",(q.fields.length>1 ? field.label+" · " : "")+"정답 "+shownAnswer(field)));
+      });
+      feedback.append(el("p","concept",q.explanation));
+    }
+  };
+  if (previous) showResult(previous.values,assessment(q,previous.values));
+  form.addEventListener("submit",event=>{
+    event.preventDefault();
+    const data = new FormData(form);
+    const values = q.fields.map((_,i)=>data.getAll("answer-"+i).map(x=>x.trim()));
+    if (values.some(row=>!row.length || row.some(v=>!v))) {
+      feedback.className = "feedback";
+      feedback.replaceChildren(el("p","","모든 답을 선택하거나 입력하세요."));
+      return;
+    }
+    const status = assessment(q,values);
+    progress[id] = {values,correct:status.every(Boolean)};
+    showResult(values,status);
+    progressLabel.textContent = sectionSummary(s);
+    save();
+  });
+  form.append(controls,footer,feedback);
+  return form;
+}
+
+window.addEventListener("hashchange",refreshRoute);
+refreshRoute();
+
+</script></body></html>

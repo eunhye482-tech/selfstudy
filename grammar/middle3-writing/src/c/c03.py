@@ -1,0 +1,20 @@
+CODES={5:dict(C="복합명사의 복수형을 사용할 것",a="셀 수 있는 명사의 단수형 앞에 부정관사를 사용할 것",k="집합명사를 단수 취급할 것",s="셀 수 있는 명사의 복수형을 사용할 것",L="'a lot of + 복수명사'를 사용할 것",
+ Q="물질명사의 수량 표현(a cup of, a piece of 등)을 사용할 것",P="명사의 소유격('s)을 사용할 것",O="무생물의 소유격(A of B)을 사용할 것",T="시간·거리를 나타내는 명사의 소유격을 사용할 것",
+ D="이중소유격(a/this + 명사 + of + 소유대명사)을 사용할 것",A="부정관사 a/an을 사용할 것",U="자음 소리로 시작하는 형용사 앞에 부정관사 a를 사용할 것",Y="'하나의(one)' 의미의 부정관사 a를 사용할 것",
+ R="앞에 나온 명사를 가리키는 정관사 the를 사용할 것",W="'~마다'의 의미인 부정관사 a(once a month 등)를 사용할 것",M="세상에 하나뿐인 것 앞에 정관사 the를 사용할 것",S="'the same'을 사용할 것",
+ F="서수(first, next) 앞에 정관사 the를 사용할 것",E="'the + 형용사(~한 사람들)'를 사용할 것",I="악기 이름 앞에 정관사 the를 사용할 것",B="'look + 사람 + in the eye'를 사용할 것",
+ N="관사를 쓰지 않는 명사(식사·음악·교통수단 등)를 사용할 것",X="'the only + 명사'를 사용할 것",V="'the very + 명사(바로 그 ~)'를 사용할 것"),
+6:dict(R="재귀대명사의 관용 표현(by oneself, for oneself)을 사용할 것",C="재귀용법의 재귀대명사를 사용할 것",S="'say to oneself'를 사용할 것",E="강조용법의 재귀대명사를 사용할 것",
+ I="대명사 it(앞에 나온 바로 그것)을 사용할 것",O="부정대명사 one(같은 종류의 하나)을 사용할 것",N="부정대명사 ones를 사용할 것",T="대명사 them을 사용할 것",A="'another one(하나 더)'을 사용할 것",
+ Q="부정대명사 others(다른 사람들)를 사용할 것",K="'the others(나머지 전부)'를 사용할 것",n="'another + 단수명사'를 사용할 것",Y="'one ~, the other …'를 사용할 것",H="'other + 복수명사'를 사용할 것",
+ Z="'one ~, another …, the other —'를 사용할 것",B="'one ~, another …'를 사용할 것",J="'one ~, the others …'를 사용할 것",L="'all (of) + 명사'를 사용할 것",D="'both (of) + 명사'를 사용할 것",
+ V="'every + 단수명사 + 단수동사'를 사용할 것",G="'each of + 복수명사 + 단수동사'를 사용할 것",M="'every + 수사 + 명사(~마다)'를 사용할 것",F="'each + 단수명사'를 사용할 것",
+ W="'anything + 형용사'를 부정문에 사용할 것",s="긍정문에 somebody/something을 사용할 것",X="'something + 형용사'를 사용할 것",y="부정 명령문에 anybody를 사용할 것",q="의문문에 anybody를 사용할 것",
+ P="'It is + 성격 형용사 + of + 목적격 + to부정사'를 사용할 것",U="'some ~, the others …'를 사용할 것"),
+7:dict(B="보어로 쓰인 to부정사를 사용할 것",O="목적어로 쓰인 to부정사를 사용할 것",V="'동사 + 목적어 + to부정사'를 사용할 것",W="'의문사 + to부정사'를 사용할 것",
+ A="명사를 꾸미는 to부정사를 사용할 것",P="'명사 + to부정사 + 전치사'를 사용할 것",D="목적을 나타내는 to부정사를 사용할 것",F="목적을 나타내는 'for + 명사'를 사용할 것",
+ E="감정의 원인을 나타내는 to부정사를 사용할 것",C="조건을 나타내는 to부정사를 사용할 것",R="결과를 나타내는 to부정사(grow up to be)를 사용할 것",J="판단의 근거를 나타내는 to부정사를 사용할 것")}
+SEQ={5:{2:"CCCCCCC",3:"akksLLkxsa",5:"QQQQQQQQQQ",7:"POPOTTPOPPO",8:"DDDDD",9:"AAAAUAY",11:"RWMxSxF",12:"ExIxxBW",13:"NNWNXxxV",14:"xkkN"},
+6:{0:"RRxxxRxxCxSEREERE",3:"IOONITNAITO",4:"QKnYQKnKH",5:"KYZBUZUYZJBY",6:"LLDDLDD",7:"VGVGGMMF",8:"WsXysqs",11:"Px"},
+7:{0:"BBBBB",1:"OOOOOOOO",2:"VVVVVV",3:"WWWWWWWW",4:"APAPAAAA",6:"FDFDDFDF",7:"ECRJJE"}}
+KO={5:{(14,1):"그의 가족은 대가족이다.",(14,2):"청중은 그 가수에게 열광한다.",(14,3):"나는 수학, 역사, 영어를 공부할 것이다."},6:{(11,0):"그렇게 큰 기부를 하다니 그는 매우 너그럽다."}}

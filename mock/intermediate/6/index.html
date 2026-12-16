@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>중급 모의고사 6회</title>
+<style>
+html{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f9;color:#1a1c20;font:16px/1.65 "Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #0a84cf;outline-offset:2px}
+header{background:#1f3a68;color:#fff;padding:12px 16px}
+.hin{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:19px;margin:0;font-weight:800;flex:1;min-width:180px}
+header h1 small{font-weight:500;opacity:.8;font-size:13px;margin-left:6px}
+.pdf{background:#fff;color:#1f3a68;border:0;border-radius:8px;padding:7px 12px;font-weight:700;text-decoration:none;font-size:14px;white-space:nowrap}
+.steps{max-width:880px;margin:12px auto 0;padding:0 12px;display:flex;gap:6px}
+.steps button{flex:1;border:1px solid #cfd6e2;background:#fff;border-radius:10px;padding:8px 4px;font-size:14px;font-weight:700;color:#55607a}
+.steps button.on{background:#1f3a68;color:#fff;border-color:#1f3a68}
+.steps button span{display:block;font-size:11px;font-weight:500;opacity:.8}
+main{max-width:880px;margin:0 auto;padding:12px 12px 120px}
+.card{background:#fff;border:1px solid #e1e6ee;border-radius:14px;padding:16px;margin:0 0 12px}
+.lead{color:#465068;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;background:#1f3a68;color:#fff;border-radius:10px;padding:10px 16px;font-weight:700}
+.btn.sub{background:#e8edf5;color:#1f3a68}
+.btn.warn{background:#d6204f}
+/* vocab */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.vc{background:#fff;border:1px solid #e1e6ee;border-radius:12px;padding:12px 12px 10px;position:relative}
+.vc.done{background:#f1f8f3;border-color:#b8dcc3}
+.vw{font:700 20px/1.3 Georgia,"Times New Roman",serif;display:flex;align-items:center;gap:6px}
+.vw .n{font:600 12px sans-serif;color:#8a93a6;min-width:22px}
+.say{border:0;background:#eef2f8;border-radius:50%;width:30px;height:30px;font-size:14px;line-height:30px;padding:0}
+.vm{margin:6px 0 2px;font-weight:700;color:#1f3a68;min-height:1.6em}
+.vm.hide{color:transparent;background:repeating-linear-gradient(90deg,#e8edf5 0 100%);border-radius:6px;cursor:pointer;user-select:none}
+.vm.hide::after{content:"눌러서 뜻 보기";color:#8a93a6;font-weight:500;font-size:13px;padding-left:8px}
+.vm.hide span{display:none}
+.vex{font:14px/1.5 Georgia,serif;color:#333;margin-top:4px}
+.vexk{font-size:12.5px;color:#6b7488}
+.chk{position:absolute;right:10px;top:10px;border:1px solid #cfd6e2;background:#fff;border-radius:8px;font-size:12px;padding:2px 8px;color:#55607a}
+.vc.done .chk{background:#2e8b57;color:#fff;border-color:#2e8b57}
+.prog{height:8px;background:#e8edf5;border-radius:6px;overflow:hidden;margin:8px 0}
+.prog i{display:block;height:100%;background:#2e8b57;width:0}
+/* quiz */
+.qz-word{font:700 30px Georgia,serif;text-align:center;margin:8px 0 2px}
+.qz-opts{display:grid;gap:8px;margin-top:12px}
+.qz-opts button{border:1px solid #cfd6e2;background:#fff;border-radius:10px;padding:12px;text-align:left;font-weight:600}
+.qz-opts button.ok{background:#e6f4ea;border-color:#2e8b57}
+.qz-opts button.no{background:#fdecef;border-color:#d6204f}
+/* exam */
+.q{background:#fff;border:1px solid #e1e6ee;border-radius:14px;padding:18px 16px;margin:0 0 14px;scroll-margin-top:12px}
+.qh{font-weight:800;margin:0 0 10px;font-size:16.5px}
+.qh .no{display:inline-block;min-width:26px}
+.qh .ty{display:inline-block;font-size:11.5px;font-weight:700;color:#1f3a68;background:#eef2f8;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.ps{font:17px/1.85 Georgia,"Times New Roman","Noto Serif",serif;white-space:pre-line;margin:0 0 12px;word-break:keep-all}
+.ps u{text-decoration:underline;text-underline-offset:3px}
+.cn{font-family:sans-serif;font-weight:700}
+.blank{display:inline-block;min-width:150px;border-bottom:1.5px solid #222;height:1.1em;vertical-align:-2px}
+.box{border:1.5px solid #333;padding:10px 12px;margin:0 0 12px;font:17px/1.8 Georgia,serif}
+.parts p{font:17px/1.8 Georgia,serif;margin:0 0 10px}
+.parts b{font-family:sans-serif}
+.sum{border:1.5px solid #333;padding:10px 12px;margin:6px 0 12px;font:17px/1.8 Georgia,serif}
+.sumarrow{text-align:center;font-size:20px;margin:-4px 0 4px}
+.notice{border:2px solid #333;border-radius:4px;padding:12px 14px;margin:0 0 12px;font:16px/1.7 Georgia,serif}
+.notice h3{text-align:center;margin:0 0 4px;font-size:20px}
+.notice .ld{text-align:center;font-style:italic;margin-bottom:8px}
+.notice ul{margin:0;padding-left:20px}
+.notice .k{font-weight:700}
+.chart{margin:0 0 10px;overflow-x:auto}
+.opts{display:grid;gap:6px}
+.opts button{display:flex;gap:8px;align-items:flex-start;text-align:left;border:1px solid #d9dfe9;background:#fff;border-radius:10px;padding:9px 12px;font-size:15.5px}
+.opts.en button{font:16.5px/1.5 Georgia,"Times New Roman",serif}
+.opts button .c{font:700 16px sans-serif;flex:none}
+.opts button.sel{background:#1f3a68;color:#fff;border-color:#1f3a68}
+.opts button.right{background:#e6f4ea;border-color:#2e8b57;color:#1a1c20}
+.opts button.wrong{background:#fdecef;border-color:#d6204f;color:#1a1c20}
+.opts.inline{grid-template-columns:repeat(5,1fr)}
+.opts.inline button{justify-content:center}
+.exp{margin-top:12px;background:#f6f8fb;border-left:4px solid #1f3a68;border-radius:6px;padding:10px 12px;font-size:15px}
+.exp b{color:#1f3a68}
+.omr{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #d9dfe9;box-shadow:0 -4px 14px rgba(0,0,0,.06);padding:8px 10px;z-index:5}
+.omr .in{max-width:880px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.omr .cells{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.omr .cells button{width:30px;height:30px;border-radius:8px;border:1px solid #cfd6e2;background:#fff;font-size:12px;padding:0;line-height:1.1}
+.omr .cells button.a{background:#1f3a68;color:#fff;border-color:#1f3a68}
+.omr .cells button.ok{background:#2e8b57;color:#fff;border-color:#2e8b57}
+.omr .cells button.no{background:#d6204f;color:#fff;border-color:#d6204f}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;color:#1f3a68;font-size:14px;white-space:nowrap}
+.score{text-align:center}
+.score .big{font-size:44px;font-weight:900;color:#1f3a68;line-height:1.1}
+table.res{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+table.res th,table.res td{border:1px solid #e1e6ee;padding:5px 4px;text-align:center}
+table.res td.o{color:#2e8b57;font-weight:800}
+table.res td.x{color:#d6204f;font-weight:800}
+.hidden{display:none!important}
+@media (max-width:560px){.ps,.box,.parts p,.sum{font-size:16px}.steps button{font-size:12.5px}.omr .cells button{width:26px;height:26px}}
+.notes{text-align:right;font:14px Georgia,serif;color:#444;margin:6px 2px 0}
+</style>
+</head>
+<body>
+<header><div class="hin"><h1>중급 모의고사 6회<small>수능 독해 유형 · 17문항</small></h1>
+<a class="pdf" href="intermediate-mock-6.pdf" download="중급모의고사6회.pdf">PDF 다운로드</a></div></header>
+<nav class="steps" id="steps"></nav>
+<main id="main"></main>
+<div class="omr hidden" id="omr"><div class="in"><div class="cells" id="cells"></div><span class="timer" id="timer"></span><button class="btn" id="submit">채점</button></div></div>
+<script>
+var EXAM=[{"orig": 20, "source": ["2026-3-05", 20], "passage": "Imagine that a child is upset after losing a game at school. A parent brings a favorite snack and hopes it will distract them. The child may enjoy eating it and wonder whether there is room to talk about the loss. If the parent first asks what happened, the child can explain which part of the experience hurt. It might be a sore ankle, a remark from a friend, or fear of playing badly again. Each of these concerns calls for a different response. The difference matters most when the same pattern happens repeatedly. A child learns what to expect from the way an adult answers a request for help. Some children may become reluctant to mention a problem. Others may raise their voices because quiet requests have brought little attention. Both reactions can reflect trouble being heard. Sharing food after listening can be a friendly gesture. Using it before dealing with the problem can bring a conversation to a quick end. The order makes a difference because it changes what the child can expect from making a request. A brief pause to listen can reveal whether the problem calls for practical help as well as reassurance.", "choices": ["아이가 경기에 졌을 때는 좋아하는 간식으로 기분을 바꿔 주는 것이 가장 좋다.", "아이가 속상해할 때는 위로하기 전에 먼저 무슨 일이 있었는지 들어 주어야 한다.", "아이가 큰 소리로 요구할 때는 대답하지 말아야 한다.", "아이가 경기에서 지는 경험을 하지 않도록 도와야 한다.", "부모는 아이의 문제를 대신 해결해 주어야 한다."], "answer": 2, "exp": "간식을 먼저 주면 대화가 끝나 버리고, 아이는 도움을 청해도 들어 주지 않는다고 배우게 됩니다. 먼저 들어야 발목 통증·친구의 말·두려움 중 무엇이 문제인지 알 수 있다는 주장입니다. ①은 글이 경계한 행동이고, ⑤는 글에 없는 내용입니다.", "type": "필자의 주장", "stem": "다음 글에서 필자가 주장하는 바로 가장 적절한 것은?"}, {"orig": 21, "source": ["2026-3-05", 21], "passage": "A security guard receives a warning from a camera on the east side of a building. The light tells the guard which area needs attention, but its screen shows no picture of the visitor. A second camera could produce a similar warning on the west side. The guard knows where the changes occurred because each camera has its own signal. A similar distinction may explain something about scallops. Humans assemble information from two eyes into a single view, whereas a scallop's brain might receive a simple notice when one of its many eyes detects motion. Knowing which eye sent the notice tells the animal something about the region around it. It leaves open what caused the movement and what that object looks like. A single eye can register fine details without passing a detailed image along. A scallop could therefore benefit from having many sensitive eyes even if its nervous system never joins their outputs into a scene. The number of eyes alone says little about which kind of system the animal uses. Many eyes can expand the area in which it senses motion while leaving the format of each message simple. For a scallop, many eyes may work like many warning lights that never {_|add up to a single picture}.", "choices": ["detect movement around the animal", "send any signal to the brain", "see fine details on their own", "join together to form one detailed image of the surroundings", "tell the animal where danger comes from"], "answer": 4, "exp": "가리비의 많은 눈은 경비실의 경고등처럼 '어느 쪽에서 움직임이 있었는지'만 알리고, 그 신호들을 합쳐 하나의 장면을 만들지는 않을 수 있다는 뜻입니다. ①·⑤는 눈이 실제로 하는 일이고, ③은 '눈 하나는 세밀한 것도 감지한다'는 내용과 맞지 않습니다.", "type": "함축 의미", "stem": "밑줄 친 부분이 다음 글에서 의미하는 바로 가장 적절한 것은?"}, {"orig": 22, "source": ["2026-3-05", 22], "passage": "Suppose families from several streets start bringing their children to the same school. A bakery opens nearby to serve parents and teachers. A bus company notices the extra trips and changes a route. These actions respond to different needs, but together they can turn a quiet area into a center of activity. Nobody involved needs to have imagined the whole outcome in advance. That pattern explains why a city appears to organize itself even though every house, business, and road involves human action. Planning operates alongside these everyday choices. A proposal that ignores the existing pattern may attract few users or cause delays elsewhere. The practical task is to observe the relationships among local choices before trying to redirect them. Consider what happens if a bridge opens in a place where people already make many trips across a river. Some travelers may change their route. Shops may then choose sites that are easier to reach from the bridge. A plan can have these effects even though officials did not arrange each journey or new business. It also explains why even a very detailed plan cannot be treated as a complete picture of the future city. A plan becomes more effective when it works with the process that produces collective patterns of settlement and travel.", "choices": ["도시는 정부가 모든 것을 계획할 때 가장 잘 발전한다.", "학교 주변에는 상점이 들어서지 않도록 해야 한다.", "다리는 사람들이 적게 다니는 곳에 놓아야 한다.", "세밀한 계획이 있으면 도시의 미래를 정확히 그릴 수 있다.", "도시 계획은 사람들의 수많은 일상적 선택이 만드는 흐름을 살피고 그것과 함께 작동해야 한다."], "answer": 5, "exp": "학교·빵집·버스 노선처럼 각자의 선택이 모여 도시의 모습이 만들어지므로, 계획은 그 흐름을 먼저 관찰하고 함께 작동할 때 효과적이라는 것이 요지입니다. ④는 '아무리 세밀한 계획도 미래의 완전한 그림이 될 수 없다'는 내용과 반대입니다.", "type": "글의 요지", "stem": "다음 글의 요지로 가장 적절한 것은?"}, {"orig": 23, "source": ["2026-3-05", 23], "passage": "When a bird moves to a new feeding site, its behavior can be connected to its inherited features, the conditions it meets, and its ability to respond to them. Some accounts give the first factor control and treat the others as an outer setting. On that account, actions that seem generous are interpreted chiefly as ways of furthering the interests of genes. Even motivations such as love and desire can become secondary to a single genetic explanation. A better approach is to view the organism as an organized whole. Its activities involve the use of genes within a body that responds to other creatures and changing circumstances. The image of a prisoner makes the contrast clear. Calling the organism a prisoner of its genes denies it a role in directing its actions. Reversing the image brings attention to the place of genes within the living thing. Explaining that change requires attention to the situation the bird encountered and to the way it was able to act. Inherited capacities can make a response possible without giving a full description of why it happens at that moment. An explanation that dismisses the act's apparent purpose from the start can leave out part of what there was to explain. The argument shifts the explanation of behavior toward the cooperation of many processes and away from an exclusive ranking of causes.", "choices": ["seeing a living thing as an active whole rather than a prisoner of its genes", "how birds find new places to feed", "why genes have no effect on behavior", "the reasons some birds share food with others", "how a prisoner changes their behavior over time"], "answer": 1, "exp": "유전자가 행동을 지배하고 나머지는 배경일 뿐이라는 설명을 비판하고, 생물을 여러 과정이 함께 작동하는 능동적인 전체로 보자는 글입니다. ③은 '유전적 능력도 반응을 가능하게 한다'는 내용과 맞지 않는 지나친 주장이고, ⑤는 비유에서 빌린 함정입니다.", "type": "글의 주제", "stem": "다음 글의 주제로 가장 적절한 것은?"}, {"orig": 24, "source": ["2026-3-05", 24], "passage": "In a rapid display, the first image can occupy a person's attention while the second image is already on the screen. Psychologists call a brief failure to notice the second object an attentional blink. In one experiment, people first saw either an animal or a plant. The next object was a water droplet. The group looking at an animal initially missed the droplet more often than the group looking at a plant. Since the following object was the very same, the first image offers an explanation for the difference. An animal image appears to take up more processing capacity, so less is available immediately afterward. The result adds a possible reason to the familiar experience of seeing vegetation as a general background. When there is little time to shift attention, a difference in how strongly the first object captures it will affect what can be noticed next. The experiment asks a narrower question about what happens when objects appear in quick succession and there is little time to examine either one. Under those conditions, the first image can delay the move to the second. A droplet missed after the animal can reveal how long attention remains tied to what came before.", "choices": ["How Plants Catch Our Attention", "A Water Droplet Is Hard to See", "Why an Animal Picture Makes Us Miss the Next One", "Training Your Eyes to Read Faster", "Why a Garden Helps People Relax"], "answer": 3, "exp": "동물 사진은 식물 사진보다 처리 능력을 더 많이 차지해서, 바로 뒤에 나온 물방울을 더 자주 놓치게 만든다는 실험입니다. ①은 식물이 배경처럼 보인다는 내용과 반대입니다.", "type": "글의 제목", "stem": "다음 글의 제목으로 가장 적절한 것은?"}, {"orig": 29, "source": ["2026-3-05", 29], "passage": "Working at home changes more than where an employee sits. Consider a new graduate who {1|is} learning a job during a period when the office is closed. They have to manage assignments while also {2|discovering} how the organization works. An experienced colleague can draw on relationships {3|built} over years of working in person. The graduate may have fewer people to ask for advice and may lack suitable space at home. Survey responses about distractions and workload help explain why remote work can be more difficult for younger workers. A mixed arrangement can let an employee be onsite when informal support {4|matters} and work from home when conditions there are favorable. Requiring everyone to follow the same weekly pattern may miss the point of the arrangement. A worker's needs can change with the task, and some jobs give more freedom to choose location than others. This is why counting days spent in each location does not tell us the whole effect of an arrangement. The same schedule can help a worker who already knows the routines and {5|frustrating} one who needs frequent guidance.", "answer": 5, "exp": "⑤ 조동사 can 뒤에 help와 나란히 이어지는 동사이므로 동사원형 frustrate가 되어야 합니다. ① 단수 선행사 a new graduate에 맞춘 is ② 접속사 while 뒤 분사 discovering ③ relationships를 꾸미는 과거분사 built ④ 단수 주어 informal support에 맞춘 matters가 맞습니다.", "type": "어법", "stem": "다음 글의 밑줄 친 부분 중, 어법상 틀린 것은?", "choices": ["①", "②", "③", "④", "⑤"]}, {"orig": 30, "source": ["2026-3-05", 30], "passage": "Young hosts of very different kinds can develop communities of microorganisms in similar ways. In infants, an immune system that is still {1|developing} allows a wide range of bacteria to become established. Certain sugars in breast milk are useful to selected bacteria even though the infant {2|can't} digest them. The relationship becomes easier to understand when we consider how those bacteria contribute to development in the gut. The passage describes a similar pattern near young roots. A young plant releases {3|fewer} defensive substances than an older one and supplies sugars to microorganisms in the nearby soil. As helpful organisms become established, they can take up resources that would otherwise be available to {4|helpful} ones. The two situations show how a host can benefit {5|indirectly} from a substance that feeds organisms around it. In both cases, an early relationship can have effects as the host matures.", "answer": 4, "exp": "이로운 미생물이 자리를 잡으면 '해로운(harmful)' 미생물이 쓸 자원을 먼저 차지해 숙주를 보호합니다. 이미 문장 앞부분이 helpful organisms이므로 helpful ones는 문맥에 맞지 않습니다.", "type": "어휘", "stem": "다음 글의 밑줄 친 부분 중, 문맥상 낱말의 쓰임이 적절하지 않은 것은?", "choices": ["①", "②", "③", "④", "⑤"]}, {"orig": 31, "source": ["2026-3-05", 31], "passage": "A rival reaches a web that already has a resident. The resident rapidly shakes the threads, and the resulting vibrations carry information to the rival. Strong and complex patterns often accompany greater size or strength. The rival can therefore use the pattern to estimate whether pressing forward would be dangerous. An animal facing a strong resident may gain more by leaving than by fighting for the web. Retreat costs it the chance to take this site, but it avoids the immediate risk of injury and leaves it free to look elsewhere. The resident also benefits if a warning is enough to keep its territory. A signal can thus change a decision before a costly encounter. What matters is that the vibration can be detected and interpreted across the web. The warning gives a possible opponent information it can act on without first testing the resident's strength in a fight. That difference shows why the timing of the message is important. A signal can influence the visitor while several options remain open. That interaction can help explain why communication can reduce <<>>.", "choices": ["aggression", "cooperation", "curiosity", "distance", "information"], "answer": 1, "exp": "거미줄 주인의 진동 신호를 보고 침입자가 물러나면, 둘 다 다칠 위험 없이 문제가 해결됩니다. 신호가 싸움을 대신하므로 의사소통이 '공격(aggression)'을 줄인다는 결론입니다. ⑤는 신호가 오히려 정보를 준다는 내용과 반대입니다.", "type": "빈칸 추론 (낱말)", "stem": "다음 빈칸에 들어갈 말로 가장 적절한 것을 고르시오."}, {"orig": 32, "source": ["2026-3-05", 32], "passage": "Imagine a town deciding what to do with its limited budget. Residents may disagree about whether to build a library or improve bus service. An economist can investigate how much it would cost to build a library and compare ways to provide more bus trips. These findings help residents see what each option requires. They do not settle which outcome the community ought to value more. Robbins draws a boundary between <<>> and passing judgment on the goal itself. Once the aim is specified, the economist can examine how to achieve it using as few resources as possible. A conclusion about lower cost depends on the agreed objective. It cannot decide a disagreement about objectives without adding another judgment. Choosing the route that uses less fuel is easier if the driver values fuel savings and both routes meet the other needs of the trip. A driver heading to a different town has set a different objective. A calculation about fuel cannot decide where they ought to go. Deciding which service deserves priority requires taking preferences into account.", "choices": ["making laws for the town", "studying the means used to reach a goal", "asking residents what they want", "spending money on public services", "measuring how happy people are"], "answer": 2, "exp": "경제학자는 도서관과 버스 중 무엇이 얼마나 드는지(수단)는 분석할 수 있지만, 무엇을 더 중시해야 하는지(목표)는 정할 수 없습니다. 따라서 빈칸은 '목표에 이르는 수단을 연구하는 것'입니다. ③·⑤는 목표에 대한 판단에 가깝습니다.", "type": "빈칸 추론 (구)", "stem": "다음 빈칸에 들어갈 말로 가장 적절한 것을 고르시오."}, {"orig": 33, "source": ["2026-3-05", 33], "passage": "The introduction of vaccination in colonial India had a medical effect and a cultural effect. It contributed to the elimination of smallpox, a disease against which worshippers had sought the protection of Sitala. As the need for protection against the disease declined, worship of the goddess declined as well. To judge the intervention, a reader has to decide what weight to give to preventing deaths and to preserving the community's ability to govern its traditions. Some observers would give special weight to the fact that the vaccine was introduced by a ruling foreign power. Others would emphasize the lives that could be saved by using it. Listing the historical facts does not resolve the disagreement. Yet a decision to refrain would <<>>. Leaving a practice undisturbed could protect cultural autonomy while allowing deaths that might have been prevented. Whether someone favors intervention or restraint, their account has to explain why the effects they accept are justified. Knowing what happened can clarify the stakes, while the judgment depends on how those consequences are valued.", "choices": ["save more lives in the long run", "show respect for science", "also express a value", "end the disagreement for good", "keep the facts hidden"], "answer": 3, "exp": "개입하지 않으면 문화적 자율은 지키지만 막을 수 있던 죽음을 허용하게 됩니다. 즉 하지 않는 결정도 어떤 가치를 택하는 것이므로, 빈칸은 '역시 가치를 드러낸다'입니다. ①은 반대 결과이고, ④는 '사실만으로 해결되지 않는다'는 내용과 맞지 않습니다.", "type": "빈칸 추론 (구)", "stem": "다음 빈칸에 들어갈 말로 가장 적절한 것을 고르시오."}, {"orig": 34, "source": ["2026-3-05", 34], "passage": "Imagine two children growing up with different chances to hear music or read books. One may often encounter a kind of music that the other hears only once. As each grows older, that music can come to feel comfortable, strange, or uninteresting. These responses are personal, but the opportunities that helped form them are distributed through families and social groups. Bourdieu asks us to look at such early experiences to understand the relation between a writer's individual outlook and the society in which it developed. Money is one part of that setting. The books, habits, and knowledge that a child can draw on are also important. What eventually feels like a natural preference may therefore <<>>. In literature the effects can appear in the scenes an author notices or the judgments a work makes seem obvious. Think of a scene that one writer finds elegant and another finds cold. The same room can recall different places and habits for each of them. Their families may have treated such rooms as ordinary, special, or out of reach. Studying those links helps explain how a private experience can bear the marks of a social world.", "choices": ["be shared by everyone in a society", "change completely in adulthood", "depend only on how much money a family has", "come from a person's own nature alone", "have a history tied to family circumstances"], "answer": 5, "exp": "어릴 때 어떤 음악과 책을 접했는지가 가족과 사회 집단에 따라 다르므로, 자연스러워 보이는 취향도 '가족 환경과 얽힌 역사'를 가집니다. ③은 '돈은 한 부분일 뿐'이라는 내용과 맞지 않고, ④는 정반대입니다.", "type": "빈칸 추론 (구)", "stem": "다음 빈칸에 들어갈 말로 가장 적절한 것을 고르시오."}, {"orig": 35, "source": ["2026-3-05", 35], "passage": "The scraps produced when a factory cuts metal or cardboard are examples of pre\u0002consumer waste. They arise during production and do not have to be collected from people after the product is sold. A batch of scraps is often clean and consists of a single material, so it is easier to sort than waste from a mixture of sources. {1|A manufacturer can sometimes collect its own offcuts and send them back for processing into raw material.} {2|This reduces the need to buy new inputs and the amount it has to pay to discard.} {3|Consider several strips of clean aluminum left after making cans.} {4|Many cities now ask households to sort their plastic and glass every week.} {5|Their size makes them unsuitable for the original operation, but their material properties can still be useful in another production step.} The argument is strongest where the leftover stream is regular sufficient to recover at a reasonable cost. When a firm decides whether this works, it can compare the cost of collecting and preparing the material with what it would otherwise pay to obtain new supplies and remove the scraps. The financial advantage and the environmental value both depend on recognizing that a scrap's shape can be unsuitable while its material remains valuable.", "answer": 4, "exp": "공장에서 나오는 깨끗한 단일 재료 조각은 분류가 쉬워 다시 원료로 쓰기 좋다는 글입니다. ④는 가정에서 플라스틱과 유리를 분리하는 이야기로, 소비 후 쓰레기에 관한 내용이라 흐름에서 벗어납니다.", "type": "무관한 문장", "stem": "다음 글에서 전체 흐름과 관계 없는 문장은?", "choices": ["①", "②", "③", "④", "⑤"]}, {"orig": 36, "source": ["2026-3-05", 36], "given": "A person can discover what they believe by trying to express it in conversation. Protecting that activity makes room for the development of a personality.", "parts": [["A", "Publishing a false accusation can damage a person's reputation and change how others deal with them. Revealing private information can interfere with choices about what to share. Some European legal systems therefore consider the autonomy of people affected by speech when setting its limits."], ["B", "The same person depends on social contact for feedback and cooperation, which helps explain why the freedom matters in everyday relationships. From the listener's position, however, speech can have a different effect."], ["C", "The two perspectives give different reasons for taking expression seriously. One concerns a person's chance to develop and speak, and the other concerns the effects of expression on others' ability to lead their lives. The law has to take account of the relationship between those interests in particular cases."]], "answer": 2, "exp": "(B) 말하는 사람에게 표현의 자유가 중요한 이유와 'however' 듣는 쪽의 관점 → (A) 거짓 고발·사생활 공개라는 예와 법의 고려 → (C) 두 관점을 정리하며 법이 두 이익의 관계를 따져야 한다는 순서입니다.", "type": "글의 순서", "stem": "주어진 글 다음에 이어질 글의 순서로 가장 적절한 것을 고르시오.", "choices": ["(A) − (C) − (B)", "(B) − (A) − (C)", "(B) − (C) − (A)", "(C) − (A) − (B)", "(C) − (B) − (A)"], "passage": ""}, {"orig": 37, "source": ["2026-3-05", 37], "given": "A licensing office can measure how sharply a driver sees letters under controlled conditions. It is much harder to use the result to predict an accident record.", "parts": [["A", "One reason is that drivers may adjust their habits to what they know they can see. Someone with poor vision in certain conditions may avoid those conditions."], ["B", "A clearly visible object might go unnoticed when it is in a place where the driver is not looking. What makes a visual cue useful is the driver's ability to find and interpret it within the time available. That difference helps explain why a simple measure of eyesight can capture only a part of safe driving."], ["C", "Another reason is that traffic demands a wider set of abilities than the test measures. Approaching an intersection, a driver has to choose between watching a car ahead, checking the side of the road, and looking for changes in signals. The choices depend partly on expectations about what other people are likely to do."]], "answer": 1, "exp": "(A) 'One reason' 운전자가 자기 시력에 맞게 습관을 조절함 → (C) 'Another reason' 도로는 더 넓은 능력을 요구함 → (B) 잘 보이는 물체도 놓칠 수 있으므로 시력 검사는 안전 운전의 일부만 보여 준다는 순서입니다.", "type": "글의 순서", "stem": "주어진 글 다음에 이어질 글의 순서로 가장 적절한 것을 고르시오.", "choices": ["(A) − (C) − (B)", "(B) − (A) − (C)", "(B) − (C) − (A)", "(C) − (A) − (B)", "(C) − (B) − (A)"], "passage": ""}, {"orig": 38, "source": ["2026-3-05", 38], "given": "A Chinese speaker hears the structure of two tens in the ordinary word for twenty.", "passage": "A young child can sometimes distinguish a large collection from a small one before learning number words. [[1]] Understanding a relation such as ten plus two normally depends on instruction and practice. [[2]] The language used to teach it can make that relation easier or harder to hear. An English speaker memorizes twelve as a distinct word. [[3]] These differences concern how language represents numerical values. [[4]] A further distinction concerns the grouping rules of the number system itself. A decimal system organizes place values around powers of ten. [[5]] Changing the naming pattern and changing the base are two different ways that counting conventions can vary. The examples illustrate why the ability to compare quantities does not determine the whole system a child will learn.", "answer": 3, "exp": "③ 앞에서 영어 사용자는 twelve를 하나의 낱말로 외운다고 했고, 주어진 문장은 이와 대조되는 중국어의 예입니다. ③ 뒤의 'These differences'가 두 언어의 차이를 함께 가리킵니다.", "type": "문장 삽입", "stem": "글의 흐름으로 보아, 주어진 문장이 들어가기에 가장 적절한 곳을 고르시오.", "choices": ["①", "②", "③", "④", "⑤"]}, {"orig": 39, "source": ["2026-3-05", 39], "given": "There is no literal liquid moving through the brain as it does through the hose.", "passage": "When a person learns a new piece on an instrument, a correct movement may occur alongside movements that interfere with it. The hose analogy represents these possibilities as water leaving through a nozzle and through several leaks. [[1]] As the leaks are blocked, more of the flow takes the useful route. In the learner's brain, connections involved in correct movements can strengthen with practice while competing signals become less influential. [[2]] The change takes place at connections called synapses, where one nerve cell passes information to another. [[3]] Repeated activity among cells can alter how readily they communicate. [[4]] The comparison helps explain why a movement that initially takes effort can become reliable after repeated practice. [[5]] Rather, it is the difference in the effectiveness of the connections that matters. Imagine learning to move from one note to another. On early attempts, the right finger may move late and another finger may start to press a nearby key. Each practice attempt can use some of the same nerve connections as the previous attempt. Changes at those connections help explain how the pattern can become easier to repeat.", "answer": 5, "exp": "⑤ 뒤의 'Rather'는 '실제로 뇌에 물이 흐르는 것은 아니다'라는 주어진 문장을 받아, 중요한 것은 연결의 효율 차이라고 바로잡습니다. 호스 비유가 연습의 효과를 설명한다는 ⑤ 앞 문장 다음에 비유의 한계를 짚는 흐름입니다.", "type": "문장 삽입", "stem": "글의 흐름으로 보아, 주어진 문장이 들어가기에 가장 적절한 곳을 고르시오.", "choices": ["①", "②", "③", "④", "⑤"]}, {"orig": 40, "source": ["2026-3-05", 40], "passage": "The researchers divided participants into two groups using the same kind of massage cushion. One group received 180 seconds of massage without interruption. The other received two periods of 80 seconds, separated by a 20-second break. They spent the same amount of time in the session but received less active massage. On a nine-point rating scale, the uninterrupted group gave an average of 6.05 and the interrupted group gave 7.05. This comparison goes against a simple prediction based on how long the pleasant feeling lasts. It suggests that an enjoyable stimulus can lose some of its effect when it continues without change. After the pause, the return of the massage might be easier to notice and enjoy. A person who is used to a warm room may notice the temperature less than a person who has just walked in. The researchers suggest that something similar can happen during an uninterrupted massage. A break can create a contrast between the absence of the feeling and its return. The new contrast may help the person register a pleasant effect they had begun to take for granted. A short loss of pleasant stimulation can therefore have a different effect from simply shortening the session at the end.", "summary": "A short <<(A)>> in a pleasant experience can make people enjoy it more, because the contrast helps them notice a feeling they had begun to <<(B)>>.", "answer": 1, "exp": "중간에 20초 '쉬는 시간(break)'이 있던 집단이 마사지를 덜 받고도 더 높게 평가했습니다. 쉬었다가 다시 시작되면 대비가 생겨, '당연하게 여기기(take for granted)' 시작한 즐거움을 다시 느끼게 된다는 글입니다.", "type": "요약문 완성", "stem": "다음 글의 내용을 한 문장으로 요약하고자 한다. 빈칸 (A), (B)에 들어갈 말로 가장 적절한 것은?", "choicesAB": [["break", "take for granted"], ["increase", "take for granted"], ["break", "remember"], ["change", "dislike"], ["increase", "remember"]], "choices": ["break … take for granted", "increase … take for granted", "break … remember", "change … dislike", "increase … remember"]}];
+var VOCAB=[{"w": "distract", "m": "주의를 돌리다", "ex": "That picture can distract us from the habits we have already shown.", "exk": "그 그림은 우리가 이미 보여 주었던 습관으로부터 우리를 혼란스럽게 할 수 있습니다."}, {"w": "ankle", "m": "발목", "ex": "", "exk": ""}, {"w": "reluctant", "m": "꺼리는", "ex": "", "exk": ""}, {"w": "reassurance", "m": "안심", "ex": "", "exk": ""}, {"w": "scallop", "m": "가리비", "ex": "", "exk": ""}, {"w": "assemble", "m": "한데 모으다", "ex": "", "exk": ""}, {"w": "sensitive", "m": "민감한", "ex": "The examples show why visual cells can be sensitive to quite different features.", "exk": "이 예들은 시각 세포들이 서로 아주 다른 특징에 민감할 수 있는 이유를 보여 줍니다."}, {"w": "nervous system", "m": "신경계", "ex": "The nervous system of an octopus is organized in a remarkable way.", "exk": "문어의 신경계는 놀라운 방식으로 조직되어 있습니다."}, {"w": "redirect", "m": "다른 데 쓰다", "ex": "Time previously spent cooking can be redirected toward paid work, care, or other pursuits.", "exk": "예전에 요리하던 시간을 유급 노동, 돌봄, 다른 활동으로 돌릴 수 있습니다."}, {"w": "collective", "m": "공동의", "ex": "The example illustrates why even a named achievement can have a collective history.", "exk": "이 예는 왜 특정한 이름이 붙은 업적조차 집단적인 역사를 가질 수 있는지를 보여 줍니다."}, {"w": "settlement", "m": "정착지", "ex": "When early settlements grew into towns, people did different kinds of work.", "exk": "초기 정착지가 도시로 성장했을 때 사람들은 다양한 종류의 일을 했습니다."}, {"w": "generous", "m": "관대한", "ex": "", "exk": ""}, {"w": "motivation", "m": "동기", "ex": "", "exk": ""}, {"w": "genetic", "m": "유전적인", "ex": "Genetic differences can contribute to variation in how efficiently the enzyme works.", "exk": "유전적 차이는 그 효소가 얼마나 효율적으로 작용하는지에 차이를 만들 수 있습니다."}, {"w": "prisoner", "m": "죄수, 갇힌 사람", "ex": "", "exk": ""}, {"w": "dismiss", "m": "묵살하다, 하찮게 여기다", "ex": "Fans can follow a reporter whose work some other journalists dismiss.", "exk": "팬들은 다른 기자들 일부가 무시하는 기자의 글을 따라 읽을 수 있습니다."}, {"w": "exclusive", "m": "배타적인", "ex": "", "exk": ""}, {"w": "attentional", "m": "주의의", "ex": "", "exk": ""}, {"w": "droplet", "m": "물방울", "ex": "", "exk": ""}, {"w": "vegetation", "m": "식생", "ex": "", "exk": ""}, {"w": "succession", "m": "연속", "ex": "", "exk": ""}, {"w": "graduate", "m": "졸업생", "ex": "", "exk": ""}, {"w": "assignment", "m": "과제", "ex": "Imagine two children who both do an assignment.", "exk": "둘 다 과제를 하는 두 아이를 상상해 보세요."}, {"w": "remote", "m": "멀게 느껴지는, 외딴", "ex": "The idea can also apply to other problems that seem remote.", "exk": "이 아이디어는 원격으로 보이는 다른 문제에도 적용될 수 있습니다."}, {"w": "informal", "m": "비격식적인", "ex": "Think of a student who begins an informal chat with very formal language.", "exk": "가벼운 대화를 아주 격식 있는 말로 시작하는 학생을 생각해 보세요."}, {"w": "frustrate", "m": "좌절시키다, 답답하게 하다", "ex": "", "exk": ""}, {"w": "guidance", "m": "지침, 지도", "ex": "This does not leave the class without guidance.", "exk": "이것은 지도 없이 수업을 떠나는 것이 아닙니다."}, {"w": "microorganism", "m": "미생물", "ex": "Organic matter can return to the air as microorganisms break it down.", "exk": "유기물은 미생물에 의해 분해되면서 공기 중으로 돌아갈 수 있습니다."}, {"w": "immune system", "m": "면역 체계", "ex": "", "exk": ""}, {"w": "bacteria", "m": "세균", "ex": "", "exk": ""}, {"w": "digest", "m": "소화하다", "ex": "", "exk": ""}, {"w": "defensive", "m": "방어의", "ex": "", "exk": ""}, {"w": "resident", "m": "주민", "ex": "Residents face a different set of decisions.", "exk": "주민들은 다른 종류의 결정을 마주합니다."}, {"w": "vibration", "m": "진동", "ex": "The steady motion or vibration gives a way to count periods and compare intervals.", "exk": "일정한 움직임이나 진동은 주기를 세고 간격을 비교하는 방법을 줍니다."}, {"w": "retreat", "m": "후퇴", "ex": "Together they can make retreat visible across decades.", "exk": "그들은 함께 수십 년에 걸쳐 퇴각을 가시화할 수 있습니다."}, {"w": "territory", "m": "영토", "ex": "", "exk": ""}, {"w": "opponent", "m": "상대", "ex": "", "exk": ""}, {"w": "aggression", "m": "공격(성)", "ex": "", "exk": ""}, {"w": "economist", "m": "경제학자", "ex": "An economist studying a whole economy rarely has that option.", "exk": "전체 경제를 연구하는 경제학자는 그런 선택을 하는 경우가 거의 없습니다."}, {"w": "undesirable", "m": "바람직하지 않은", "ex": "", "exk": ""}, {"w": "objective", "m": "목표", "ex": "", "exk": ""}, {"w": "priority", "m": "우선성", "ex": "He gives priority to what they share.", "exk": "그분은 그들이 공유하는 것에 우선순위를 두십니다."}, {"w": "vaccination", "m": "예방 접종", "ex": "His insight helped establish the principle of vaccination.", "exk": "그의 통찰은 예방 접종의 원리를 확립하는 데 도움을 주었습니다."}, {"w": "colonial", "m": "식민지의", "ex": "", "exk": ""}, {"w": "smallpox", "m": "천연두", "ex": "", "exk": ""}, {"w": "refrain", "m": "삼가다", "ex": "", "exk": ""}, {"w": "autonomy", "m": "자율성", "ex": "", "exk": ""}, {"w": "outlook", "m": "관점", "ex": "", "exk": ""}, {"w": "elegant", "m": "우아한", "ex": "", "exk": ""}, {"w": "scrap", "m": "자투리", "ex": "", "exk": ""}, {"w": "manufacturer", "m": "제조업체", "ex": "Domestic automobile manufacturers depend on steel as an input.", "exk": "국내 자동차 제조사들은 철강을 원료로 씁니다."}, {"w": "aluminum", "m": "알루미늄", "ex": "", "exk": ""}, {"w": "accusation", "m": "비난", "ex": "", "exk": ""}, {"w": "reputation", "m": "평판", "ex": "This is one way a good reputation encourages cooperation.", "exk": "이는 좋은 평판이 협력을 장려하는 한 가지 방법입니다."}, {"w": "interfere", "m": "방해하다", "ex": "Persistent pressure can interfere with this process.", "exk": "지속적인 압박은 이 과정을 방해할 수 있습니다."}, {"w": "licensing", "m": "라이선스 부여", "ex": "", "exk": ""}, {"w": "intersection", "m": "교차로", "ex": "Someone who takes a bus may notice delays at an intersection.", "exk": "버스를 타는 사람은 교차로에서 지연을 느낄 수 있습니다."}, {"w": "memorize", "m": "외우다", "ex": "A listener need not memorize every possible message as a separate call.", "exk": "청취자는 가능한 모든 메시지를 별도의 호출로 기억할 필요가 없습니다."}, {"w": "decimal", "m": "십진법의", "ex": "", "exk": ""}, {"w": "nozzle", "m": "분사구", "ex": "", "exk": ""}, {"w": "literal", "m": "문자 그대로의", "ex": "", "exk": ""}, {"w": "massage", "m": "마사지", "ex": "", "exk": ""}, {"w": "interruption", "m": "중단, 방해", "ex": "", "exk": ""}, {"w": "stimulus", "m": "자극", "ex": "Enjoyment can decline even while a pleasant stimulus stays the same.", "exk": "즐거운 자극이 그대로여도 즐거움은 줄어들 수 있습니다."}];
+var CIRC=['','①','②','③','④','⑤'];
+var KEY='midMock6';
+var guest=/mode=guest/.test(location.search);
+var mem={};
+function load(){if(guest)return mem;try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return mem}}
+function save(){if(guest)return;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+var st=load();st.known=st.known||{};st.ans=st.ans||{};
+var step=st.graded?'result':(Object.keys(st.ans).length?'exam':'vocab');
+var timerId=null;
+function $(id){return document.getElementById(id)}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function say(w){try{var s=window.speechSynthesis;if(!s)return;s.cancel();var u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.9;var v=s.getVoices().filter(function(x){return /^en[-_]US/i.test(x.lang)})[0];if(v)u.voice=v;s.speak(u)}catch(e){}}
+
+function steps(){
+  var s=$('steps');s.innerHTML='';
+  [['vocab','1. 단어 학습','주요 단어 '+VOCAB.length+'개'],['quiz','2. 단어 확인','뜻 고르기'],['exam','3. 모의고사','17문항'],['result','4. 채점·해설','']].forEach(function(x){
+    var b=el('button',step===x[0]?'on':'',x[1]+(x[2]?'<span>'+x[2]+'</span>':''));
+    if(x[0]==='result'&&!st.graded)b.disabled=true,b.style.opacity=.45;
+    b.onclick=function(){go(x[0])};s.appendChild(b)});
+}
+function go(s){step=s;render();scrollTo(0,0)}
+
+function render(){
+  steps();var m=$('main');m.innerHTML='';
+  $('omr').classList.toggle('hidden',!(step==='exam'||step==='result'));
+  if(timerId){clearInterval(timerId);timerId=null}
+  if(step==='vocab')vocab(m);else if(step==='quiz')quiz(m);else exam(m);
+}
+
+/* ---------- 1. 단어 학습 ---------- */
+function vocab(m){
+  var c=el('div','card');
+  var n=Object.keys(st.known).filter(function(k){return st.known[k]}).length;
+  c.innerHTML='<b>모의고사를 풀기 전에 주요 단어부터 외워요.</b><div class="lead">모두 중급 독해 지문에 나온 단어이고, 모의고사에도 나옵니다. 뜻을 가린 채 먼저 떠올려 보고, 칸을 눌러 확인하세요. 🔊를 누르면 발음이 나옵니다. 외운 단어는 <b>외웠어요</b>를 눌러 표시하세요.</div><div class="prog"><i style="width:'+(n/VOCAB.length*100)+'%"></i></div><div class="row"><span id="kn">'+n+' / '+VOCAB.length+' 외움</span><span style="flex:1"></span></div>';
+  var r=c.lastChild;
+  var hideAll=st.hide!==false;
+  var t=el('button','btn sub',hideAll?'뜻 모두 보기':'뜻 모두 가리기');t.onclick=function(){st.hide=!hideAll;save();render()};r.appendChild(t);
+  var g=el('button','btn','단어 확인 퀴즈 →');g.onclick=function(){go('quiz')};r.appendChild(g);
+  m.appendChild(c);
+  var grid=el('div','vgrid');
+  VOCAB.forEach(function(v,i){
+    var d=el('div','vc'+(st.known[v.w]?' done':''));
+    d.innerHTML='<div class="vw"><span class="n">'+(i+1)+'</span><span>'+esc(v.w)+'</span></div><div class="vm'+(hideAll?' hide':'')+'"><span>'+esc(v.m)+'</span></div>'+(v.ex?'<div class="vex">'+esc(v.ex)+'</div><div class="vexk">'+esc(v.exk)+'</div>':'');
+    var sb=el('button','say','🔊');sb.title='발음 듣기';sb.onclick=function(){say(v.w)};d.firstChild.appendChild(sb);
+    var vm=d.querySelector('.vm');vm.onclick=function(){vm.classList.toggle('hide')};
+    var ck=el('button','chk',st.known[v.w]?'외움 ✓':'외웠어요');ck.onclick=function(){st.known[v.w]=!st.known[v.w];save();d.classList.toggle('done',!!st.known[v.w]);ck.textContent=st.known[v.w]?'외움 ✓':'외웠어요';var k=Object.keys(st.known).filter(function(x){return st.known[x]}).length;$('kn').textContent=k+' / '+VOCAB.length+' 외움';c.querySelector('.prog i').style.width=(k/VOCAB.length*100)+'%'};
+    d.appendChild(ck);grid.appendChild(d)});
+  m.appendChild(grid);
+  var e=el('div','card row');var b=el('button','btn','단어 확인 퀴즈 →');b.onclick=function(){go('quiz')};e.appendChild(b);
+  var b2=el('button','btn sub','바로 모의고사 풀기');b2.onclick=function(){go('exam')};e.appendChild(b2);m.appendChild(e);
+}
+
+/* ---------- 2. 단어 확인 ---------- */
+var qz=null;
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function newQuiz(list){qz={items:shuffle(list).slice(0,20),i:0,score:0,wrong:[]}}
+function quiz(m){
+  if(!qz)newQuiz(VOCAB);
+  var c=el('div','card');m.appendChild(c);
+  if(qz.i>=qz.items.length){
+    c.innerHTML='<div class="score"><div>단어 확인 결과</div><div class="big">'+qz.score+' / '+qz.items.length+'</div></div>';
+    if(qz.wrong.length){var w=el('div','',('<p><b>틀린 단어</b></p>'+qz.wrong.map(function(v){return '<div>'+esc(v.w)+' — '+esc(v.m)+'</div>'}).join('')));c.appendChild(w)}
+    var r=el('div','row');r.style.marginTop='12px';
+    if(qz.wrong.length){var b0=el('button','btn sub','틀린 단어만 다시');b0.onclick=function(){var w=qz.wrong;newQuiz(w);render()};r.appendChild(b0)}
+    var b1=el('button','btn sub','새로 20문제');b1.onclick=function(){newQuiz(VOCAB);render()};r.appendChild(b1);
+    var b2=el('button','btn','모의고사 시작 →');b2.onclick=function(){go('exam')};r.appendChild(b2);
+    c.appendChild(r);return;
+  }
+  var v=qz.items[qz.i];
+  var others=shuffle(VOCAB.filter(function(x){return x.w!==v.w})).slice(0,3);
+  var opts=shuffle([v].concat(others));
+  c.innerHTML='<div class="row"><span class="lead">'+(qz.i+1)+' / '+qz.items.length+'</span><span style="flex:1"></span><span class="lead">맞힘 '+qz.score+'</span></div><div class="qz-word">'+esc(v.w)+'</div>';
+  var sb=el('button','say','🔊');sb.style.display='block';sb.style.margin='0 auto';sb.onclick=function(){say(v.w)};c.appendChild(sb);
+  var o=el('div','qz-opts');var done=false;
+  opts.forEach(function(x){var b=el('button','',esc(x.m));b.onclick=function(){if(done)return;done=true;
+    if(x===v){b.className='ok';qz.score++}else{b.className='no';qz.wrong.push(v);[].forEach.call(o.children,function(bb,k){if(opts[k]===v)bb.className='ok'})}
+    setTimeout(function(){qz.i++;render()},x===v?600:1300)};o.appendChild(b)});
+  c.appendChild(o);
+}
+
+/* ---------- 3. 모의고사 ---------- */
+function mark(s,ul){
+  s=esc(s);
+  s=s.replace(/\{(\d)\|([^}]*)\}/g,function(_,n,t){return ul?'<span class="cn">'+CIRC[n]+'</span><u>'+t+'</u>':'<span class="cn">'+CIRC[n]+'</span> '+t});
+  s=s.replace(/\{_\|([^}]*)\}/g,'<u>$1</u>');
+  s=s.replace(/\[\[(\d)\]\]/g,function(_,n){return '<span class="cn">( '+CIRC[n]+' )</span>'});
+  s=s.replace(/&lt;&lt;([^&]*)&gt;&gt;/g,function(_,t){return t?'<span class="cn">'+t+'</span><span class="blank" style="min-width:90px"></span>':'<span class="blank"></span>'});
+  return s;
+}
+function chart(c){
+  var W=560,H=280,L=46,B=40,T=34,R=10,max=50,gw=(W-L-R)/c.rows.length,bw=26;
+  var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="max-width:560px;font-family:Georgia,serif" role="img" aria-label="'+esc(c.title)+'">';
+  s+='<text x="'+W/2+'" y="18" text-anchor="middle" font-size="15" font-weight="700">'+esc(c.title)+'</text>';
+  for(var v=0;v<=max;v+=10){var y=H-B-(H-B-T)*v/max;s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#ccc" stroke-width="1"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="12">'+v+'</text>'}
+  s+='<text x="8" y="'+(T-16)+'" font-size="12">(%)</text>';
+  c.rows.forEach(function(r,i){var x0=L+gw*i+gw/2-bw-2;[1,2].forEach(function(k,j){var h=(H-B-T)*r[k]/max,x=x0+j*(bw+4),y=H-B-h;
+    s+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+h+'" fill="'+(j?'#333':'#fff')+'" stroke="#333" stroke-width="1.3"/><text x="'+(x+bw/2)+'" y="'+(y-4)+'" text-anchor="middle" font-size="12">'+r[k]+'</text>'});
+    s+='<text x="'+(L+gw*i+gw/2)+'" y="'+(H-B+18)+'" text-anchor="middle" font-size="13.5">'+esc(r[0])+'</text>'});
+  s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-B)+'" y2="'+(H-B)+'" stroke="#333"/>';
+  var lx=W-170;s+='<rect x="'+lx+'" y="'+(T-6)+'" width="12" height="12" fill="#fff" stroke="#333"/><text x="'+(lx+17)+'" y="'+(T+5)+'" font-size="12.5">'+c.series[0]+'</text><rect x="'+(lx+70)+'" y="'+(T-6)+'" width="12" height="12" fill="#333"/><text x="'+(lx+87)+'" y="'+(T+5)+'" font-size="12.5">'+c.series[1]+'</text>';
+  return s+'</svg>';
+}
+function notice(n){
+  var s='<div class="notice"><h3>'+esc(n.title)+'</h3><div class="ld">'+esc(n.lead)+'</div><ul>';
+  n.items.forEach(function(it){s+='<li><span class="k">'+esc(it[0])+'</span>'+(Array.isArray(it[1])?'<ul>'+it[1].map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':': '+esc(it[1]))+'</li>'});
+  return s+'</ul></div>';
+}
+var EN_CHOICE={'함축 의미':1,'심경 변화':1,'글의 주제':1,'글의 제목':1,'빈칸 추론 (낱말)':1,'빈칸 추론 (구)':1,'요약문 완성':1};
+function qnode(q,i,graded){
+  var d=el('div','q');d.id='q'+(i+1);
+  d.appendChild(el('div','qh','<span class="no">'+(i+1)+'.</span>'+esc(q.stem)+'<span class="ty">'+esc(q.type)+'</span>'));
+  if(q.chart)d.appendChild(el('div','chart',chart(q.chart)));
+  if(q.notice)d.appendChild(el('div','',notice(q.notice)));
+  if(q.given)d.appendChild(el('div','box',esc(q.given)));
+  if(q.passage)d.appendChild(el('div','ps',mark(q.passage,q.orig===29||q.orig===30)));
+  if(q.parts)d.appendChild(el('div','parts',q.parts.map(function(p){return '<p><b>('+p[0]+')</b> '+esc(p[1])+'</p>'}).join('')));
+  if(q.notes)d.appendChild(el('div','notes',q.notes.map(function(n){return '* '+esc(n[0])+': '+esc(n[1])}).join('&nbsp;&nbsp; ')));
+  if(q.summary){d.appendChild(el('div','sumarrow','↓'));d.appendChild(el('div','sum',mark(q.summary)))}
+  var numOnly=q.choices[0]==='①';
+  var o=el('div','opts'+(numOnly?' inline':'')+(EN_CHOICE[q.type]?' en':''));
+  q.choices.forEach(function(ch,k){
+    var lab=numOnly?CIRC[k+1]:'<span class="c">'+CIRC[k+1]+'</span><span>'+(q.choicesAB?esc(q.choicesAB[k][0])+' <span style="color:#888">……</span> '+esc(q.choicesAB[k][1]):esc(ch))+'</span>';
+    var b=el('button','',lab);
+    var a=st.ans[i+1];
+    if(graded){if(k+1===q.answer)b.classList.add('right');else if(a===k+1)b.classList.add('wrong');b.disabled=true}
+    else if(a===k+1)b.classList.add('sel');
+    b.onclick=function(){st.ans[i+1]=(st.ans[i+1]===k+1?0:k+1);save();[].forEach.call(o.children,function(bb,kk){bb.classList.toggle('sel',st.ans[i+1]===kk+1)});cells()};
+    o.appendChild(b)});
+  if(q.choicesAB){var hd=el('div','',' ');hd.innerHTML='<div style="display:flex;gap:8px;padding:0 12px;font:700 14px Georgia,serif;color:#555"><span style="width:20px"></span><span>(A) …… (B)</span></div>';d.appendChild(hd)}
+  d.appendChild(o);
+  if(graded){var a=st.ans[i+1]||0;d.appendChild(el('div','exp','<b>'+(a===q.answer?'정답입니다.':'오답 · 정답 '+CIRC[q.answer]+(a?' (내 답 '+CIRC[a]+')':' (무응답)'))+'</b><br>'+esc(q.exp)))}
+  return d;
+}
+function cells(){
+  var c=$('cells');c.innerHTML='';
+  EXAM.forEach(function(q,i){var a=st.ans[i+1];var b=el('button','',(i+1)+'');
+    if(st.graded)b.className=a===q.answer?'ok':'no';else if(a)b.className='a',b.innerHTML=(i+1)+'<br>'+CIRC[a];
+    if(!st.graded&&a){b.style.fontSize='10px'}
+    b.onclick=function(){var t=$('q'+(i+1));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})};c.appendChild(b)});
+  $('submit').textContent=st.graded?'다시 풀기':'채점';
+}
+function fmt(s){var m=Math.floor(s/60),x=s%60;return (m<10?'0':'')+m+':'+(x<10?'0':'')+x}
+function exam(m){
+  var graded=!!st.graded&&step==='result';
+  if(step==='result'&&!st.graded){step='exam'}
+  if(graded){
+    var n=EXAM.filter(function(q,i){return st.ans[i+1]===q.answer}).length;
+    var c=el('div','card score','<div>채점 결과</div><div class="big">'+n+' / 17</div><div class="lead">'+(st.time?'풀이 시간 '+fmt(st.time)+' · ':'')+'틀린 문제는 아래 해설을 꼭 읽어 보세요.</div>');
+    var t='<table class="res"><tr><th>번호</th>'+EXAM.map(function(q,i){return '<th>'+(i+1)+'</th>'}).join('')+'</tr><tr><th>정답</th>'+EXAM.map(function(q){return '<td>'+CIRC[q.answer]+'</td>'}).join('')+'</tr><tr><th>내 답</th>'+EXAM.map(function(q,i){var a=st.ans[i+1];return '<td class="'+(a===q.answer?'o':'x')+'">'+(a?CIRC[a]:'-')+'</td>'}).join('')+'</tr></table>';
+    var w=el('div','','');w.style.overflowX='auto';w.innerHTML=t;c.appendChild(w);
+    var r=el('div','row');r.style.justifyContent='center';r.style.marginTop='12px';
+    var only=el('button','btn sub',st.onlyWrong?'모든 문제 보기':'틀린 문제만 보기');only.onclick=function(){st.onlyWrong=!st.onlyWrong;save();render()};r.appendChild(only);
+    var vb=el('button','btn sub','단어 다시 보기');vb.onclick=function(){go('vocab')};r.appendChild(vb);
+    c.appendChild(r);m.appendChild(c);
+    $('timer').textContent='';
+  }else{
+    var c2=el('div','card','<b>읽기 영역 1~17번</b> <span class="lead">(수능 20~24·29~40번 유형)</span><div class="lead">권장 시간 30분. 답을 고르면 아래 답안표에 표시되고, 다 풀면 <b>채점</b>을 누르세요. 종이(PDF)로 풀었다면 여기서 답만 골라 채점해도 됩니다.</div>');
+    m.appendChild(c2);
+    if(!st.start)st.start=Date.now(),save();
+    var tick=function(){$('timer').textContent='⏱ '+fmt(Math.floor((Date.now()-st.start)/1000))};tick();timerId=setInterval(tick,1000);
+  }
+  EXAM.forEach(function(q,i){if(graded&&st.onlyWrong&&st.ans[i+1]===q.answer)return;m.appendChild(qnode(q,i,graded))});
+  cells();
+}
+$('submit').onclick=function(){
+  if(st.graded){if(!confirm('답안을 지우고 처음부터 다시 풀까요?'))return;st.ans={};st.graded=false;st.start=0;st.time=0;st.onlyWrong=false;save();go('exam');return}
+  var left=EXAM.filter(function(q,i){return !st.ans[i+1]}).length;
+  if(left&&!confirm(left+'문항을 풀지 않았습니다. 채점할까요?'))return;
+  st.graded=true;st.time=st.start?Math.floor((Date.now()-st.start)/1000):0;save();go('result');
+};
+try{speechSynthesis.getVoices()}catch(e){}
+render();
+</script>
+</body>
+</html>

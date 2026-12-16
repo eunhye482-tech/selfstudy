@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>말하기 연습</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,sans-serif;background:#eef3f8;color:#172b45}
+.wrap{max-width:760px;margin:auto;padding:16px}
+h2{margin:0 0 6px;font-size:22px}
+.muted{color:#66798d;font-size:14px}
+button{font:inherit;border:1px solid #c4d0e0;background:#fff;color:#173454;padding:8px 13px;border-radius:8px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+.levels{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.levels button.active{background:#173454;color:#fff;border-color:#173454}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
+.grid button{padding:16px 10px;text-align:left;font-weight:700}
+.grid button small{display:block;font-weight:400;color:#66798d}
+.grid button.done{border-color:#77addb;background:#eef7ff}
+.card{background:#fff;border:1px solid #dce4ee;border-radius:14px;padding:22px;margin-top:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.bar{height:6px;background:#e1e8ef;border-radius:6px;overflow:hidden;margin:12px 0 18px}
+.bar span{display:block;height:100%;background:#1768bb;transition:width .2s}
+.ko{font-size:24px;font-weight:700;line-height:1.45;margin:6px 0 18px;word-break:keep-all}
+.tip{background:#f0f5fa;border-radius:8px;padding:10px 12px;color:#344d68;font-size:14px}
+.show{width:100%;padding:14px;font-size:18px;font-weight:700;background:#1768bb;color:#fff;border-color:#1768bb}
+.answers{display:flex;flex-direction:column;gap:10px}
+.answers button{display:flex;align-items:center;gap:10px;text-align:left;padding:13px 14px;font-size:18px;border-color:#b9cde3}
+.answers button .n{flex:none;width:26px;height:26px;border-radius:50%;background:#e4eefa;color:#1768bb;display:grid;place-items:center;font-size:14px;font-weight:700}
+.answers button .t{flex:1}
+.answers button .s{flex:none;font-size:20px}
+.answers button.playing{background:#eaf3fd;border-color:#1768bb}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:20px}
+.nav button{flex:1;padding:12px}
+.nav .next{background:#173454;color:#fff;border-color:#173454}
+.speed{display:flex;gap:6px;align-items:center;font-size:14px}
+.speed button{padding:4px 9px;font-size:14px}
+.speed button.active{background:#173454;color:#fff;border-color:#173454}
+.warn{background:#fff4e5;color:#8a4b00;border-radius:8px;padding:10px 12px;font-size:14px;margin-top:12px}
+@media(max-width:600px){.wrap{padding:10px}.card{padding:16px}.ko{font-size:21px}.answers button{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="data.js?v=1"></script>
+<script>
+const DATA = window.SPEAKING_DATA;
+const params = new URLSearchParams(location.search);
+const embedded = params.get('embedded') === '1';
+const LEVEL_INFO = {
+  '초급': { unit: '상황', desc: '일상 상황에서 쓰는 표현을 한국어로 보고 영어로 말해 보세요.' },
+  '중급': { unit: '주제', desc: '한 가지 주제에 대한 글을 한 문장씩 영어로 말해 보세요.' },
+  '고급': { unit: '주제', desc: '자기 의견을 말하는 글을 한 문장씩 영어로 말해 보세요.' },
+};
+let level = DATA[params.get('level')] ? params.get('level') : '초급';
+let topic = null, idx = 0, shown = false, rate = 0.9;
+const app = document.getElementById('app');
+const doneKey = l => 'speaking-done-' + l;
+const store = window.parent?.midtermGuestStorage || null;
+function getDone(l) {
+  try { return JSON.parse((store ? store.get(doneKey(l)) : localStorage.getItem(doneKey(l))) || '[]'); } catch { return []; }
+}
+function markDone(l, i) {
+  const d = getDone(l); if (d.includes(i)) return; d.push(i);
+  const v = JSON.stringify(d);
+  try { store ? store.set(doneKey(l), v) : localStorage.setItem(doneKey(l), v); } catch {}
+}
+
+// 원어민 발음 (기기에 있는 영어 음성 사용)
+let voice = null;
+function pickVoice() {
+  const vs = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang));
+  const prefer = ['Samantha', 'Google US English', 'Microsoft Aria', 'Microsoft Jenny', 'Ava', 'Allison', 'Karen', 'Daniel'];
+  voice = prefer.map(p => vs.find(v => v.name.includes(p))).find(Boolean)
+    || vs.find(v => /en[-_]US/i.test(v.lang)) || vs[0] || null;
+}
+const hasTTS = 'speechSynthesis' in window;
+if (hasTTS) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(text, el) {
+  if (!hasTTS) return;
+  speechSynthesis.cancel();
+  document.querySelectorAll('.playing').forEach(b => b.classList.remove('playing'));
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = voice?.lang || 'en-US'; if (voice) u.voice = voice; u.rate = rate;
+  if (el) { el.classList.add('playing'); u.onend = u.onerror = () => el.classList.remove('playing'); }
+  speechSynthesis.speak(u);
+}
+
+function h(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k.startsWith('on')) e[k] = v; else if (k === 'class') e.className = v; else e.setAttribute(k, v);
+  }
+  e.append(...kids.flat().filter(k => k != null));
+  return e;
+}
+
+function render() {
+  if (hasTTS) speechSynthesis.cancel();
+  app.replaceChildren(topic === null ? listView() : practiceView());
+  window.scrollTo(0, 0);
+}
+
+function listView() {
+  const info = LEVEL_INFO[level], topics = DATA[level], done = getDone(level);
+  return h('div', {},
+    embedded ? null : h('div', { class: 'levels' }, Object.keys(DATA).map(l =>
+      h('button', { class: l === level ? 'active' : '', onclick: () => { level = l; render(); } }, l))),
+    h('h2', {}, level + ' 말하기'),
+    h('div', { class: 'muted' }, info.desc),
+    hasTTS ? null : h('div', { class: 'warn' }, '이 브라우저는 영어 음성 듣기를 지원하지 않아요. 크롬이나 사파리에서 열어 주세요.'),
+    h('div', { class: 'grid' }, topics.map((t, i) =>
+      h('button', { class: done.includes(i) ? 'done' : '', onclick: () => { topic = i; idx = 0; shown = false; render(); } },
+        (i + 1) + '. ' + t.title,
+        h('small', {}, (done.includes(i) ? '✓ 완료 · ' : '') + t.items.length + (level === '초급' ? '개 표현' : '문장'))))));
+}
+
+function practiceView() {
+  const t = DATA[level][topic], item = t.items[idx], total = t.items.length;
+  const speedBtns = [['느리게', 0.7], ['보통', 0.9], ['빠르게', 1.1]].map(([label, r]) =>
+    h('button', { class: rate === r ? 'active' : '', onclick: () => { rate = r; render(); } }, label));
+  return h('div', {},
+    h('div', { class: 'top' },
+      h('button', { onclick: () => { topic = null; render(); } }, '← ' + LEVEL_INFO[level].unit + ' 목록'),
+      h('div', { class: 'speed' }, '발음 속도', speedBtns)),
+    h('div', { class: 'card' },
+      h('div', { class: 'top' },
+        h('strong', {}, (topic + 1) + '. ' + t.title),
+        h('span', { class: 'muted' }, (idx + 1) + ' / ' + total)),
+      h('div', { class: 'bar' }, h('span', { style: 'width:' + ((idx + 1) / total * 100) + '%' })),
+      h('div', { class: 'ko' }, item.ko),
+      shown
+        ? h('div', { class: 'answers' }, item.en.map((en, i) => {
+            const b = h('button', { onclick: () => speak(en, b), 'aria-label': en + ' 듣기' },
+              h('span', { class: 'n' }, String(i + 1)), h('span', { class: 't' }, en), h('span', { class: 's' }, '🔊'));
+            return b;
+          }), h('div', { class: 'muted' }, '표현을 누르면 원어민 발음으로 들을 수 있어요.'))
+        : h('div', {},
+            h('div', { class: 'tip' }, '소리 내어 영어로 말해 본 다음 정답을 확인하세요.'),
+            h('div', { style: 'height:14px' }),
+            h('button', { class: 'show', onclick: () => { shown = true; render(); } }, '정답 보기')),
+      h('div', { class: 'nav' },
+        h('button', { disabled: idx === 0 ? '' : null, onclick: () => { idx--; shown = false; render(); } }, '← 이전'),
+        idx < total - 1
+          ? h('button', { class: 'next', onclick: () => { idx++; shown = false; render(); } }, '다음 →')
+          : h('button', { class: 'next', onclick: () => { markDone(level, topic); topic = null; render(); } }, '완료 ✓'))));
+}
+
+render();
+</script>
+</body>
+</html>

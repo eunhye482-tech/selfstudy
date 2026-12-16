@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>중급 Level 3 영작 연습</title>
+<meta name="claude:search" content="중급 Level 3 영문법 17개 단원의 문장으로 하는 영작 연습 앱. 우리말 문장과 조건(문법 포인트, 주어진 단어, 단어 수)을 보고 영작한 뒤, 단어 수만큼 그어진 밑줄을 눌러 정답 단어와 발음을 확인한다. 유닛마다 문제에 나오는 단어를 먼저 외우는 단어장이 있다.">
+<style>
+html{color-scheme:light}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+body{margin:0;background:#fff;color:#1a1c20;font:16px/1.6 "Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif;overflow-x:hidden;-webkit-text-size-adjust:100%}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-appearance:none;-webkit-tap-highlight-color:transparent}
+button:focus,select:focus{outline:3px solid #0a84cf;outline-offset:2px}
+header{background:#d6204f;color:#fff;padding:12px 16px}
+.hin{max-width:860px;margin:0 auto;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+header h1{font-size:20px;margin:0;font-weight:900;-webkit-box-flex:1;-webkit-flex:1;flex:1}
+header a{color:#fff;text-decoration:none}
+.hb{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:8px 12px;min-height:44px;margin-left:8px}
+main{display:block;max-width:860px;margin:0 auto;padding:16px 16px 80px}
+.hero{background:#fbd3da;border-radius:20px;padding:24px 20px;margin:4px 0 20px}
+.hero h2{font-size:32px;line-height:1.15;margin:0 0 8px;font-weight:900;color:#d6204f}
+.hero p{margin:0}
+.demo{margin-top:16px;font-size:20px;font-weight:700}
+.ch{display:block;width:100%;text-align:left;background:#fff;border:1px solid #e3e6ea;border-radius:16px;padding:16px;margin:10px 0;min-height:44px}
+.ch b{font-size:18px}.ch small{display:block;color:#646a73;font-size:14px}
+.ch.off{opacity:.5;cursor:default}
+.bar{height:8px;background:#f0f2f5;border-radius:8px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:#11865a;border-radius:8px}
+.gh{font-size:14px;color:#646a73;margin:24px 0 6px}
+.pss{background:#fbd3da;color:#d6204f;font-weight:900;font-size:22px;padding:12px 16px;border-radius:14px;margin:8px 0 12px}
+.cc{background:#fff6c9;border-radius:14px;padding:0 16px;margin-bottom:16px}
+.cct{display:block;width:100%;text-align:left;background:none;border:0;font-weight:700;padding:12px 0;min-height:44px}
+.cc ul{margin:0;padding:0 0 12px 20px}.cc li{margin:6px 0}
+.tools{margin:0 0 12px}
+.tools button{border:1px solid #e3e6ea;background:#fff;border-radius:22px;padding:8px 14px;min-height:44px;margin:0 8px 8px 0}
+.tools button.on{background:#1a1c20;color:#fff;border-color:#1a1c20}
+.grp{margin:28px 0 8px}
+.grp h3{margin:0;color:#11865a;font-size:18px;font-weight:900}
+.grp p{margin:4px 0 0;font-weight:700}
+.ex{background:#fff6c9;border-radius:10px;padding:8px 12px;margin-top:8px;font-size:15px}
+.legend{font-size:14px;color:#646a73;margin-top:6px}
+.it{background:#fff;border:1px solid #e3e6ea;border-radius:16px;padding:16px;margin:12px 0}
+.it.ok{border-color:#11865a}.it.bad{border-color:#d4262f}
+.no{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;padding:0 6px;border-radius:8px;background:#f0f2f5;font-weight:900;margin-right:8px;font-size:15px}
+.q{font-size:17px;word-wrap:break-word}
+.qline{margin:4px 0;line-height:2.4}
+.pre{white-space:pre-wrap}
+.box{border:1px solid #e3e6ea;background:#f5f7f9;border-radius:10px;padding:10px 12px;margin:10px 0;white-space:pre-wrap;font-size:15.5px;word-wrap:break-word}
+u{text-decoration:underline}
+.opts{margin-top:12px}
+.op{display:block;width:100%;text-align:left;border:2px solid #e3e6ea;background:#fff;border-radius:12px;padding:10px 12px;min-height:44px;margin:0 0 8px;white-space:pre-wrap;position:relative}
+.op .n{font-weight:900;color:#0a84cf;margin-right:8px}
+.op.sel{border-color:#0a84cf;background:#e3f3fd}
+.op.right{border-color:#11865a;background:#e2f6ec}
+.op.wrong{border-color:#d4262f;background:#fde7e8}
+.op .mk{float:right;font-weight:900;margin-left:8px}
+.op.right .mk{color:#11865a}.op.wrong .mk{color:#d4262f}
+.why{display:block;font-size:14.5px;color:#555b63;margin-top:4px;white-space:normal}
+.wx{color:#c0392b;font-size:13px}
+.wbox{margin-top:6px;padding:8px 10px;background:#fff4f2;border-left:3px solid #e07a6a;border-radius:6px;font-size:15px;line-height:1.55}
+.wbox b{color:#c0392b}
+.pk{display:inline;position:static;border:0;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-bottom:2px dashed #9aa4ae;background:none;border-radius:4px;padding:2px 1px;margin:0;min-height:0;width:auto;line-height:2;white-space:normal;cursor:pointer;font:inherit;color:inherit;text-align:left}
+.pk.sel{background:#e3f3fd;border-bottom:3px solid #0a84cf}
+.pk.right{background:#e2f6ec;border-bottom:3px solid #11865a}
+.pk.wrong{background:#fde7e8;border-bottom:3px solid #d4262f}
+.pk .mk{float:none;font-size:12px;margin-left:2px}
+.qpick{line-height:2.1}
+.inl{margin-top:10px}
+.inl .op{display:inline-block;width:auto;margin:0 8px 8px 0;padding-right:14px}
+.res{margin-top:12px;border-radius:12px;padding:10px 12px;font-size:15px}
+.res.ok{background:#e2f6ec}.res.bad{background:#fde7e8}
+.res .t{display:block;font-size:16px;font-weight:700}
+.res .ko{margin-top:4px}
+.go{margin-top:6px;background:#1a1c20;color:#fff;border:0;border-radius:10px;padding:10px 18px;min-height:44px;font-weight:700}
+.ans{margin-top:8px;line-height:2.6}
+.arw{color:#0a84cf;font-weight:900;margin-right:6px}
+.bl{display:inline-block;vertical-align:bottom;border:0;background:none;border-bottom:3px solid #1a1c20;min-height:40px;padding:0 4px 2px;margin:0 3px 6px;font-size:18px;font-weight:700;color:#0a84cf;border-radius:0;line-height:1.4}
+.bl.sh{border-bottom-color:#0a84cf}
+.bl .w{visibility:hidden}.bl.sh .w{visibility:visible}
+.pn{font-size:20px;font-weight:700;margin-left:-3px;margin-right:3px}
+.sabtn{margin-top:10px}
+.sabtn button{border:1px solid #e3e6ea;background:#f5f7f9;border-radius:10px;padding:8px 12px;min-height:44px;margin:0 8px 8px 0;font-size:15px}
+.sabtn .okb{border-color:#11865a;color:#11865a}.sabtn .badb{border-color:#d4262f;color:#d4262f}
+.sabtn .okb.on{background:#11865a;color:#fff}.sabtn .badb.on{background:#d4262f;color:#fff}
+.info{margin-top:6px;font-size:15px;background:#f5f7f9;border-radius:10px;padding:8px 12px;display:none}
+.it.done .info{display:block}
+.spk{border:0;background:#e3f3fd;color:#0a84cf;border-radius:16px;padding:4px 10px;min-height:34px;font-size:14px;font-weight:700;margin-left:6px;vertical-align:middle}
+.tg{margin-top:10px}
+.tg label{display:inline-block;vertical-align:top;margin:0 12px 10px 0;font-weight:700}
+.tg label span{display:block;text-decoration:underline;font-size:17px;margin-bottom:4px}
+.tg select{font-size:16px;border:2px solid #e3e6ea;border-radius:8px;padding:6px 4px;min-height:40px;background:#fff}
+.tg select.right{border-color:#11865a;background:#e2f6ec}
+.tg select.wrong{border-color:#d4262f;background:#fde7e8}
+.tg small{display:block;font-size:13px;color:#d4262f}
+.empty{color:#646a73;text-align:center;padding:40px 0}
+.note{font-size:13px;color:#646a73;margin-top:24px}
+.vp{background:#f5f7f9;border-bottom:1px solid #e3e6ea}
+.vin{max-width:860px;margin:0 auto;padding:14px 16px}
+.vin p{margin:6px 0 10px;font-size:15px}
+.vin label{display:block;margin:8px 0;font-size:15px}
+.vin input[type=range]{width:100%;max-width:320px;display:block}
+.vin button{border:1px solid #e3e6ea;background:#fff;border-radius:10px;padding:8px 14px;min-height:44px;margin:8px 8px 0 0}
+.vh{font-weight:900;font-size:19px;margin:6px 0 2px;color:#11865a}
+.vtip{margin:0 0 12px;font-size:15px;color:#555b63}
+.vw{display:block;width:100%;text-align:left;border:1px solid #e3e6ea;background:#fff;border-radius:12px;padding:10px 14px;margin:0 0 8px;min-height:52px;line-height:1.45}
+.vw b{font-size:19px;color:#1a1c20;margin-right:10px}
+.vw .vm{color:#555b63;font-size:15.5px}
+.vw .ic{float:right;color:#0a84cf;margin-left:8px}
+.vw.pl{border-color:#0a84cf;background:#e3f3fd}
+.hidem .vw .vm{visibility:hidden}.hidem .vw.sh .vm{visibility:visible}
+.start{display:block;width:100%;background:#d6204f;color:#fff;border:0;border-radius:14px;padding:14px;font-size:18px;font-weight:900;min-height:52px;margin:16px 0}
+.wq{font-size:18px;font-weight:700;margin:2px 0 8px}
+.cond{border:1px solid #e3e6ea;background:#f5f7f9;border-radius:10px;padding:8px 12px;margin:8px 0 12px;font-size:15px}
+.cond b{color:#d6204f}
+.cond ol{margin:4px 0 0;padding-left:20px}.cond li{margin:2px 0}
+.wr{line-height:1;margin:6px 0 4px}
+.wd{display:inline-block;white-space:nowrap;margin:0 8px 14px 0;vertical-align:bottom}
+.lc{height:1.9em;border:0;border-bottom:2px solid #1a1c20;border-radius:0;background:transparent;text-align:center;font-size:18px;font-weight:700;padding:0 2px;margin:0;color:#1a1c20;-webkit-appearance:none;appearance:none;outline:none;text-transform:none}
+.lc:focus{background:#e3f3fd;border-bottom-color:#0a84cf}
+.lc.r{color:#11865a;border-bottom-color:#11865a}
+.lc.x{color:#d4262f;border-bottom-color:#d4262f;background:#fde7e8}
+.lc.h{color:#0a84cf}
+.fx{display:inline-block;font-size:20px;font-weight:700;margin:0 1px;vertical-align:bottom;padding-bottom:4px}
+.wbtns{margin-top:4px}
+.wbtns button{border:1px solid #e3e6ea;background:#f5f7f9;border-radius:10px;padding:8px 12px;min-height:44px;margin:0 8px 8px 0;font-size:15px}
+.wbtns .chk{background:#1a1c20;color:#fff;border-color:#1a1c20;font-weight:700}
+.ansl{font-size:18px;font-weight:700;color:#11865a;margin-top:4px}
+.it.ok .no{background:#11865a;color:#fff}.it.bad .no{background:#d4262f;color:#fff}
+.tipx{font-size:14px;color:#646a73;margin-top:6px}
+.link2{display:block;background:#fff;border:2px solid #d6204f;color:#d6204f;border-radius:14px;padding:12px 16px;font-weight:900;text-decoration:none;margin:0 0 16px;text-align:center}
+</style>
+</head>
+<body>
+<header><div class="hin"><h1><a href="#home">중급 Level 3 영작 연습</a></h1><button class="hb" id="back" style="display:none">← 목록</button><button class="hb" id="vbtn">🔊 소리</button></div></header>
+<div id="vp" class="vp" style="display:none"><div class="vin"><b>영어 읽어 주기</b><p>원어민 목소리로 미리 녹음한 소리를 들려줘요. 소리가 안 나면 기기의 무음(매너) 모드와 볼륨을 확인해 주세요.</p><label>말하기 속도 <input id="vrate" type="range" min="0.7" max="1.2" step="0.05"></label><button id="vtest">🔊 들어 보기</button><button id="vclose">닫기</button></div></div>
+<main id="app"><p class="empty">문제를 불러오는 중…</p></main>
+<script>
+(function(){
+var TITLES=["문장의 기초", "시제", "조동사", "수동태", "명사와 관사", "대명사", "부정사", "동명사", "분사", "형용사", "부사", "가정법", "비교구문", "관계사", "접속사", "전치사", "일치와 화법", "특수구문 & 속담"];
+var CHAPTERS=[];
+for(var i=0;i<TITLES.length;i++)CHAPTERS.push({id:'w'+(i+1),no:i+1,title:TITLES[i],file:'data/w'+(i+1)+'.json',audio:'audio/w'+(i+1)+'.json'});
+var app=document.getElementById('app'),back=document.getElementById('back');
+var cache={},audioMaps={};
+function $all(root,sel){return Array.prototype.slice.call(root.querySelectorAll(sel))}
+function closest(el,sel){
+ var m=Element.prototype.matches||Element.prototype.msMatchesSelector||Element.prototype.webkitMatchesSelector;
+ while(el&&el.nodeType===1){if(m.call(el,sel))return el;el=el.parentNode}return null;
+}
+function hasCls(el,c){return (' '+el.className+' ').indexOf(' '+c+' ')>-1}
+function addCls(el,c){if(!hasCls(el,c))el.className=(el.className+' '+c).replace(/^\s+/,'')}
+function rmCls(el,c){el.className=(' '+el.className+' ').replace(' '+c+' ',' ').replace(/^\s+|\s+$/g,'')}
+function setCls(el,c,on){if(on)addCls(el,c);else rmCls(el,c)}
+function each(a,f){for(var i=0;i<a.length;i++)f(a[i],i)}
+function map(a,f){var r=[];for(var i=0;i<a.length;i++)r.push(f(a[i],i));return r}
+function xhr(url,ok,fail){
+ try{var r=new XMLHttpRequest();r.open('GET',url,true);
+  r.onreadystatechange=function(){if(r.readyState!==4)return;
+   if(r.status===200||(r.status===0&&r.responseText)){var d=null;try{d=JSON.parse(r.responseText)}catch(e){}if(d)ok(d);else fail()}else fail()};
+  r.send()}catch(e){fail()}
+}
+var store={};
+try{store=JSON.parse(localStorage.getItem('mw3a')||'{}')||{}}catch(e){}
+function save(){try{localStorage.setItem('mw3a',JSON.stringify(store))}catch(e){}}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+
+/* sound */
+var player=null,curCh=null,rate=0.95;
+try{var rr=parseFloat(localStorage.getItem('m3wrate'));if(rr)rate=rr}catch(e){}
+function akey(t){return String(t).replace(/[‘’]/g,"'").replace(/\s+/g,' ').replace(/^\s+|\s+$/g,'').toLowerCase()}
+function enVoice(){
+ if(!window.speechSynthesis)return null;
+ var v=speechSynthesis.getVoices(),best=null,bs=-1;
+ for(var i=0;i<v.length;i++){var x=v[i];if(!/^en([-_]|$)/i.test(x.lang))continue;
+  var s=/en[-_]US/i.test(x.lang)?3:2;if(x.localService!==false)s+=5;if(s>bs){bs=s;best=x}}
+ return best;
+}
+function say(t){
+ if(!t)return;
+ var m=curCh&&audioMaps[curCh],b=m&&m[akey(t)];
+ if(b){
+  try{
+   if(window.speechSynthesis)speechSynthesis.cancel();
+   if(!player)player=new Audio();
+   player.pause();player.onerror=null;
+   player.src='data:audio/mpeg;base64,'+b;
+   try{player.defaultPlaybackRate=rate;player.playbackRate=rate}catch(e){}
+   var p=player.play();if(p&&p.then)p.then(null,function(){});
+   return;
+  }catch(e){}
+ }
+ if(!window.EMB&&/^[A-Za-z']+$/.test(t)&&!say.nofile){
+  try{
+   if(window.speechSynthesis)speechSynthesis.cancel();
+   if(!player)player=new Audio();
+   player.pause();var done=false;
+   player.onerror=function(){if(done)return;done=true;say.nofile=true;say(t);say.nofile=false};
+   player.src='../../media/pronunciation/'+t.toLowerCase().replace(/'/g,'_')+'.mp3';
+   try{player.defaultPlaybackRate=rate;player.playbackRate=rate}catch(e){}
+   var p2=player.play();if(p2&&p2.then)p2.then(function(){done=true},function(){});
+   return;
+  }catch(e){}
+ }
+ if(player){player.onerror=null}
+ var v=enVoice();
+ if(!window.SpeechSynthesisUtterance||!window.speechSynthesis)return;
+ try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=rate;speechSynthesis.speak(u)}catch(e){}
+}
+if(window.speechSynthesis){try{speechSynthesis.getVoices()}catch(e){}}
+function loadAudio(c){if(!c||!c.audio||audioMaps[c.id])return;audioMaps[c.id]={};xhr(c.audio,function(d){audioMaps[c.id]=d},function(){delete audioMaps[c.id]})}
+
+/* answer → tokens → letter cells */
+function isL(ch){return /[A-Za-z0-9]/.test(ch)}
+function norm(s){return String(s).replace(/[‘’]/g,"'").replace(/[“”]/g,'"')}
+function toks(a){
+ var out=[];
+ each(norm(a).split(/\s+/),function(t){if(!t)return;
+  var m=t.match(/^([^A-Za-z0-9]*)(.*?)([^A-Za-z0-9]*)$/),pre=m[1],w=m[2],post=m[3];
+  if(post.charAt(0)==='.'&&(/^([A-Za-z]\.)+[A-Za-z]$/.test(w)||/^(Mr|Mrs|Ms|Dr|St)$/.test(w))){w+='.';post=post.slice(1)}
+  if(/^'/.test(post)&&/s$/i.test(w)&&post.length>=1){/* plural possessive: keep apostrophe fixed */}
+  if(!w){w=post;post=''}
+  out.push({pre:pre,w:w,post:post});
+ });
+ return out;
+}
+function cellsHtml(a){
+ var h='';
+ each(toks(a),function(t,i){
+  var wd=Math.max(2.4,t.w.length*0.66+0.8);
+  h+='<span class="wd">';
+  if(t.pre)h+='<span class="fx">'+esc(t.pre)+'</span>';
+  h+='<button class="bl" data-w="'+esc(t.w)+'" style="min-width:'+wd+'em" aria-label="빈칸 '+(i+1)+'"><span class="w">'+esc(t.w)+'</span></button>';
+  if(t.post)h+='<span class="fx">'+esc(t.post)+'</span>';
+  h+='</span>';
+ });
+ return h;
+}
+function blanksOf(cd){return $all(cd,'.bl')}
+function chap(id){for(var i=0;i<CHAPTERS.length;i++)if(CHAPTERS[i].id===id)return CHAPTERS[i];return null}
+function load(c,cb){
+ if(cache[c.id])return cb(cache[c.id]);
+ xhr(c.file,function(d){cache[c.id]=d;cb(d)},function(){cb(null)});
+}
+function iid(cid,u,ii){return cid+'-'+u.id+'-'+ii}
+function stats(cid,units){
+ var t=0,d=0,o=0;
+ each(units,function(u){each(u.items,function(it,ii){t++;var r=store[iid(cid,u,ii)];if(r&&r.done){d++;if(r.ok)o++}})});
+ return {total:t,done:d,ok:o};
+}
+function home(){
+ back.style.display='none';curCh='w1';
+ var h='<section class="hero"><h2>혼자서 하는<br>중급 Level 3 영작 연습</h2><p>우리말과 &lt;조건&gt;을 보고 영어 문장을 써요. 공책에 먼저 영작해 보고, 밑줄을 하나씩 눌러 정답 단어와 발음을 확인하세요. 밑줄은 단어 수만큼 있고 마침표와 쉼표는 미리 적혀 있어요. 다 맞혔으면 ⭕, 틀렸으면 ❌를 눌러 두면 틀린 문제만 다시 볼 수 있어요. 유닛마다 나오는 단어를 먼저 외우고 시작해요.</p><div class="demo"><div class="wr">'+cellsHtml("I want to go.")+'</div></div></section>';
+ h+='<div class="gh">중급 Level 3 영작 · 18단원</div>';
+ each(CHAPTERS,function(c){
+  h+='<button class="ch" data-ch="'+c.id+'"><b>Chapter '+c.no+' '+esc(c.title)+'</b><small id="p-'+c.id+'">불러오는 중…</small><div class="bar"><i id="b-'+c.id+'" style="width:0"></i></div></button>';
+ });
+ h+='<p class="note">풀이 기록은 이 기기의 브라우저에만 저장돼요.</p>';
+ app.innerHTML=h;
+ each(CHAPTERS,function(c){load(c,function(d){if(!d)return;var s=stats(c.id,d.units);
+  var p=document.getElementById('p-'+c.id);if(p)p.innerHTML=s.total+'문장 · 푼 문제 '+s.done+' · 맞힌 문제 '+s.ok;
+  var b=document.getElementById('b-'+c.id);if(b)b.style.width=(s.done/s.total*100)+'%'})});
+}
+function chapter(cid){
+ var c=chap(cid);if(!c)return home();
+ load(c,function(d){
+  if(!d){app.innerHTML='<p class="empty">문제를 불러오지 못했어요. 새로고침해 주세요.</p>';return}
+  back.style.display='';back.onclick=function(){location.hash='home'};
+  var h='<div class="pss">Chapter '+d.no+' '+esc(d.title)+'</div>';
+  each(d.units,function(u){var st=stats(cid,[u]);
+   h+='<button class="ch" data-s="'+cid+'-'+u.id+'"><b>'+esc(u.title)+'</b><small>'+st.total+'문장 · 단어 '+u.vocab.length+'개 · 푼 문제 '+st.done+' · 맞힌 문제 '+st.ok+'</small><div class="bar"><i style="width:'+(st.done/st.total*100)+'%"></i></div></button>'});
+  app.innerHTML=h;
+ });
+}
+var wrongOnly=false,curU=null,curCid=null,vocNow=false,vocRun=0;
+function unit(cid,uid){
+ var c=chap(cid);if(!c)return home();
+ curCh=cid;loadAudio(c);
+ load(c,function(d){
+  var u=null;if(d)each(d.units,function(x){if(x.id===uid)u=x});
+  if(!u){app.innerHTML='<p class="empty">찾을 수 없어요.</p>';return}
+  curU=u;curCid=cid;
+  back.style.display='';back.onclick=function(){location.hash=cid};
+  var vk='voc:'+cid+'-'+uid,hasV=u.vocab&&u.vocab.length;
+  if(hasV&&(!store[vk]||vocNow)){vocNow=false;return vocab(cid,uid,u,vk)}
+  var h='<div class="pss">'+esc(u.title)+'</div>';
+  h+='<div class="tools">'+(hasV?'<button id="vb">📖 단어장 '+u.vocab.length+'개</button>':'')+'<button id="wo" class="'+(wrongOnly?'on':'')+'">틀린 문제만</button><button id="rs">이 유닛 다시 풀기</button></div><div id="list"></div>';
+  app.innerHTML=h;
+  render();
+  var vb=document.getElementById('vb');if(vb)vb.onclick=function(){vocNow=true;unit(cid,uid)};
+  document.getElementById('wo').onclick=function(){wrongOnly=!wrongOnly;setCls(this,'on',wrongOnly);render()};
+  document.getElementById('rs').onclick=function(){
+   if(this.getAttribute('data-c')){each(u.items,function(it,ii){delete store[iid(cid,u,ii)]});save();this.removeAttribute('data-c');this.innerHTML='이 유닛 다시 풀기';render()}
+   else{this.setAttribute('data-c','1');this.innerHTML='정말 지울까요? 한 번 더 누르세요'}
+  };
+ });
+}
+function vocab(cid,uid,u,vk){
+ vocRun++;
+ var h='<div class="pss">'+esc(u.title)+'</div><div class="vh">영작 전에 단어 먼저 · '+u.vocab.length+'개</div><p class="vtip">이 유닛 영작 문제에 나오는 단어예요. 문장에서는 형태가 바뀌어(복수형, 과거형, -ing 등) 나올 수 있어요. 단어를 누르면 발음을 들려줘요. 다 외웠으면 \'뜻 가리기\'를 누르고 뜻을 떠올려 보세요.</p>';
+ h+='<div class="tools"><button id="vall">▶ 모두 듣기</button><button id="vhide">뜻 가리기</button></div><div id="vlist">';
+ each(u.vocab,function(v){h+='<button class="vw" data-w="'+esc(v.w)+'"><span class="ic">🔊</span><b>'+esc(v.w)+'</b><span class="vm">'+esc(v.m)+'</span></button>'});
+ h+='</div><button class="start" id="vgo">'+(store[vk]?'영작하러 가기 →':'다 외웠어요 · 영작하러 가기 →')+'</button>';
+ app.innerHTML=h;
+ var hide=false;
+ document.getElementById('vhide').onclick=function(){hide=!hide;setCls(document.getElementById('vlist'),'hidem',hide);setCls(this,'on',hide);each($all(app,'.vw'),function(x){rmCls(x,'sh')});this.innerHTML=hide?'뜻 보이기':'뜻 가리기'};
+ document.getElementById('vall').onclick=function(){
+  var my=++vocRun,ws=$all(app,'.vw'),i=0,btn=this;
+  if(btn.getAttribute('data-on')){btn.removeAttribute('data-on');btn.innerHTML='▶ 모두 듣기';each(ws,function(x){rmCls(x,'pl')});return}
+  btn.setAttribute('data-on','1');btn.innerHTML='■ 멈추기';
+  (function nx(){
+   if(my!==vocRun||!document.getElementById('vlist'))return;
+   each(ws,function(x){rmCls(x,'pl')});
+   if(i>=ws.length){btn.removeAttribute('data-on');btn.innerHTML='▶ 모두 듣기';return}
+   var w=ws[i++];addCls(w,'pl');addCls(w,'sh');say(w.getAttribute('data-w'));
+   try{w.scrollIntoView({block:'center'})}catch(e){}
+   setTimeout(nx,1300+w.getAttribute('data-w').length*60);
+  })();
+ };
+ document.getElementById('vgo').onclick=function(){vocRun++;store[vk]=1;save();window.scrollTo(0,0);unit(cid,uid)};
+}
+function card(it,ii,id){
+ var h='<div class="it" id="c-'+id+'" data-id="'+id+'" data-i="'+ii+'"><div class="wq"><span class="no">'+(ii+1)+'</span>다음 우리말을 영작하시오.</div>';
+ h+='<div class="q">'+esc(it.ko)+'</div>';
+ h+='<div class="cond"><b>&lt;조건&gt;</b><ol>'+map(it.c,function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol></div>';
+ h+='<div class="wr">'+cellsHtml(it.en)+'</div>';
+ h+='<div class="wbtns"><button class="all">전체 정답 보기</button><button class="spk">🔊 문장 듣기</button><button class="hideall">다시 가리기</button></div>';
+ h+='<div class="sabtn"><button class="okb">⭕ 맞았어요</button><button class="badb">❌ 틀렸어요</button></div></div>';
+ return h;
+}
+function render(){
+ var u=curU,cid=curCid,list=document.getElementById('list'),out='';
+ each(u.items,function(it,ii){var id=iid(cid,u,ii),r=store[id];if(wrongOnly&&!(r&&r.done&&!r.ok))return;out+=card(it,ii,id)});
+ list.innerHTML=out||'<p class="empty">틀린 문제가 없어요. 잘했어요!</p>';
+ each($all(list,'.it'),function(cd){restore(cd)});
+}
+function itemOf(cd){return curU.items[+cd.getAttribute('data-i')]}
+function mark(cd,ok){
+ store[cd.getAttribute('data-id')]={done:1,ok:ok};save();restore(cd);
+}
+function restore(cd){
+ var r=store[cd.getAttribute('data-id')];
+ setCls(cd,'ok',!!(r&&r.done&&r.ok));setCls(cd,'bad',!!(r&&r.done&&!r.ok));
+ setCls(cd.querySelector('.okb'),'on',!!(r&&r.done&&r.ok));setCls(cd.querySelector('.badb'),'on',!!(r&&r.done&&!r.ok));
+}
+app.addEventListener('click',function(e){
+ var t=e.target,b;
+ if((b=closest(t,'.ch'))){var ch=b.getAttribute('data-ch'),s=b.getAttribute('data-s');if(ch)location.hash=ch;else if(s)location.hash=s;return}
+ if((b=closest(t,'.vw'))){say(b.getAttribute('data-w'));addCls(b,'sh');return}
+ if((b=closest(t,'.bl'))){addCls(b,'sh');say(b.getAttribute('data-w'));return}
+ var cd=closest(t,'.it');if(!cd)return;
+ if(closest(t,'.spk'))return say(itemOf(cd).en);
+ if(closest(t,'.all')){each(blanksOf(cd),function(x){addCls(x,'sh')});say(itemOf(cd).en);return}
+ if(closest(t,'.hideall')){each(blanksOf(cd),function(x){rmCls(x,'sh')});return}
+ if(closest(t,'.okb'))return mark(cd,true);
+ if(closest(t,'.badb'))return mark(cd,false);
+},false);
+
+var vp=document.getElementById('vp');
+document.getElementById('vbtn').onclick=function(){vp.style.display=vp.style.display==='none'?'':'none'};
+document.getElementById('vclose').onclick=function(){vp.style.display='none'};
+var vr=document.getElementById('vrate');vr.value=rate;
+vr.onchange=vr.oninput=function(){rate=parseFloat(vr.value)||0.95;try{localStorage.setItem('m3wrate',rate)}catch(e){}};
+document.getElementById('vtest').onclick=function(){say('Computers help me do my homework.')};
+
+function route(){
+ var h=(location.hash||'').slice(1)||'home';
+ window.scrollTo(0,0);
+ if(h==='home')return home();
+ var m=h.match(/^(w\d+)(?:-(.+))?$/);
+ if(!m)return home();
+ if(m[2])unit(m[1],m[2]);else chapter(m[1]);
+}
+window.addEventListener('hashchange',route,false);
+loadAudio(chap('w7'));
+route();
+})();
+</script>
+</body>
+</html>
