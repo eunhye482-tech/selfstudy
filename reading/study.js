@@ -93,11 +93,22 @@ function selectPassageRange(rangeIndex,pick) {
 
 function mountPassageRanges() {
   const rangeNav = element('nav','passage-ranges');
-  rangeNav.setAttribute('aria-label','지문 번호 범위');
+  const advanced = readingLevel === 'advanced';
+  rangeNav.setAttribute('aria-label',advanced ? '강 및 문항 범위' : '지문 번호 범위');
+  if (advanced) {
+    rangeNav.style.gridTemplateColumns = 'repeat(auto-fit,minmax(min(19rem,100%),1fr))';
+  }
   for (let first = 0; first < passages.length; first += passageRangeSize) {
     const rangeIndex = passageRangeButtons.length;
     const last = Math.min(first + passageRangeSize,passages.length);
-    const button = element('button','',(first + 1) + '–' + last);
+    const label = advanced
+      ? passageLabels.get(passages[first]) + ' – ' + passageLabels.get(passages[last - 1])
+      : (first + 1) + '–' + last;
+    const button = element('button','',label);
+    if (advanced) {
+      button.style.whiteSpace = 'normal';
+      button.style.wordBreak = 'keep-all';
+    }
     button.type = 'button';
     button.setAttribute('aria-controls','passage');
     button.onclick = () => {
