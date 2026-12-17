@@ -88,17 +88,21 @@ end $$;
 -- 선생님 비밀번호 확인: 맞으면 null, 틀리면 오류 이름을 돌려줍니다.
 -- (예외를 던지면 실패 기록까지 취소되므로 값으로 돌려줘요.)
 create or replace function public._teacher(p_tpw text)
-returns text language plpgsql security definer set search_path = public, extensions as $$
+returns text language plpgsql security definer set search_path = public, extensions as $
 declare h text;
 begin
-  if _throttled('#teacher') then return 'too_many_attempts'; end if;
+  -- Always check the teacher password, even after repeated failures.
   select teacher_hash into h from app_settings where id = 1;
   if h is null or p_tpw is null or crypt(p_tpw, h) <> h then
-    insert into login_fail(who) values ('#teacher');
+    if _throttled('#teacher') then
+      perform pg_catalog.pg_sleep(0.5);
+    else
+      insert into login_fail(who) values ('#teacher');
+    end if;
     return 'bad_teacher_password';
   end if;
   return null;
-end $$;
+end $;
 
 create or replace function public._student(p_token text)
 returns bigint language plpgsql security definer set search_path = public, extensions as $$
