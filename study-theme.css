@@ -11,3 +11,13 @@ html[data-study-theme] :is(nav button[aria-pressed=true],button.primary){backgro
 html[data-study-theme] :is(.overview,.toolbar,.report-table){border-color:var(--subject-line)}
 html[data-study-theme] .overview summary{color:var(--subject)}
 html[data-study-theme=grammar] header{border-top-color:#9f283b}
+
+html[data-study-theme=reading] header nav button[aria-pressed=false]{
+  background:var(--subject);
+  color:#fff;
+  border-color:var(--subject);
+}
+html[data-study-theme=reading] header nav button[aria-pressed=true]{
+  box-shadow:inset 0 -3px 0 #93edb7;
+  font-weight:700;
+}
