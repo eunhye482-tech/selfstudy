@@ -374,6 +374,19 @@
     speech?.cancel();
     status.textContent = '';
     const key = word.trim().toLowerCase().replace(/’/g, "'");
+    if (key === 'reduce') {
+      // Dvortygirl, "En-us-reduce.ogg", CC BY-SA 3.0 (unmodified).
+      // https://commons.wikimedia.org/wiki/File:En-us-reduce.ogg
+      // https://creativecommons.org/licenses/by-sa/3.0/
+      const recording = new Audio('https://upload.wikimedia.org/wikipedia/commons/4/4d/En-us-reduce.ogg');
+      wordAudio = recording;
+      const reportError = () => {
+        if (request === pronunciationRequest) status.textContent = '미국 영어 녹음을 불러오지 못했어요.';
+      };
+      recording.addEventListener('error', reportError, {once:true});
+      recording.play()?.catch(reportError);
+      return;
+    }
     const recordingPath = () => {
       const id = recordedVocabulary.get(key)?.[0]?.[1];
       if (Number.isSafeInteger(id) && id > 0) {
