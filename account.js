@@ -258,6 +258,14 @@
   .mt-user summary::-webkit-details-marker{display:none}
   .mt-user details{position:relative}
   .mt-book{position:absolute;left:50%;transform:translateX(-50%);top:34px;z-index:50;width:min(92vw,520px);max-height:65vh;overflow:auto;background:#fff;color:#172b45;border:1px solid #c4d0e0;border-radius:12px;padding:14px;text-align:left;box-shadow:0 10px 30px #14304f33}
+  .mt-word-dialog{width:min(360px,90vw);box-sizing:border-box;padding:22px;border:0;border-radius:16px;color:#172b45;background:white;font:16px/1.5 system-ui,sans-serif}
+  .mt-word-dialog::backdrop{background:#10213966}
+  .mt-word-dialog strong{font-size:21px;overflow-wrap:anywhere;margin-right:12px}
+  .mt-word-dialog label{display:block;margin-top:12px;font-size:14px}
+  .mt-word-dialog input,.mt-word-dialog select{display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid #bdcbd8;border-radius:8px;font-size:16px}
+  .mt-word-dialog footer{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+  .mt-word-dialog button{background:#fce8eb;color:#832338;border:0;border-radius:8px;padding:9px;font-weight:700;cursor:pointer}
+  .mt-word-dialog button[type=submit]{background:#9f283b;color:white}
   .mt-book form{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
   .mt-book input,.mt-book select{font:inherit;font-size:14px;padding:6px;border:1px solid #b9c9da;border-radius:6px;min-width:0;flex:1 1 120px}
   .mt-book button{font:inherit;font-size:13px;padding:4px 9px;border-radius:6px;border:1px solid #c4d0e0;background:#fff;color:#173454;cursor:pointer}
@@ -354,6 +362,153 @@
     };
   }
 
+  function pronounce(word, status) {
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+      status.textContent = '이 브라우저는 음성 읽기를 지원하지 않아요.';
+      return;
+    }
+    speechSynthesis.cancel();
+    const voice = new SpeechSynthesisUtterance(word);
+    voice.lang = 'en-US';
+    voice.rate = 0.9;
+    voice.onerror = e => {
+      if (!['canceled','interrupted'].includes(e.error)) status.textContent = '영어 음성을 재생할 수 없어요.';
+    };
+    speechSynthesis.speak(voice);
+  }
+
+  let dictionary;
+  function readingDictionary() {
+    if (!dictionary) dictionary = new Promise(resolve => {
+      const script = document.createElement('script');
+      script.src = '/4/data/vocabulary.js?v=1';
+      script.onload = () => resolve(new Map(window.readingVocabulary || []));
+      script.onerror = () => resolve(new Map());
+      document.head.append(script);
+    });
+    return dictionary;
+  }
+
+  function openGrammarWord(word, local) {
+    const dialog = el('dialog','mt-word-dialog');
+    dialog.innerHTML = '<form method="dialog"><strong></strong><button type="button">🔊 듣기</button>'
+      + '<label>뜻<input name="meaning" maxlength="300" placeholder="직접 입력할 수 있어요"></label>'
+      + '<label>내 단어장<select name="book"></select></label><div role="status"></div>'
+      + '<footer><button type="button">닫기</button><button type="submit">내 단어장에 저장</button></footer></form>';
+    const form = dialog.querySelector('form');
+    const status = form.querySelector('[role=status]');
+    const meaning = form.elements.meaning;
+    const select = form.elements.book;
+    for (const b of readBooks()) select.add(new Option(b.name,b.name));
+    if (readBooks().some(b => b.name === MAIN_BOOK)) select.value = MAIN_BOOK;
+    form.querySelector('strong').textContent = word;
+    meaning.value = local || '';
+    let edited = false;
+    meaning.oninput = () => { edited = true; };
+    if (!local) readingDictionary().then(dict => {
+      if (edited || !dialog.open) return;
+      const key = word.toLowerCase().replace(/’/g,"'");
+      const root = key.replace(/(ing|ed|es|s)$/, '');
+      const keys = [key];
+      if (root !== key && root.length > 1) keys.push(key.replace(/ies$/, 'y'),key.replace(/s$/, ''),root,root+'e',root.replace(/(.)\1$/, '$1'));
+      const match = keys.find(k => dict.has(k));
+      if (match) meaning.value = dict.get(match).map(pair => pair[0]).join(' / ').slice(0,300);
+    });
+    form.querySelector('button').onclick = () => pronounce(word,status);
+    form.querySelector('footer button').onclick = () => dialog.close();
+    form.onsubmit = e => {
+      e.preventDefault();
+      try {
+        const added = addWord(word, meaning.value, select.value);
+        dialog.close();
+        note(added ? '내 단어장에 저장했어요.' : '이미 단어장에 있어요.');
+      } catch (err) { status.textContent = err.message; }
+    };
+    dialog.onclose = () => dialog.remove();
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+
+  function enableGrammarWords(frame) {
+    if (!frame.matches('iframe') || !/\/grammar\/(middle\d+|high|beginner)\/(?:index\.html)?$/.test(new URL(frame.src,location.href).pathname)) return;
+    const doc = frame.contentDocument;
+    const app = doc?.getElementById('app');
+    if (!app || doc.getElementById('mt-word-mode')) return;
+    const local = new Map();
+    const mode = doc.createElement('button');
+    mode.id = 'mt-word-mode';
+    mode.className = 'hb';
+    mode.type = 'button';
+    mode.textContent = '단어 찾기';
+    mode.setAttribute('aria-pressed','false');
+    const toolbar = doc.querySelector('.hin') || doc.body;
+    toolbar.append(mode);
+    const style = doc.createElement('style');
+    style.textContent = '.hin{flex-wrap:wrap}.mt-term{cursor:pointer;text-decoration:underline dotted #9f283b55;text-underline-offset:3px}.mt-term:hover,.mt-term:focus,#mt-word-mode[aria-pressed=true]{background:#9f283b;color:white}.op .mt-term,.bl .mt-term{text-decoration:none;cursor:inherit}.mt-pick .op .mt-term,.mt-pick .bl.sh .mt-term{text-decoration:underline dotted;cursor:help}';
+    doc.head.append(style);
+    mode.onclick = () => {
+      const on = app.classList.toggle('mt-pick');
+      mode.setAttribute('aria-pressed',String(on));
+      mode.textContent = on ? '문제 풀기로 돌아가기' : '단어 찾기';
+    };
+    readingDictionary();
+    const observer = new MutationObserver(markWords);
+    function markWords() {
+      observer.disconnect();
+      for (const card of app.querySelectorAll('.vw[data-w]')) {
+        local.set(card.dataset.w.toLowerCase(),card.querySelector('.vm')?.textContent || '');
+      }
+      for (const block of app.querySelectorAll('.q,.box,.ans,.op,.info,.resw,.grp,.cc li,.tg label>span,.demo,.note')) {
+        const walker = doc.createTreeWalker(block,NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        while (walker.nextNode()) {
+          const node = walker.currentNode;
+          if (/[A-Za-z]/.test(node.data) && !node.parentElement.closest('.mt-term,.no,.n,.mk,.spk,select,input,button:not(.op):not(.bl)')) nodes.push(node);
+        }
+        for (const node of nodes) {
+          const fragment = doc.createDocumentFragment();
+          let start = 0;
+          for (const match of node.data.matchAll(/[A-Za-z]+(?:['’\-][A-Za-z]+)*/g)) {
+            const span = doc.createElement('span');
+            span.className = 'mt-term';
+            span.textContent = match[0];
+            if (!node.parentElement.closest('button,.op')) {
+              span.tabIndex = 0;
+              span.setAttribute('role','button');
+            }
+            fragment.append(node.data.slice(start,match.index),span);
+            start = match.index + match[0].length;
+          }
+          fragment.append(node.data.slice(start));
+          node.replaceWith(fragment);
+        }
+      }
+      observer.observe(app,{childList:true,subtree:true});
+    }
+    markWords();
+    app.addEventListener('keydown', e => {
+      if (e.target.matches('.mt-term[role=button]') && ['Enter',' '].includes(e.key)) {
+        e.preventDefault();
+        e.target.click();
+      }
+    });
+    doc.addEventListener('click', e => {
+      const card = e.target.closest('.vw[data-w]');
+      const term = e.target.closest('.mt-term');
+      const answer = e.target.closest('.op,.bl');
+      if (answer && !app.classList.contains('mt-pick')) return;
+      if (answer) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        if (answer.matches('.bl:not(.sh)')) return;
+      }
+      if (!card && !term) return;
+      if (term) { e.stopImmediatePropagation(); e.preventDefault(); }
+      const word = card ? card.dataset.w : term.textContent;
+      openGrammarWord(word,local.get(word.toLowerCase()));
+    },true);
+  }
+
   function showUser(name) {
     const header = document.querySelector('header');
     if (!header) return;
@@ -382,7 +537,11 @@
           remove.type = 'button';
           remove.setAttribute('aria-label', word + ' 삭제');
           remove.onclick = () => { removeWord(b.name, i); status.textContent = '단어를 삭제했어요.'; };
-          li.append(remove);
+          const listen = el('button','','🔊 듣기');
+          listen.type = 'button';
+          listen.setAttribute('aria-label',word + ' 읽기');
+          listen.onclick = () => pronounce(word,status);
+          li.append(listen,' ',remove);
           list.append(li);
         });
         if (!b.words.length) list.append(el('li', '', '아직 저장한 단어가 없어요.'));
@@ -465,6 +624,10 @@
   })();
   window.midtermReady.then(() => {
     showUser(window.midtermAccount);
+    document.addEventListener('load', e => {
+      if (e.target instanceof HTMLIFrameElement) enableGrammarWords(e.target);
+    },true);
+    document.querySelectorAll('iframe').forEach(enableGrammarWords);
     lastTick = Date.now();
     setInterval(tick, 5000);
     setInterval(() => flushTime().catch(handleError), 60000);
