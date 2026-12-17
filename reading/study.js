@@ -23,7 +23,26 @@ const sets = new Map(readingIndex.map(set => [set.id,set]));
 const passages = readingIndex.flatMap(set => set.items.map(([number]) => set.id + '/' + number));
 const passageLabels = new Map(readingIndex.flatMap(set => set.items.map(([number,label]) => [set.id + '/' + number,readingLevel === 'advanced' ? label : null])));
 passages.forEach((key,index) => { if (!passageLabels.get(key)) passageLabels.set(key,'지문 ' + (index + 1)); });
-const passageRangeSize = 50;
+function buildPassageRanges() {
+  if (readingLevel === 'advanced') {
+    return [
+      ['3~7강', ['3강','4강','5강','6강','7강']],
+      ['8~12강', ['8강','9강','10강','11강','12강']],
+      ['Mini Test 1·2·3', ['Mini Test 1','Mini Test 2','Mini Test 3']]
+    ].map(([label,lessons]) => ({
+      label,
+      keys: readingIndex.filter(group => lessons.includes(group.label))
+        .flatMap(group => group.items.map(([number]) => group.id + '/' + number))
+    }));
+  }
+  const ranges = [];
+  for (let first = 0; first < passages.length; first += 50) {
+    const keys = passages.slice(first,first + 50);
+    ranges.push({label:(first + 1) + '–' + (first + keys.length),keys});
+  }
+  return ranges;
+}
+const passageRanges = buildPassageRanges();
 const passageRangeButtons = [];
 const loadedSets = new Map();
 window.readingSets = window.advancedReadingSets || {};
@@ -83,8 +102,7 @@ function options(id,values,pick) {
 }
 
 function selectPassageRange(rangeIndex,pick) {
-  const first = rangeIndex * passageRangeSize;
-  const keysInRange = passages.slice(first,first + passageRangeSize);
+  const keysInRange = passageRanges[rangeIndex].keys;
   options('passage',keysInRange.map(key => [passageLabels.get(key),key]),pick || keysInRange[0]);
   passageRangeButtons.forEach((button,index) => {
     button.setAttribute('aria-pressed',String(index === rangeIndex));
@@ -95,20 +113,11 @@ function mountPassageRanges() {
   const rangeNav = element('nav','passage-ranges');
   const advanced = readingLevel === 'advanced';
   rangeNav.setAttribute('aria-label',advanced ? '강 및 문항 범위' : '지문 번호 범위');
-  if (advanced) {
-    rangeNav.style.gridTemplateColumns = 'repeat(auto-fit,minmax(min(19rem,100%),1fr))';
-  }
-  for (let first = 0; first < passages.length; first += passageRangeSize) {
+  if (advanced) rangeNav.style.gridTemplateColumns = '1fr 1fr 1.65fr';
+  for (const {label} of passageRanges) {
     const rangeIndex = passageRangeButtons.length;
-    const last = Math.min(first + passageRangeSize,passages.length);
-    const label = advanced
-      ? passageLabels.get(passages[first]) + ' – ' + passageLabels.get(passages[last - 1])
-      : (first + 1) + '–' + last;
     const button = element('button','',label);
-    if (advanced) {
-      button.style.whiteSpace = 'normal';
-      button.style.wordBreak = 'keep-all';
-    }
+    if (advanced) button.style.whiteSpace = 'normal';
     button.type = 'button';
     button.setAttribute('aria-controls','passage');
     button.onclick = () => {
@@ -4235,9 +4244,9 @@ byId('resume').onclick = () => {
   const group = mark && sets.get(mark.group);
   if (!group) return;
   const key = group.id + '/' + mark.number;
-  const index = passages.indexOf(key);
-  if (index < 0) return;
-  selectPassageRange(Math.floor(index / passageRangeSize),key);
+  const rangeIndex = passageRanges.findIndex(range => range.keys.includes(key));
+  if (rangeIndex < 0) return;
+  selectPassageRange(rangeIndex,key);
   openPassage();
 };
 byId('levels').onclick = event => {
