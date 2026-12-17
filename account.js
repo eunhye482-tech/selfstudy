@@ -239,9 +239,21 @@
 
   // ------------------------------------------------------------------ 화면
   const css = `
-  .mt-login{position:fixed;inset:0;z-index:1000;background:#eef3f8;display:flex;align-items:center;justify-content:center;padding:16px;font:16px/1.6 system-ui,sans-serif;color:#172b45}
-  .mt-login form{background:#fff;border:1px solid #dce4ee;border-radius:14px;padding:26px;width:min(100%,360px);box-shadow:0 8px 30px #17345418}
-  .mt-login h2{margin:0 0 4px;font-size:22px}.mt-login p{margin:0 0 16px;color:#66798d;font-size:14px}
+  .mt-login{position:fixed;inset:0;z-index:1000;background:#eef3f8;display:flex;overflow:auto;padding:16px;font:16px/1.6 system-ui,sans-serif;color:#172b45}
+  .mt-entry{width:min(100%,760px);margin:auto}
+  .mt-entry-title{text-align:center;font-size:15px;letter-spacing:.12em;font-weight:800;color:#365775;margin:0 0 20px}
+  .mt-forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .mt-login .mt-teacher button{background:#12685d}
+  .mt-login .mt-teacher h2{color:#12685d}
+  .mt-login .mt-err:empty{display:none}
+  @media(max-width:680px){
+    .mt-entry{max-width:400px}
+    .mt-forms{grid-template-columns:1fr;gap:12px}
+    .mt-login .mt-forms form{padding:18px}
+    .mt-entry-title{margin-bottom:12px}
+  }
+  .mt-login form{display:flex;flex-direction:column;box-sizing:border-box;background:#fff;border:1px solid #dce4ee;border-radius:14px;padding:26px;width:100%;box-shadow:0 8px 30px #17345418}
+  .mt-login h2{margin:0 0 4px;font-size:22px}.mt-login p{margin:0 0 auto;padding-bottom:8px;color:#66798d;font-size:14px}
   .mt-login label{display:block;font-size:14px;margin:10px 0 4px;color:#344d68}
   .mt-login input{width:100%;font:inherit;padding:10px;border:1px solid #b9c9da;border-radius:8px;box-sizing:border-box}
   .mt-login button{width:100%;margin-top:16px;font:inherit;font-weight:700;padding:11px;border-radius:8px;border:0;background:#1768bb;color:#fff;cursor:pointer}
@@ -283,11 +295,40 @@
 
   function showLogin() {
     const box = el('div', 'mt-login');
-    box.innerHTML = '<form autocomplete="on"><h2>ENGLISH STUDY CENTER</h2><p>이름과 선생님이 알려 준 비밀번호로 로그인하세요.</p>'
+    box.innerHTML = '<div class="mt-entry"><div class="mt-entry-title">ENGLISH STUDY CENTER</div><div class="mt-forms"><form autocomplete="on"><h2>학생 로그인</h2><p>이름과 선생님이 알려 준 비밀번호로 로그인하세요.</p>'
       + '<label for="mt-name">이름</label><input id="mt-name" name="username" autocomplete="username" maxlength="40" required>'
       + '<label for="mt-pw">비밀번호</label><input id="mt-pw" name="password" type="password" autocomplete="current-password" required>'
-      + '<button type="submit">로그인</button><div class="mt-err" role="alert"></div></form>';
+      + '<button type="submit">학생 로그인</button><div class="mt-err" role="alert"></div></form>'
+      + '<form class="mt-teacher"><h2>선생님 로그인</h2><p>선생님 비밀번호만 입력하세요.<br>학생 관리와 학습 기록을 확인할 수 있어요.</p>'
+      + '<label for="mt-teacher-pw">선생님 비밀번호</label><input id="mt-teacher-pw" type="password" autocomplete="section-teacher current-password" required>'
+      + '<button type="submit">선생님 로그인</button><div class="mt-err" role="alert"></div></form></div></div>';
     document.body.append(box);
+    const teacher = box.querySelector('.mt-teacher');
+    teacher.onsubmit = async event => {
+      event.preventDefault();
+      const button = teacher.querySelector('button');
+      const error = teacher.querySelector('.mt-err');
+      const input = teacher.querySelector('#mt-teacher-pw');
+      if (button.disabled) return;
+      button.disabled = true;
+      error.textContent = '';
+      button.textContent = '확인 중…';
+      const password = input.value;
+      try {
+        const result = await rpc('teacher_students', { p_tpw: password });
+        if (!Array.isArray(result?.students)) throw new Error();
+        // teacher.html reads the existing tab-scoped login on entry.
+        sessionStorage.setItem('midtermTeacher', password);
+        input.value = '';
+        location.replace('../teacher.html');
+      } catch (ex) {
+        error.textContent = ex.code === 'bad_teacher_password'
+          ? '선생님 비밀번호가 맞지 않아요.'
+          : MESSAGES[ex.code] || '로그인하지 못했어요. 잠시 후 다시 시도해 주세요.';
+        button.disabled = false;
+        button.textContent = '선생님 로그인';
+      }
+    };
     const form = box.querySelector('form');
     const err = box.querySelector('.mt-err');
     const submit = box.querySelector('button');
@@ -314,7 +355,7 @@
       } catch (ex) {
         err.textContent = MESSAGES[ex.code] || '서버에 연결하지 못했어요. 잠시 후 다시 해 보세요.';
         submit.disabled = false;
-        submit.textContent = '로그인';
+        submit.textContent = '학생 로그인';
       }
     };
   }
