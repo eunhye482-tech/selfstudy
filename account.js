@@ -362,27 +362,89 @@
     };
   }
 
+  let wordAudio;
+  let pronunciationRequest = 0;
+  let recordedVocabulary = new Map();
+  let dictionary;
+
   function pronounce(word, status) {
-    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
-      status.textContent = '이 브라우저는 음성 읽기를 지원하지 않아요.';
-      return;
-    }
-    speechSynthesis.cancel();
-    const voice = new SpeechSynthesisUtterance(word);
-    voice.lang = 'en-US';
-    voice.rate = 0.9;
-    voice.onerror = e => {
-      if (!['canceled','interrupted'].includes(e.error)) status.textContent = '영어 음성을 재생할 수 없어요.';
+    const request = ++pronunciationRequest;
+    const speech = window.speechSynthesis;
+    wordAudio?.pause();
+    speech?.cancel();
+    status.textContent = '';
+    const key = word.trim().toLowerCase().replace(/’/g, "'");
+    const recordingPath = () => {
+      const id = recordedVocabulary.get(key)?.[0]?.[1];
+      if (Number.isSafeInteger(id) && id > 0) {
+        return '/4/audio/' + Math.floor((id - 1) / 512) + '/' + id + '.mp3';
+      }
     };
-    speechSynthesis.speak(voice);
+    let triedRecording = Boolean(recordingPath());
+    const paths = [];
+    if (/^[a-z]+(?:['-][a-z]+)*$/.test(key)) {
+      paths.push('../media/pronunciation/us-english/words/' + key.replaceAll("'", '_') + '.mp3');
+    }
+    if (triedRecording) paths.unshift(recordingPath());
+
+    function speakEnglish() {
+      const english = speech?.getVoices().filter(voice => /^en(?:[-_]|$)/i.test(voice.lang)) || [];
+      const voice = english.find(voice => /^en[-_]US$/i.test(voice.lang)) || english[0];
+      const unavailable = () => {
+        if (request === pronunciationRequest) status.textContent = '이 표현의 영어 음성을 재생할 수 없어요.';
+      };
+      if (!voice || !window.SpeechSynthesisUtterance) {
+        unavailable();
+        return;
+      }
+      const utterance = new SpeechSynthesisUtterance(word);
+      utterance.voice = voice;
+      utterance.lang = voice.lang.replace(/_/g, '-');
+      utterance.rate = 0.9;
+      utterance.onerror = unavailable;
+      speech.speak(utterance);
+    }
+
+    function playNext() {
+      if (request !== pronunciationRequest) return;
+      const path = paths.shift();
+      if (!path) {
+        if (triedRecording) {
+          speakEnglish();
+          return;
+        }
+        triedRecording = true;
+        readingDictionary().then(() => {
+          const recording = recordingPath();
+          if (recording) paths.push(recording);
+          playNext();
+        });
+        return;
+      }
+      const audio = new Audio(path);
+      wordAudio = audio;
+      let failed = false;
+      const tryNext = () => {
+        if (failed || request !== pronunciationRequest) return;
+        failed = true;
+        audio.pause();
+        playNext();
+      };
+      audio.addEventListener('error', tryNext, {once:true});
+      audio.play()?.catch(tryNext);
+    }
+
+    playNext();
   }
 
-  let dictionary;
   function readingDictionary() {
     if (!dictionary) dictionary = new Promise(resolve => {
       const script = document.createElement('script');
       script.src = '/4/data/vocabulary.js?v=1';
-      script.onload = () => resolve(new Map(window.readingVocabulary || []));
+      script.onload = () => {
+        recordedVocabulary = new Map(window.readingVocabulary || []);
+        resolve(recordedVocabulary);
+      };
       script.onerror = () => resolve(new Map());
       document.head.append(script);
     });
@@ -550,7 +612,11 @@
       });
       panel.querySelector('.mt-words').replaceChildren(...groups);
     }
-    book.addEventListener('toggle', () => { status.textContent = ''; render(); });
+    book.addEventListener('toggle', () => {
+      if (book.open) readingDictionary();
+      status.textContent = '';
+      render();
+    });
     bookListeners.push(render);
     addEventListener('storage', e => { if (e.key === BOOKS) render(); });
     form.onsubmit = e => {
