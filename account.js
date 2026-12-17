@@ -141,6 +141,7 @@
     return out;
   }
   function mediaPlaying(wins) {
+    if (wordAudio) return true;
     for (const w of wins) {
       try {
         for (const m of w.document.querySelectorAll('audio,video')) if (!m.paused && !m.ended) return true;
@@ -363,101 +364,70 @@
   }
 
   let wordAudio;
+  let wordAudioContext;
+  let wordVoiceWorker;
   let pronunciationRequest = 0;
-  let recordedVocabulary = new Map();
+  let voiceTimeout;
   let dictionary;
 
   function pronounce(word, status) {
     const request = ++pronunciationRequest;
-    const speech = window.speechSynthesis;
-    wordAudio?.pause();
-    speech?.cancel();
-    status.textContent = '';
-    const key = word.trim().toLowerCase().replace(/’/g, "'");
-    if (key === 'reduce') {
-      // Dvortygirl, "En-us-reduce.ogg", CC BY-SA 3.0 (unmodified).
-      // https://commons.wikimedia.org/wiki/File:En-us-reduce.ogg
-      // https://creativecommons.org/licenses/by-sa/3.0/
-      const recording = new Audio('https://upload.wikimedia.org/wikipedia/commons/4/4d/En-us-reduce.ogg');
-      wordAudio = recording;
-      const reportError = () => {
-        if (request === pronunciationRequest) status.textContent = '미국 영어 녹음을 불러오지 못했어요.';
-      };
-      recording.addEventListener('error', reportError, {once:true});
-      recording.play()?.catch(reportError);
-      return;
-    }
-    const recordingPath = () => {
-      const id = recordedVocabulary.get(key)?.[0]?.[1];
-      if (Number.isSafeInteger(id) && id > 0) {
-        return '/4/audio/' + Math.floor((id - 1) / 512) + '/' + id + '.mp3';
-      }
-    };
-    let triedRecording = Boolean(recordingPath());
-    const paths = [];
-    if (/^[a-z]+(?:['-][a-z]+)*$/.test(key)) {
-      paths.push('../media/pronunciation/us-english/words/' + key.replaceAll("'", '_') + '.mp3');
-    }
-    if (triedRecording) paths.unshift(recordingPath());
+    clearTimeout(voiceTimeout);
+    wordAudio?.stop();
+    wordAudio = undefined;
+    status.textContent = '미국 영어 음성을 준비하고 있어요…';
 
-    function speakEnglish() {
-      const english = speech?.getVoices().filter(voice => /^en(?:[-_]|$)/i.test(voice.lang)) || [];
-      const voice = english.find(voice => /^en[-_]US$/i.test(voice.lang)) || english[0];
-      const unavailable = () => {
-        if (request === pronunciationRequest) status.textContent = '이 표현의 영어 음성을 재생할 수 없어요.';
-      };
-      if (!voice || !window.SpeechSynthesisUtterance) {
-        unavailable();
-        return;
-      }
-      const utterance = new SpeechSynthesisUtterance(word);
-      utterance.voice = voice;
-      utterance.lang = voice.lang.replace(/_/g, '-');
-      utterance.rate = 0.9;
-      utterance.onerror = unavailable;
-      speech.speak(utterance);
-    }
-
-    function playNext() {
+    const fail = () => {
       if (request !== pronunciationRequest) return;
-      const path = paths.shift();
-      if (!path) {
-        if (triedRecording) {
-          speakEnglish();
+      clearTimeout(voiceTimeout);
+      ++pronunciationRequest;
+      wordVoiceWorker?.terminate();
+      wordVoiceWorker = undefined;
+      status.textContent = '미국 영어 음성을 불러오지 못했어요. 잠시 후 다시 눌러 주세요.';
+    };
+
+    try {
+      wordAudioContext ??= new AudioContext();
+      const readyToPlay = wordAudioContext.resume();
+      readyToPlay.catch(fail);
+      wordVoiceWorker ??= new Worker(new URL('../word-voice.js?v=1', location.href), {type:'module'});
+      wordVoiceWorker.onerror = fail;
+      wordVoiceWorker.onmessage = async ({data}) => {
+        if (data.request !== request || request !== pronunciationRequest) return;
+        if (data.failed) {
+          fail();
           return;
         }
-        triedRecording = true;
-        readingDictionary().then(() => {
-          const recording = recordingPath();
-          if (recording) paths.push(recording);
-          playNext();
-        });
-        return;
-      }
-      const audio = new Audio(path);
-      wordAudio = audio;
-      let failed = false;
-      const tryNext = () => {
-        if (failed || request !== pronunciationRequest) return;
-        failed = true;
-        audio.pause();
-        playNext();
+        try {
+          const audio = await wordAudioContext.decodeAudioData(data.bytes);
+          await readyToPlay;
+          if (request !== pronunciationRequest) return;
+          clearTimeout(voiceTimeout);
+          const source = wordAudioContext.createBufferSource();
+          source.buffer = audio;
+          source.connect(wordAudioContext.destination);
+          source.onended = () => {
+            if (wordAudio === source) wordAudio = undefined;
+          };
+          wordAudio = source;
+          source.start();
+          status.textContent = '';
+        } catch {
+          fail();
+        }
       };
-      audio.addEventListener('error', tryNext, {once:true});
-      audio.play()?.catch(tryNext);
+      voiceTimeout = setTimeout(fail, 60000);
+      wordVoiceWorker.postMessage({request, word:word.trim()});
+    } catch {
+      fail();
     }
-
-    playNext();
   }
 
   function readingDictionary() {
     if (!dictionary) dictionary = new Promise(resolve => {
       const script = document.createElement('script');
       script.src = '/4/data/vocabulary.js?v=1';
-      script.onload = () => {
-        recordedVocabulary = new Map(window.readingVocabulary || []);
-        resolve(recordedVocabulary);
-      };
+      script.onload = () => resolve(new Map(window.readingVocabulary || []));
       script.onerror = () => resolve(new Map());
       document.head.append(script);
     });
@@ -626,7 +596,6 @@
       panel.querySelector('.mt-words').replaceChildren(...groups);
     }
     book.addEventListener('toggle', () => {
-      if (book.open) readingDictionary();
       status.textContent = '';
       render();
     });
