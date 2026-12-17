@@ -5,7 +5,7 @@
 //   서버에 올려 두고, 다른 기기에서 로그인해도 그대로 불러옵니다.
 // - 문법/독해/말하기/쓰기/듣기/모의고사 중 지금 공부 중인 메뉴의 시간을 하루 단위로 기록합니다.
 //   5분 넘게 아무 조작이 없거나(소리 재생 중은 제외) 화면을 내리면 시간을 세지 않아요.
-// - 화면 아래 '단어 저장' 버튼과 위쪽 '내 단어장'은 독해 단어장과 같은 단어장을 씁니다.
+// - 위쪽 '내 단어장'은 독해 단어장과 같은 단어장을 씁니다.
 //
 // grade1~3/index.html 에서 account/config.js 다음, listening.js 보다 먼저 불러옵니다.
 (function () {
@@ -124,18 +124,12 @@
   }
   let lastActive = Date.now();
   let lastTick = Date.now();
-  let lastSelection = '';
   const mark = () => { lastActive = Date.now(); };
   const ACTIVITY = ['pointerdown', 'pointermove', 'keydown', 'touchstart', 'wheel', 'scroll', 'input'];
   function watch(win) {
     if (!win || win.__midtermWatched) return;
     win.__midtermWatched = true;
     for (const e of ACTIVITY) win.addEventListener(e, mark, { capture: true, passive: true });
-    win.document.addEventListener('selectionchange', () => {
-      if (collector && collector.open) return;
-      const text = (win.getSelection()?.toString() || '').trim().replace(/\s+/g, ' ');
-      if (text && text.length <= 100) lastSelection = text;
-    });
   }
   function frames(doc, out = []) {
     for (const f of doc.querySelectorAll('iframe')) {
@@ -416,36 +410,6 @@
     header.append(bar);
   }
 
-  let collector = null;
-  function installWordCollector() {
-    const launcher = el('button', 'word-collector-launch', '단어 저장');
-    launcher.type = 'button';
-    const dialog = el('dialog', 'word-collector');
-    dialog.innerHTML = '<form><p><label>영어 단어 또는 표현 <input name="term" maxlength="100" required></label></p><p><label>뜻 <input name="meaning" maxlength="300"></label></p><button type="submit">내 단어장에 저장</button> <button type="button">닫기</button><p role="status"></p></form>';
-    const form = dialog.querySelector('form');
-    const status = dialog.querySelector('[role=status]');
-    launcher.onclick = () => {
-      tick();
-      form.reset();
-      form.elements.term.value = lastSelection;
-      lastSelection = '';
-      status.textContent = '';
-      if (!dialog.open) dialog.showModal();
-      (form.elements.term.value ? form.elements.meaning : form.elements.term).focus();
-    };
-    form.querySelector('[type=button]').onclick = () => dialog.close();
-    form.onsubmit = e => {
-      e.preventDefault();
-      try {
-        const added = addWord(form.elements.term.value, form.elements.meaning.value, MAIN_BOOK);
-        status.textContent = added ? '단어장에 저장했어요.' : '이미 단어장에 있어요.';
-        if (added) setTimeout(() => dialog.close(), 700);
-      } catch (ex) { status.textContent = ex.message; }
-    };
-    collector = dialog;
-    document.body.append(launcher, dialog);
-  }
-
   let loggingOut = false;
   async function logout() {
     tick();
@@ -501,7 +465,6 @@
   })();
   window.midtermReady.then(() => {
     showUser(window.midtermAccount);
-    installWordCollector();
     lastTick = Date.now();
     setInterval(tick, 5000);
     setInterval(() => flushTime().catch(handleError), 60000);
