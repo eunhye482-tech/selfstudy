@@ -21,3 +21,25 @@ html[data-study-theme=reading] header nav button[aria-pressed=true]{
   box-shadow:inset 0 -3px 0 #93edb7;
   font-weight:700;
 }
+
+/* In embedded exercises the existing subject colour provides the ink. */
+html[data-study-theme] :is(.overview,.toolbar,.report-table,article.card,.panel) {
+  border:2px solid var(--subject);
+  border-radius:9px;
+  box-shadow:3px 3px var(--subject);
+}
+html[data-study-theme] :is(nav,.toolbar,.controls) button,
+html[data-study-theme] button.primary {
+  border:2px solid var(--subject);
+  border-radius:6px;
+  font-weight:750;
+  box-shadow:2px 2px var(--subject);
+}
+html[data-study-theme] :is(nav,.toolbar,.controls) button:is(:active,[aria-pressed=true]),
+html[data-study-theme] button.primary:active {
+  translate:2px 2px;
+  box-shadow:none;
+}
+html[data-study-theme=reading] header nav button[aria-pressed=true] {
+  box-shadow:inset 0 -3px 0 #93edb7;
+}
