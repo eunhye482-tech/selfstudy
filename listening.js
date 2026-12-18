@@ -36,7 +36,7 @@ function subjectFrame(content, frame) {
     const style = page.createElement('link');
     style.id = 'selfstudy-subject-theme';
     style.rel = 'stylesheet';
-    style.href = new URL('../study-theme.css', location.href).href;
+    style.href = new URL('../study-theme.css?v=706a252', location.href).href;
     page.head.append(style);
   });
   content.append(frame);
