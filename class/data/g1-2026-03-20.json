@@ -1,0 +1,415 @@
+{
+ "id": "g1-2026-03-20",
+ "exam": "2026학년도 3월 고1 전국연합학력평가",
+ "number": 20,
+ "type": "필자의 주장",
+ "prompt": "다음 글에서 필자가 주장하는 바로 가장 적절한 것은?",
+ "footnotes": "* authentically: 진정성 있게 ** self-deprecating: 자기 비하의",
+ "choices": [
+  "청중에게서 신뢰감을 얻기 위해 화자의 전문성을 강조해야 한다.",
+  "청중에게 영향을 주려면 화자 자신의 이야기로 유대감을 형성해야 한다.",
+  "논리적인 타당성을 확보하기 위해 객관적인 통계 자료를 제시해야 한다.",
+  "강연의 일관성을 유지하려면 화자의 사적인 감정 표현을 자제해야 한다.",
+  "청중을 효과적으로 설득하기 위해 정보를 최대한 상세히 설명해야 한다."
+ ],
+ "answer": 2,
+ "answerNote": "첫 문장(주제문)에서 개인적인 이야기나 일화로 마음을 여는 것보다 청중에게 영향을 주는 더 나은 방법은 없다고 했고, 마지막 문장에서 이야기나 결점을 공유하면 청중이 화자와 동질감을 느낀다고 다시 강조한다. ①은 전문성, ③은 통계, ⑤는 상세한 정보라서 글과 반대 방향이고, ④는 감정 표현을 자제하라고 해서 글(감정을 공유하라)과 정반대이다.",
+ "sentences": [
+  {
+   "en": "There is simply no better way to influence or stir an audience — instantly, powerfully, authentically — than by opening up to them with a personal story or anecdote.",
+   "ko": "개인적인 이야기나 일화로 청중에게 마음을 터놓는 것보다 즉각적으로, 강력하게, 진정성 있게 청중에게 영향을 주거나 청중의 마음을 움직이는 더 좋은 방법은 정말 없다.",
+   "tags": [
+    "topic",
+    "writing",
+    "topicWriting"
+   ],
+   "hl": [
+    "no better way to",
+    "than by opening up"
+   ],
+   "words": [
+    [
+     "influence",
+     "~에 영향을 주다",
+     "affect, sway, impact"
+    ],
+    [
+     "stir",
+     "(마음을) 움직이다, 동요시키다",
+     "move, rouse, inspire"
+    ],
+    [
+     "audience",
+     "청중",
+     "listeners, crowd, spectators"
+    ],
+    [
+     "instantly",
+     "즉각적으로",
+     "immediately, at once, right away"
+    ],
+    [
+     "authentically",
+     "진정성 있게",
+     "genuinely, sincerely, honestly"
+    ],
+    [
+     "open up to",
+     "~에게 마음을 터놓다",
+     "confide in, be frank with, reveal oneself to"
+    ],
+    [
+     "anecdote",
+     "일화",
+     "story, tale, episode"
+    ]
+   ],
+   "grammar": [
+    [
+     "There is no 비교급 A than B",
+     "B보다 더 ~한 A는 없다 = B가 가장 ~하다 (부정어 + 비교급 = 최상급 의미). 서술형에서 '가장 좋은 방법은 ~이다'를 이 구조로 바꿔 쓰게 자주 낸다."
+    ],
+    [
+     "a way to V",
+     "to부정사의 형용사적 용법: '~할 방법'. to influence or stir 두 동사원형이 or로 병렬."
+    ],
+    [
+     "than by V-ing",
+     "비교 대상이 '방법'이라 than 뒤에 전치사 by + 동명사(opening)를 씀. ~함으로써."
+    ],
+    [
+     "— instantly, powerfully, authentically —",
+     "대시 사이 삽입: 부사 세 개를 병렬로 넣어 강조. 해석할 때 빼고 먼저 뼈대를 잡는다."
+    ]
+   ]
+  },
+  {
+   "en": "To be clear: I'm not saying you need to tell them long stories about your family vacations or show them baby pictures from the stage.",
+   "ko": "분명히 말하자면, 나는 여러분이 무대에서 청중에게 가족 휴가에 관한 긴 이야기를 하거나 아기 때 사진을 보여 줘야 한다고 말하는 것이 아니다.",
+   "tags": [],
+   "hl": [
+    "To be clear",
+    "tell them long stories",
+    "show them baby pictures"
+   ],
+   "words": [
+    [
+     "to be clear",
+     "분명히 말하자면",
+     "to clarify, to put it plainly, in other words"
+    ],
+    [
+     "vacation",
+     "휴가",
+     "holiday, trip, break"
+    ],
+    [
+     "stage",
+     "무대",
+     "platform, podium, stand"
+    ]
+   ],
+   "grammar": [
+    [
+     "To be clear",
+     "독립부정사: 문장 전체를 꾸미는 관용 표현 (to be honest, to be sure, so to speak 와 같은 종류)."
+    ],
+    [
+     "saying (that) you need ~",
+     "say의 목적어인 명사절 접속사 that이 생략됨."
+    ],
+    [
+     "tell A B / show A B",
+     "4형식 수여동사: tell + 간접목적어(them) + 직접목적어(long stories). 3형식으로 바꾸면 tell long stories to them, show baby pictures to them (tell·show는 to)."
+    ],
+    [
+     "need to tell ~ or show ~",
+     "need to 뒤의 동사원형 tell과 show가 or로 병렬. show를 showing으로 바꾸는 어법 문제에 주의."
+    ]
+   ]
+  },
+  {
+   "en": "I'm saying that you can share a key biographical detail, or an emotion that you're feeling in the moment, or a self-deprecating joke.",
+   "ko": "내 말은 여러분이 핵심적인 개인 이력 하나, 혹은 그 순간 느끼고 있는 감정, 혹은 자기 비하적인 농담을 공유할 수 있다는 것이다.",
+   "tags": [
+    "writing"
+   ],
+   "hl": [
+    "an emotion that you're feeling"
+   ],
+   "words": [
+    [
+     "key",
+     "핵심적인",
+     "essential, crucial, central"
+    ],
+    [
+     "biographical",
+     "개인 이력의, 전기의",
+     "personal, life-story, autobiographical"
+    ],
+    [
+     "detail",
+     "세부 사항",
+     "particular, fact, element"
+    ],
+    [
+     "emotion",
+     "감정",
+     "feeling, sentiment, mood"
+    ],
+    [
+     "in the moment",
+     "그 순간에",
+     "at the time, right then, at present"
+    ],
+    [
+     "self-deprecating",
+     "자기 비하적인",
+     "self-mocking, self-critical, modest"
+    ]
+   ],
+   "grammar": [
+    [
+     "I'm not saying A. I'm saying B.",
+     "앞 문장과 짝을 이루는 대조 구조 (not A but B와 같은 흐름). 필자의 진짜 주장은 B 쪽에 있다."
+    ],
+    [
+     "an emotion that you're feeling",
+     "목적격 관계대명사 that (= which, 생략 가능). feeling의 목적어가 빠진 불완전한 절."
+    ],
+    [
+     "A, or B, or C",
+     "share의 목적어 세 개(a detail / an emotion / a joke)가 병렬. 모두 명사구."
+    ]
+   ]
+  },
+  {
+   "en": "It is a tried-and-tested way of bonding with an audience of strangers — and of laying the groundwork for you to then persuade them.",
+   "ko": "그것은 낯선 사람들로 이루어진 청중과 유대감을 형성하는, 그리고 그다음에 여러분이 그들을 설득할 토대를 마련하는 검증된 방법이다.",
+   "tags": [
+    "writing"
+   ],
+   "hl": [
+    "way of bonding",
+    "and of laying",
+    "for you to then persuade"
+   ],
+   "words": [
+    [
+     "tried-and-tested",
+     "검증된",
+     "proven, reliable, established"
+    ],
+    [
+     "bond with",
+     "~와 유대감을 형성하다",
+     "connect with, relate to, get close to"
+    ],
+    [
+     "stranger",
+     "낯선 사람",
+     "outsider, newcomer, unknown person"
+    ],
+    [
+     "lay the groundwork for",
+     "~의 토대를 마련하다",
+     "pave the way for, set the stage for, prepare for"
+    ],
+    [
+     "persuade",
+     "설득하다",
+     "convince, win over, sway"
+    ]
+   ],
+   "grammar": [
+    [
+     "a way of V-ing",
+     "전치사 of + 동명사: '~하는 방법'. 1번 문장의 a way to V와 같은 뜻의 다른 형태."
+    ],
+    [
+     "of bonding ~ and of laying ~",
+     "전치사구 두 개가 and로 병렬. 둘 다 a way를 꾸민다."
+    ],
+    [
+     "for you to persuade",
+     "to부정사의 의미상 주어 = for + 목적격. '여러분이 설득할'. groundwork를 꾸미는 형용사적 용법."
+    ]
+   ]
+  },
+  {
+   "en": "The harsh reality is that people won't bond with your arguments in a vacuum, but they will, says speech coach Bas van den Beld, \"bond with you\" — the person making those arguments.",
+   "ko": "냉혹한 현실은, 사람들이 맥락 없이 여러분의 주장 자체와 유대감을 형성하지는 않지만, 연설 코치 Bas van den Beld의 말대로 그 주장을 하는 사람인 '여러분과는 유대감을 형성할 것'이라는 점이다.",
+   "tags": [
+    "writing",
+    "topicWriting"
+   ],
+   "hl": [
+    "is that",
+    "they will",
+    "says speech coach Bas van den Beld",
+    "the person making those arguments"
+   ],
+   "words": [
+    [
+     "harsh",
+     "냉혹한",
+     "severe, cruel, bitter"
+    ],
+    [
+     "reality",
+     "현실",
+     "truth, fact, actuality"
+    ],
+    [
+     "argument",
+     "주장, 논거",
+     "claim, point, reasoning"
+    ],
+    [
+     "in a vacuum",
+     "(다른 것과) 동떨어져, 맥락 없이",
+     "in isolation, out of context, by itself"
+    ],
+    [
+     "coach",
+     "코치, 지도자",
+     "trainer, instructor, mentor"
+    ]
+   ],
+   "grammar": [
+    [
+     "The reality is that S V",
+     "명사절 that이 보어로 쓰임: '현실은 ~라는 것이다'. that은 생략하지 않는 편이 안전."
+    ],
+    [
+     "they will (bond with you)",
+     "반복을 피해 will 뒤를 끊었다가, 삽입절 뒤에서 bond with you를 다시 이어 씀."
+    ],
+    [
+     "says speech coach ~",
+     "인용을 알리는 삽입절. 주어(coach)와 동사(says)가 도치됨 (says he 처럼)."
+    ],
+    [
+     "the person making those arguments",
+     "현재분사 making이 the person을 뒤에서 꾸밈 (= who makes). 대시 뒤는 you와 동격."
+    ],
+    [
+     "won't A, but will B",
+     "not A but B 대조: 주장(arguments)이 아니라 사람(you)과 유대감을 형성한다."
+    ]
+   ]
+  },
+  {
+   "en": "By sharing a revealing story or a personal flaw, you allow audience members a way to identify with you.",
+   "ko": "자신을 드러내는 이야기나 개인적인 결점을 공유함으로써, 여러분은 청중이 여러분과 동질감을 느낄 수 있는 길을 열어 주게 된다.",
+   "tags": [
+    "writing",
+    "topicWriting"
+   ],
+   "hl": [
+    "By sharing",
+    "allow audience members a way",
+    "to identify with"
+   ],
+   "words": [
+    [
+     "revealing",
+     "(속마음을) 드러내는",
+     "telling, candid, disclosing"
+    ],
+    [
+     "flaw",
+     "결점",
+     "weakness, shortcoming, fault"
+    ],
+    [
+     "allow",
+     "주다, 허락하다",
+     "give, grant, permit"
+    ],
+    [
+     "identify with",
+     "~와 동질감을 느끼다",
+     "relate to, empathize with, sympathize with"
+    ]
+   ],
+   "grammar": [
+    [
+     "By V-ing, S V",
+     "by + 동명사: '~함으로써'. 서술형 조건 영작에서 '~함으로써'로 자주 출제."
+    ],
+    [
+     "allow + 간접목적어 + 직접목적어",
+     "allow audience members(~에게) a way(~을) 주다: 4형식. allow + 목적어 + to V(5형식)와 구별."
+    ],
+    [
+     "a way to identify with",
+     "to부정사 형용사적 용법: '~와 동질감을 느낄 방법'."
+    ]
+   ]
+  }
+ ],
+ "writing": [
+  {
+   "s": 1,
+   "why": "부정어 + 비교급 = 최상급, a way to V, 전치사 by + 동명사가 한 문장에 다 들어 있다.",
+   "task": "배열: 주어진 단어를 배열하여 '개인적인 이야기로 마음을 여는 것보다 청중에게 영향을 주는 더 좋은 방법은 없다'를 완성하시오.",
+   "model": "There is no better way to influence an audience than by opening up to them with a personal story."
+  },
+  {
+   "s": 3,
+   "why": "목적격 관계대명사 that과 명사구 세 개의 병렬.",
+   "task": "어법: an emotion that you're feeling에서 that 대신 쓸 수 있는 말과 생략 가능 여부를 쓰시오.",
+   "model": "which로 바꿀 수 있고, 목적격이라 생략할 수 있다."
+  },
+  {
+   "s": 4,
+   "why": "of + 동명사 병렬, 의미상 주어 for + 목적격 + to V.",
+   "task": "어법: 밑줄 친 for you to then persuade them을 '여러분이 그들을 설득할'로 해석하고, 의미상 주어를 찾아 쓰시오.",
+   "model": "의미상 주어: for you (for + 목적격)"
+  },
+  {
+   "s": 5,
+   "why": "보어 명사절 that, 삽입 인용절의 도치, 현재분사 후치 수식이 한꺼번에 나온다.",
+   "task": "어법: the person making those arguments를 관계대명사를 써서 바꾸어 쓰시오.",
+   "model": "the person who makes those arguments"
+  },
+  {
+   "s": 6,
+   "why": "By V-ing, allow + IO + DO, to부정사 형용사적 용법.",
+   "task": "조건 영작: by, allow, identify with를 사용하여 '개인적인 이야기를 공유함으로써 청중이 화자와 동질감을 느낄 수 있다'를 쓰시오.",
+   "model": "By sharing a personal story, the speaker allows the audience a way to identify with him or her."
+  }
+ ],
+ "topicWriting": {
+  "sentences": [
+   1,
+   5,
+   6
+  ],
+  "how": "1번(주장 자체: 개인적인 이야기 = 영향을 주는 최고의 방법) + 5번(사람들은 주장이 아니라 사람과 유대감을 형성한다) + 6번(이야기·결점 공유 → 동질감)을 합쳐 '목적(영향을 주려면) + 방법(자신의 이야기를 공유) + 결과(유대감 형성)'로 한 문장을 만든다.",
+  "model": "To influence an audience effectively, speakers should share their personal stories so that the audience can bond with them.",
+  "modelKo": "청중에게 효과적으로 영향을 주려면, 화자는 청중이 자신과 유대감을 형성할 수 있도록 자신의 개인적인 이야기를 공유해야 한다.",
+  "summary": "Opening up with a personal story is the best way to influence an audience, because people bond with the (A) speaker rather than with the (B) arguments.",
+  "summaryKo": "요약문 빈칸 예: 사람들은 (B) 주장보다 (A) 화자와 유대감을 형성하므로, 개인적인 이야기로 마음을 여는 것이 청중에게 영향을 주는 가장 좋은 방법이다."
+ },
+ "final": {
+  "topic": [
+   "청중과 유대감을 형성하는 개인적인 이야기의 힘",
+   "the power of personal stories in building a bond with an audience"
+  ],
+  "claim": [
+   "청중에게 영향을 주려면 화자 자신의 이야기로 유대감을 형성해야 한다.",
+   "To influence an audience, speakers should build a bond with them by sharing their own stories."
+  ],
+  "title": [
+   "청중의 마음을 얻고 싶다면 당신의 이야기를 들려줘라",
+   "Want to Win Your Audience? Tell Them Your Story"
+  ],
+  "gist": [
+   "사람들은 주장이 아니라 그 주장을 하는 사람과 유대감을 느끼므로, 개인적인 이야기나 결점을 공유하는 것이 청중을 움직이는 가장 좋은 방법이다.",
+   "Since people bond with the speaker rather than the arguments, sharing a personal story or flaw is the best way to move an audience."
+  ]
+ }
+}
