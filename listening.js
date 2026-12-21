@@ -106,9 +106,9 @@ function render() {
           render();
         }, middleGrammarGrade === grade));
       }
-      if (middleGrammarGrade === 2 || middleGrammarGrade === 3) {
+      if (middleGrammarGrade === 1 || middleGrammarGrade === 2 || middleGrammarGrade === 3) {
         const grammar = document.createElement('iframe');
-        grammar.src = middleGrammarGrade === 2 ? '../grammar/middle2/index.html' : '../grammar/middle3/index.html';
+        grammar.src = '../grammar/middle' + middleGrammarGrade + '/index.html';
         grammar.title = '중급 Level ' + middleGrammarGrade + ' 문법';
         grammar.setAttribute('allow', 'autoplay');
         grammar.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
