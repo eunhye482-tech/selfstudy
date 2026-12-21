@@ -61,6 +61,13 @@ td.syn{color:#2b47b5}
 .final td .e{font-family:Georgia,serif;color:#2b47b5;display:block;margin-top:2px}
 .legend{font-size:13.5px;color:#5b6f86}
 .err{color:#b42318}
+.imgs img{display:block;width:100%;max-width:640px;margin:0 auto 6px;border:1px solid #e3e9f0;border-radius:6px;background:#fff}
+.qnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.qnav a{font-size:13.5px;padding:5px 10px;border:1px solid #c4d0e0;border-radius:16px;text-decoration:none;color:#173454;background:#fff}
+.qnav a.on{background:#1768bb;color:#fff;border-color:#1768bb;font-weight:700}
+.pager{display:flex;justify-content:space-between;gap:10px}
+.pager a{font-size:15px;padding:10px 16px;border:1px solid #c4d0e0;border-radius:10px;text-decoration:none;color:#173454;background:#fff}
+h3.sub{font-size:15px;margin:16px 0 8px;color:#425a75}
 @media print{header,.toolbar{display:none}body{background:#fff}.panel,.sent{break-inside:avoid;border-color:#ccc}}
 </style>
 </head>
@@ -89,7 +96,7 @@ function highlight(text, phrases) {
 }
 
 // ---------------------------------------------------------------- 읽어주기
-let rate = 0.9, playing = null, queue = [];
+let rate = 0.9, playing = null, queue = [], player = null;
 function voice() {
   const vs = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang));
   return vs.find(v => /en[-_]US/i.test(v.lang) && /Samantha|Google|Natural|Aria|Jenny/i.test(v.name)) || vs.find(v => /en[-_]US/i.test(v.lang)) || vs[0];
@@ -97,9 +104,17 @@ function voice() {
 function mark(i) {
   document.querySelectorAll('.num').forEach(b => b.classList.toggle('playing', +b.dataset.s === i));
 }
-function stop() { queue = []; speechSynthesis.cancel(); playing = null; mark(-1); }
+function stop() { queue = []; if (player) { player.onended = null; player.pause(); player = null; } if ('speechSynthesis' in window) speechSynthesis.cancel(); playing = null; mark(-1); }
 function speak(i, then) {
   const s = DATA.sentences[i];
+  if (DATA.audio) {
+    player = new Audio('audio/' + EXAM.id + '/' + DATA.k + '-' + (i + 1) + '.mp3');
+    player.playbackRate = rate / 0.9;
+    player.onended = () => { if (playing === i) { playing = null; mark(-1); if (then) then(); } };
+    playing = i; mark(i);
+    player.play().catch(() => { playing = null; mark(-1); });
+    return;
+  }
   const u = new SpeechSynthesisUtterance(s.en.replace(/—/g, ','));
   u.lang = 'en-US'; u.rate = rate;
   const v = voice(); if (v) u.voice = v;
@@ -126,23 +141,24 @@ document.addEventListener('click', e => {
 const numBtn = i => '<button class="num" data-s="' + i + '" title="' + (i + 1) + '번 문장 듣기">' + (i + 1) + '</button>';
 
 // ---------------------------------------------------------------- 화면
-let DATA;
+let DATA, EXAM;
 function render(d) {
   DATA = d;
-  document.title = d.exam + ' ' + d.number + '번 · 수업자료';
+  document.title = EXAM.exam + ' ' + d.k + '번 · 수업자료';
   const S = d.sentences;
   let h = '';
 
   // 1. 원본 문제·선택지·정답
-  h += '<section class="panel" id="orig"><h2>원본 문제<small>' + esc(d.type) + '</small></h2>'
+  const ans = d.answer.map(a => CIRCLE[a - 1]);
+  const nums = d.k.includes('-') ? (d.k === '41-42' ? [41, 42] : [43, 44, 45]) : [+d.k];
+  h += '<nav class="qnav">' + EXAM.lessons.map(L => '<a href="?id=' + EXAM.id + '&q=' + L.k + '"' + (L.k === d.k ? ' class="on"' : '') + '>' + L.k.replace('-', '~') + '</a>').join('') + '</nav>';
+  h += '<section class="panel" id="orig"><h2>원본 문제<small>' + esc(EXAM.exam) + ' · ' + esc(d.type) + '</small></h2>'
     + '<div class="toolbar"><button id="toggleAns">정답 가리기</button><button class="primary" id="all">▶ 전체 듣기</button><button id="stop">■ 멈춤</button>'
     + '<label>속도 <select id="rate"><option value="0.75">느리게</option><option value="0.9" selected>보통</option><option value="1.05">빠르게</option></select></label></div>'
-    + '<div class="src">' + esc(d.exam) + '</div>'
-    + '<div class="q">' + d.number + '. ' + esc(d.prompt) + '</div>'
-    + '<div class="passage">' + S.map((s, i) => numBtn(i) + esc(s.en)).join(' ') + '</div>'
-    + (d.footnotes ? '<div class="foot">' + esc(d.footnotes) + '</div>' : '')
-    + '<ol class="choices">' + d.choices.map((c, i) => '<li' + (i + 1 === d.answer ? ' class="ans"' : '') + '>' + CIRCLE[i] + ' ' + esc(c) + '</li>').join('') + '</ol>'
-    + '<div class="answer"><b>정답 ' + CIRCLE[d.answer - 1] + '</b> — ' + esc(d.answerNote) + '</div></section>';
+    + '<div class="imgs">' + d.imgs.map(f => '<img src="img/' + EXAM.id + '/' + f + '" alt="' + d.k + '번 원본 문제">').join('') + '</div>'
+    + '<div class="answer"><b>정답 ' + nums.map((n, i) => (nums.length > 1 ? n + '번 ' : '') + ans[i]).join(' · ') + '</b>' + (d.note ? ' — ' + esc(d.note) : '') + '</div>'
+    + '<h3 class="sub">본문 · 번호를 누르면 읽어 줘요</h3>'
+    + '<div class="passage">' + S.map((s, i) => numBtn(i) + esc(s.en)).join(' ') + '</div></section>';
 
   // 2. 문장별 수업
   h += '<section class="panel"><h2>문장별 수업<small>번호를 누르면 읽어 줘요 · 다시 누르면 멈춤</small></h2>'
@@ -161,7 +177,7 @@ function render(d) {
   h += '</section>';
 
   // 3. 서술형 주요 문장
-  h += '<section class="panel"><h2>서술형 주요 문장<small>문법이 많이 들어간 문장</small></h2>'
+  if (d.writing.length) h += '<section class="panel"><h2>서술형 주요 문장<small>문법이 많이 들어간 문장</small></h2>'
     + d.writing.map(w => '<div class="wcard"><div class="en">' + numBtn(w.s - 1) + highlight(S[w.s - 1].en, S[w.s - 1].hl) + '</div>'
       + '<div class="meta"><b>왜?</b> ' + esc(w.why) + '</div>'
       + '<div class="meta"><b>예상 문제</b> ' + esc(w.task) + '</div>'
@@ -170,7 +186,7 @@ function render(d) {
 
   // 4. 주제문 서술형 쓰기
   const t = d.topicWriting;
-  h += '<section class="panel"><h2>주제문 서술형 쓰기<small>이 문장들로 주제문을 쓴다</small></h2>'
+  if (t) h += '<section class="panel"><h2>주제문 서술형 쓰기<small>이 문장들로 주제문을 쓴다</small></h2>'
     + t.sentences.map(n => '<div class="wcard" style="border-color:#0d5c32;background:#f3faf5"><div class="en">' + numBtn(n - 1) + esc(S[n - 1].en) + '</div><div class="meta">' + esc(S[n - 1].ko) + '</div></div>').join('')
     + '<p><b>쓰는 방법</b> ' + esc(t.how) + '</p>'
     + '<div class="model">' + esc(t.model) + '</div><div class="model ko">' + esc(t.modelKo) + '</div>'
@@ -178,11 +194,11 @@ function render(d) {
     + '</section>';
 
   // 5. 주제·주장·제목
-  const f = d.final;
-  const row = (k, v) => '<tr><td class="k">' + k + '</td><td>' + esc(v[0]) + '<span class="e">' + esc(v[1]) + '</span></td></tr>';
-  h += '<section class="panel final"><h2>주제 · 주장 · 제목<small>한글 / 영어</small></h2><table>'
-    + row('주제', f.topic) + row('주장', f.claim) + row('요지', f.gist) + row('제목', f.title)
+  if (d.final.length) h += '<section class="panel final"><h2>' + d.final.map(f => esc(f[0])).join(' · ') + '<small>한글 / 영어</small></h2><table>'
+    + d.final.map(f => '<tr><td class="k">' + esc(f[0]) + '</td><td>' + esc(f[1]) + '<span class="e">' + esc(f[2] || '') + '</span></td></tr>').join('')
     + '</table></section>';
+  const idx = EXAM.lessons.indexOf(d), prev = EXAM.lessons[idx - 1], next = EXAM.lessons[idx + 1];
+  h += '<nav class="pager">' + (prev ? '<a href="?id=' + EXAM.id + '&q=' + prev.k + '">← ' + prev.k.replace('-', '~') + '번</a>' : '<span></span>') + (next ? '<a href="?id=' + EXAM.id + '&q=' + next.k + '">' + next.k.replace('-', '~') + '번 →</a>' : '<span></span>') + '</nav>';
 
   $app.innerHTML = h;
   document.getElementById('all').onclick = playAll;
@@ -194,12 +210,16 @@ function render(d) {
   };
 }
 
-const id = new URLSearchParams(location.search).get('id') || '';
+const qs = new URLSearchParams(location.search), id = qs.get('id') || '', q = qs.get('q') || '';
 if (!/^[\w-]+$/.test(id)) {
   $app.innerHTML = '<div class="panel err">자료를 찾을 수 없어요. <a href="./">목록으로</a></div>';
 } else {
-  fetch('data/' + id + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(render)
-    .catch(() => { $app.innerHTML = '<div class="panel err">자료를 불러오지 못했어요. <a href="./">목록으로</a></div>'; });
+  fetch('data/' + id + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(ex => {
+    EXAM = ex;
+    const L = ex.lessons.find(x => x.k === q) || ex.lessons[0];
+    if (!L) throw 0;
+    render(L); scrollTo(0, 0);
+  }).catch(() => { $app.innerHTML = '<div class="panel err">자료를 불러오지 못했어요. <a href="./">목록으로</a></div>'; });
 }
 </script>
 </body>
