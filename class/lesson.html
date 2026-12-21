@@ -190,7 +190,7 @@ function render(d) {
     + t.sentences.map(n => '<div class="wcard" style="border-color:#0d5c32;background:#f3faf5"><div class="en">' + numBtn(n - 1) + esc(S[n - 1].en) + '</div><div class="meta">' + esc(S[n - 1].ko) + '</div></div>').join('')
     + '<p><b>쓰는 방법</b> ' + esc(t.how) + '</p>'
     + '<div class="model">' + esc(t.model) + '</div><div class="model ko">' + esc(t.modelKo) + '</div>'
-    + '<p style="margin-top:14px"><b>요약문 완성형</b></p><div class="model">' + esc(t.summary) + '</div><div class="model ko">' + esc(t.summaryKo) + '</div>'
+    + (t.summary ? '<p style="margin-top:14px"><b>요약문 완성형</b></p><div class="model">' + esc(t.summary) + '</div><div class="model ko">' + esc(t.summaryKo) + '</div>' : '')
     + '</section>';
 
   // 5. 주제·주장·제목
