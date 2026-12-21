@@ -38,7 +38,7 @@ summary{cursor:pointer;font-weight:600}
 </style>
 </head>
 <body>
-<header><h1>선생님 화면</h1><nav class="row hidden" id="tabs"><button data-tab="report" class="active">학습 기록</button><button data-tab="students">학생 관리</button><button id="out">나가기</button></nav></header>
+<header><h1>선생님 화면</h1><nav class="row hidden" id="tabs"><button data-tab="report" class="active">학습 기록</button><button data-tab="students">학생 관리</button><button id="classBtn">선생님 수업자료</button><button id="out">나가기</button></nav></header>
 <main>
   <form id="login" class="panel">
     <h2>선생님 로그인</h2>
@@ -155,6 +155,7 @@ $('login').onsubmit = async e => {
   }
 };
 $('out').onclick = logoutTeacher;
+$('classBtn').onclick = () => { location.href = 'class/'; };
 function showTab(name) {
   for (const b of document.querySelectorAll('[data-tab]')) b.classList.toggle('active', b.dataset.tab === name);
   $('report').classList.toggle('hidden', name !== 'report');

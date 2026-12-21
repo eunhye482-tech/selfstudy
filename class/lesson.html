@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>선생님 수업자료 · 모의고사 수업형</title>
+<script>if (!sessionStorage.getItem('midtermTeacher')) location.replace('../teacher.html');</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.7 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#eef3f8;color:#172b45}
+header{background:#142b48;color:#fff;padding:14px max(16px,calc((100% - 980px)/2));display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:19px}
+header a,header button{font:inherit;font-size:14px;color:#fff;background:#294665;border:1px solid #45617e;border-radius:8px;padding:6px 12px;text-decoration:none;cursor:pointer}
+main{max-width:980px;margin:auto;padding:18px}
+.panel{background:#fff;border:1px solid #dce4ee;border-radius:14px;padding:20px 22px;margin-bottom:18px}
+h2{margin:0 0 12px;font-size:19px;color:#142b48}
+h2 small{font-weight:400;color:#5b6f86;font-size:14px;margin-left:6px}
+.src{color:#5b6f86;font-size:14px;margin-bottom:4px}
+.q{font-weight:700;margin:4px 0 12px}
+.passage{font-family:Georgia,"Times New Roman",serif;font-size:18px;line-height:1.9;border:1px solid #e3e9f0;border-radius:10px;padding:14px 16px;background:#fbfcfe}
+.foot{font-size:13px;color:#5b6f86;text-align:right;margin-top:6px}
+ol.choices{list-style:none;padding:0;margin:12px 0 0}
+ol.choices li{padding:6px 10px;border-radius:8px}
+ol.choices li.ans{background:#e3f4ea;font-weight:700;color:#0d5c32}
+.answer{margin-top:12px;padding:12px 14px;background:#f3f8ff;border-left:4px solid #1768bb;border-radius:6px}
+.hideans ol.choices li.ans{background:none;font-weight:400;color:inherit}
+.hideans .answer{display:none}
+.num{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 6px;margin:0 3px 0 1px;border-radius:13px;border:0;background:#1768bb;color:#fff;font:700 13px/1 system-ui,sans-serif;cursor:pointer;vertical-align:2px}
+.num:hover,.num.playing{background:#e8590c}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar button,.btn{font:inherit;font-size:14px;border:1px solid #c4d0e0;background:#fff;color:#173454;padding:6px 12px;border-radius:8px;cursor:pointer}
+.toolbar button.primary{background:#1768bb;color:#fff;border-color:#1768bb;font-weight:700}
+.toolbar label{font-size:14px;color:#425a75}
+.sent{border:1px solid #dce4ee;border-radius:12px;padding:14px 16px;margin-bottom:14px;background:#fff}
+.sent.topic{border:2px solid #e8590c}
+.sent .en{font-family:Georgia,"Times New Roman",serif;font-size:19px;line-height:1.75}
+.sent .ko{color:#38506b;margin:6px 0 10px;padding-left:34px}
+mark{background:#fff1a8;padding:0 2px;border-radius:3px}
+.tags{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:6px;vertical-align:3px}
+.tag{font:700 12px/1 system-ui,sans-serif;padding:4px 8px;border-radius:10px}
+.tag.topic{background:#ffe8d9;color:#b3440a}
+.tag.writing{background:#e5ecff;color:#2b47b5}
+.tag.topicWriting{background:#e3f4ea;color:#0d5c32}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}.sent .ko{padding-left:0}}
+.box h4{margin:0 0 6px;font-size:14px;color:#5b6f86}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td{border-bottom:1px solid #eef2f6;padding:5px 6px;vertical-align:top}
+td.w{font-weight:700;white-space:nowrap;color:#142b48}
+td.syn{color:#2b47b5}
+.g{margin:0 0 8px;font-size:14.5px}
+.g b{display:inline-block;background:#fff1a8;padding:0 4px;border-radius:3px;margin-bottom:2px}
+.wcard{border-left:4px solid #2b47b5;background:#f6f8ff;border-radius:6px;padding:10px 14px;margin-bottom:12px}
+.wcard .en{font-family:Georgia,serif;font-size:17px}
+.wcard .meta{font-size:14px;color:#425a75;margin-top:4px}
+.model{font-family:Georgia,serif;background:#fff;border:1px dashed #9fb3cc;border-radius:6px;padding:6px 10px;margin-top:6px}
+.model.ko{font-family:inherit}
+.final table td{font-size:15.5px;padding:10px 8px}
+.final td.k{font-weight:700;width:70px;color:#142b48}
+.final td .e{font-family:Georgia,serif;color:#2b47b5;display:block;margin-top:2px}
+.legend{font-size:13.5px;color:#5b6f86}
+.err{color:#b42318}
+.imgs img{display:block;width:100%;max-width:640px;margin:0 auto 6px;border:1px solid #e3e9f0;border-radius:6px;background:#fff}
+.qnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.qnav a{font-size:13.5px;padding:5px 10px;border:1px solid #c4d0e0;border-radius:16px;text-decoration:none;color:#173454;background:#fff}
+.qnav a.on{background:#1768bb;color:#fff;border-color:#1768bb;font-weight:700}
+.pager{display:flex;justify-content:space-between;gap:10px}
+.pager a{font-size:15px;padding:10px 16px;border:1px solid #c4d0e0;border-radius:10px;text-decoration:none;color:#173454;background:#fff}
+h3.sub{font-size:15px;margin:16px 0 8px;color:#425a75}
+@media print{header,.toolbar{display:none}body{background:#fff}.panel,.sent{break-inside:avoid;border-color:#ccc}}
+</style>
+</head>
+<body>
+<header><h1>선생님 수업자료 · 모의고사 수업형</h1><nav><a href="./">목록</a> <a href="../teacher.html">선생님 화면</a></nav></header>
+<main id="app"><div class="panel">불러오는 중…</div></main>
+<script>
+const $app = document.getElementById('app');
+const CIRCLE = ['①','②','③','④','⑤'];
+const TAGS = { topic: '주제문', writing: '서술형 주요 문장', topicWriting: '주제문 서술형용' };
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+// 문장 안의 문법 표현(hl)에 노란 형광펜 표시
+function highlight(text, phrases) {
+  const ranges = [];
+  for (const p of phrases || []) {
+    const i = text.indexOf(p);
+    if (i < 0) continue;
+    if (ranges.some(r => i < r[1] && i + p.length > r[0])) continue;
+    ranges.push([i, i + p.length]);
+  }
+  ranges.sort((a, b) => a[0] - b[0]);
+  let out = '', pos = 0;
+  for (const [a, b] of ranges) { out += esc(text.slice(pos, a)) + '<mark>' + esc(text.slice(a, b)) + '</mark>'; pos = b; }
+  return out + esc(text.slice(pos));
+}
+
+// ---------------------------------------------------------------- 읽어주기
+let rate = 0.9, playing = null, queue = [], player = null;
+function voice() {
+  const vs = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang));
+  return vs.find(v => /en[-_]US/i.test(v.lang) && /Samantha|Google|Natural|Aria|Jenny/i.test(v.name)) || vs.find(v => /en[-_]US/i.test(v.lang)) || vs[0];
+}
+function mark(i) {
+  document.querySelectorAll('.num').forEach(b => b.classList.toggle('playing', +b.dataset.s === i));
+}
+function stop() { queue = []; if (player) { player.onended = null; player.pause(); player = null; } if ('speechSynthesis' in window) speechSynthesis.cancel(); playing = null; mark(-1); }
+function speak(i, then) {
+  const s = DATA.sentences[i];
+  if (DATA.audio) {
+    player = new Audio('audio/' + EXAM.id + '/' + DATA.k + '-' + (i + 1) + '.mp3');
+    player.playbackRate = rate / 0.9;
+    player.onended = () => { if (playing === i) { playing = null; mark(-1); if (then) then(); } };
+    playing = i; mark(i);
+    player.play().catch(() => { playing = null; mark(-1); });
+    return;
+  }
+  const u = new SpeechSynthesisUtterance(s.en.replace(/—/g, ','));
+  u.lang = 'en-US'; u.rate = rate;
+  const v = voice(); if (v) u.voice = v;
+  u.onend = () => { if (playing === i) { playing = null; mark(-1); if (then) then(); } };
+  playing = i; mark(i);
+  speechSynthesis.speak(u);
+}
+function play(i) {
+  const again = playing === i;
+  stop();
+  if (!again) speak(i);
+}
+function playAll() {
+  stop();
+  queue = DATA.sentences.map((_, i) => i);
+  const next = () => { if (queue.length) speak(queue.shift(), next); };
+  next();
+}
+if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
+document.addEventListener('click', e => {
+  const b = e.target.closest('.num');
+  if (b) play(+b.dataset.s);
+});
+const numBtn = i => '<button class="num" data-s="' + i + '" title="' + (i + 1) + '번 문장 듣기">' + (i + 1) + '</button>';
+
+// ---------------------------------------------------------------- 화면
+let DATA, EXAM;
+function render(d) {
+  DATA = d;
+  document.title = EXAM.exam + ' ' + d.k + '번 · 수업자료';
+  const S = d.sentences;
+  let h = '';
+
+  // 1. 원본 문제·선택지·정답
+  const ans = d.answer.map(a => CIRCLE[a - 1]);
+  const nums = d.k.includes('-') ? (d.k === '41-42' ? [41, 42] : [43, 44, 45]) : [+d.k];
+  h += '<nav class="qnav">' + EXAM.lessons.map(L => '<a href="?id=' + EXAM.id + '&q=' + L.k + '"' + (L.k === d.k ? ' class="on"' : '') + '>' + L.k.replace('-', '~') + '</a>').join('') + '</nav>';
+  h += '<section class="panel" id="orig"><h2>원본 문제<small>' + esc(EXAM.exam) + ' · ' + esc(d.type) + '</small></h2>'
+    + '<div class="toolbar"><button id="toggleAns">정답 가리기</button><button class="primary" id="all">▶ 전체 듣기</button><button id="stop">■ 멈춤</button>'
+    + '<label>속도 <select id="rate"><option value="0.75">느리게</option><option value="0.9" selected>보통</option><option value="1.05">빠르게</option></select></label></div>'
+    + '<div class="imgs">' + d.imgs.map(f => '<img src="img/' + EXAM.id + '/' + f + '" alt="' + d.k + '번 원본 문제">').join('') + '</div>'
+    + '<div class="answer"><b>정답 ' + nums.map((n, i) => (nums.length > 1 ? n + '번 ' : '') + ans[i]).join(' · ') + '</b>' + (d.note ? ' — ' + esc(d.note) : '') + '</div>'
+    + '<h3 class="sub">본문 · 번호를 누르면 읽어 줘요</h3>'
+    + '<div class="passage">' + S.map((s, i) => numBtn(i) + esc(s.en)).join(' ') + '</div></section>';
+
+  // 2. 문장별 수업
+  h += '<section class="panel"><h2>문장별 수업<small>번호를 누르면 읽어 줘요 · 다시 누르면 멈춤</small></h2>'
+    + '<p class="legend">노란 형광펜 = 문법 포인트 · <span class="tag topic">주제문</span> <span class="tag writing">서술형 주요 문장</span> <span class="tag topicWriting">주제문 서술형용</span> · 동의어는 단어를 바꿔 내는 변형 문제 대비용이에요.</p>';
+  S.forEach((s, i) => {
+    h += '<article class="sent' + (s.tags.includes('topic') ? ' topic' : '') + '" id="s' + (i + 1) + '">'
+      + '<div class="en">' + numBtn(i) + highlight(s.en, s.hl)
+      + (s.tags.length ? '<span class="tags">' + s.tags.map(t => '<span class="tag ' + t + '">' + TAGS[t] + '</span>').join('') + '</span>' : '') + '</div>'
+      + '<div class="ko">' + esc(s.ko) + '</div>'
+      + '<div class="cols"><div class="box"><h4>단어 · 뜻 · 동의어</h4><table>'
+      + s.words.map(w => '<tr><td class="w">' + esc(w[0]) + '</td><td>' + esc(w[1]) + '</td><td class="syn">' + esc(w[2]) + '</td></tr>').join('')
+      + '</table></div><div class="box"><h4>문법 · 구문</h4>'
+      + s.grammar.map(g => '<p class="g"><b>' + esc(g[0]) + '</b><br>' + esc(g[1]) + '</p>').join('')
+      + '</div></div></article>';
+  });
+  h += '</section>';
+
+  // 3. 서술형 주요 문장
+  if (d.writing.length) h += '<section class="panel"><h2>서술형 주요 문장<small>문법이 많이 들어간 문장</small></h2>'
+    + d.writing.map(w => '<div class="wcard"><div class="en">' + numBtn(w.s - 1) + highlight(S[w.s - 1].en, S[w.s - 1].hl) + '</div>'
+      + '<div class="meta"><b>왜?</b> ' + esc(w.why) + '</div>'
+      + '<div class="meta"><b>예상 문제</b> ' + esc(w.task) + '</div>'
+      + '<div class="model">' + esc(w.model) + '</div></div>').join('')
+    + '</section>';
+
+  // 4. 주제문 서술형 쓰기
+  const t = d.topicWriting;
+  if (t) h += '<section class="panel"><h2>주제문 서술형 쓰기<small>이 문장들로 주제문을 쓴다</small></h2>'
+    + t.sentences.map(n => '<div class="wcard" style="border-color:#0d5c32;background:#f3faf5"><div class="en">' + numBtn(n - 1) + esc(S[n - 1].en) + '</div><div class="meta">' + esc(S[n - 1].ko) + '</div></div>').join('')
+    + '<p><b>쓰는 방법</b> ' + esc(t.how) + '</p>'
+    + '<div class="model">' + esc(t.model) + '</div><div class="model ko">' + esc(t.modelKo) + '</div>'
+    + (t.summary ? '<p style="margin-top:14px"><b>요약문 완성형</b></p><div class="model">' + esc(t.summary) + '</div><div class="model ko">' + esc(t.summaryKo) + '</div>' : '')
+    + '</section>';
+
+  // 5. 주제·주장·제목
+  if (d.final.length) h += '<section class="panel final"><h2>' + d.final.map(f => esc(f[0])).join(' · ') + '<small>한글 / 영어</small></h2><table>'
+    + d.final.map(f => '<tr><td class="k">' + esc(f[0]) + '</td><td>' + esc(f[1]) + '<span class="e">' + esc(f[2] || '') + '</span></td></tr>').join('')
+    + '</table></section>';
+  const idx = EXAM.lessons.indexOf(d), prev = EXAM.lessons[idx - 1], next = EXAM.lessons[idx + 1];
+  h += '<nav class="pager">' + (prev ? '<a href="?id=' + EXAM.id + '&q=' + prev.k + '">← ' + prev.k.replace('-', '~') + '번</a>' : '<span></span>') + (next ? '<a href="?id=' + EXAM.id + '&q=' + next.k + '">' + next.k.replace('-', '~') + '번 →</a>' : '<span></span>') + '</nav>';
+
+  $app.innerHTML = h;
+  document.getElementById('all').onclick = playAll;
+  document.getElementById('stop').onclick = stop;
+  document.getElementById('rate').onchange = e => { rate = +e.target.value; };
+  document.getElementById('toggleAns').onclick = e => {
+    const hidden = document.getElementById('orig').classList.toggle('hideans');
+    e.target.textContent = hidden ? '정답 보기' : '정답 가리기';
+  };
+}
+
+const qs = new URLSearchParams(location.search), id = qs.get('id') || '', q = qs.get('q') || '';
+if (!/^[\w-]+$/.test(id)) {
+  $app.innerHTML = '<div class="panel err">자료를 찾을 수 없어요. <a href="./">목록으로</a></div>';
+} else {
+  fetch('data/' + id + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(ex => {
+    EXAM = ex;
+    const L = ex.lessons.find(x => x.k === q) || ex.lessons[0];
+    if (!L) throw 0;
+    render(L); scrollTo(0, 0);
+  }).catch(() => { $app.innerHTML = '<div class="panel err">자료를 불러오지 못했어요. <a href="./">목록으로</a></div>'; });
+}
+</script>
+</body>
+</html>
