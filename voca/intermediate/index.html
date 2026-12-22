@@ -167,7 +167,7 @@ function family(i){
   const full=x.q.replace('___',x.qa);
   app.querySelectorAll('.fam button').forEach((b,j)=>b.addEventListener('click',()=>say(x.fam[j][0])));
   $('hear').addEventListener('click',()=>say(full));next('nx',()=>family(i+1));
-  choose(list,o=>o[0]===x.qa,()=>{$('q').innerHTML=esc(x.q).replace('___',`<b>${esc(x.qa)}</b>`);$('after').hidden=false;
+  choose(list,o=>o[0]===x.qa,()=>{$('q').innerHTML=esc(x.q).replace('___',`<b>${esc(x.q.startsWith('___')?x.qa[0].toUpperCase()+x.qa.slice(1):x.qa)}</b>`);$('after').hidden=false;
     app.querySelectorAll('.opts button:not(.right):not(.wrong)').forEach(b=>b.hidden=true);say(full)});
 }
 
