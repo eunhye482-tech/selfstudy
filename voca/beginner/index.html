@@ -105,7 +105,12 @@ const mark=x=>esc(x.ex).replace(re(esc(x.f)),'<b>$&</b>');
 const blank=x=>esc(x.ex).replace(re(esc(x.f)),'<span class="blank">?</span>');
 const shuf=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]);
 const opts=(x,pool)=>shuf([x,...shuf(pool.filter(y=>y.w!==x.w)).slice(0,3)]);
-const speak=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+// 발음: 단어는 audio/w/ 의 원어민 음성, 예문은 독해 초급과 같은 /4/audio/ 음성. 파일이 없을 때만 기기 음성을 써요.
+const player=new Audio();
+const tts=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+function play(srcs,text){const next=()=>{const s=srcs.shift();if(!s){tts(text);return}player.onerror=next;player.src=s;player.play().catch(err=>{if(err&&err.name!=='NotAllowedError'&&err.name!=='AbortError')next()})};try{speechSynthesis.cancel()}catch(e){}player.pause();next()}
+const sayWord=x=>play(['audio/w/'+encodeURIComponent(x.w.toLowerCase())+'.mp3'],x.w);
+const sayEx=x=>play(x.a?['/4/audio/'+Math.floor((x.a-1)/512)+'/'+x.a+'.mp3','audio/s/'+x.a+'.mp3']:[],x.ex);
 
 // 틀린 단어를 위쪽 '내 단어장'(account.js 와 독해 단어장이 함께 쓰는 reading4:books)에 넣어요.
 function toWordbook(x){
@@ -136,8 +141,8 @@ function card(){const S=setWords(st.set),x=S[ci];
   $('card').innerHTML=flip?`<div class="word" style="font-size:34px">${esc(x.w)}</div><div class="mean">${esc(x.m)}</div><div class="ex">${mark(x)}</div><div class="ko">${esc(x.exk)}</div>`
   :`<div class="word">${esc(x.w)}</div><div class="hint">눌러서 뜻과 예문 보기</div>`;
   $('cpos').textContent=`${st.set+1}세트 · ${ci+1} / ${S.length}`}
-$('card').addEventListener('click',()=>{flip=!flip;card();if(flip)speak(setWords(st.set)[ci].ex)});
-$('say').addEventListener('click',()=>{const x=setWords(st.set)[ci];speak(flip?x.ex:x.w)});
+$('card').addEventListener('click',()=>{flip=!flip;card();if(flip)sayEx(setWords(st.set)[ci])});
+$('say').addEventListener('click',()=>{const x=setWords(st.set)[ci];flip?sayEx(x):sayWord(x)});
 $('prev').addEventListener('click',()=>{const n=setWords(st.set).length;ci=(ci+n-1)%n;flip=false;card()});
 $('next').addEventListener('click',()=>{const n=setWords(st.set).length;ci=(ci+1)%n;flip=false;card()});
 addEventListener('keydown',e=>{if($('p-card').hidden)return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
@@ -159,7 +164,7 @@ function revQ(){const el=$('rev');
     el.querySelectorAll('.opts button').forEach(o=>{if(o.textContent===x.w)o.className='right'});
     if(ok){got++;s.b=Math.min(s.b+1,3);s.due=day()+GAP[s.b];$('fb').textContent=`정답! ${GAP[s.b]}일 뒤에 다시 만나요.`;$('fb').style.color='var(--ok)'}
     else{b.className='wrong';s.b=0;s.due=day()+1;missed.push(x);toWordbook(x);$('fb').textContent=`"${x.w}" = ${x.m}. 내 단어장에 넣었어요.`;$('fb').style.color='var(--acc)'}
-    save();speak(x.ex);setTimeout(()=>{qi++;revQ()},ok?1300:2200)}))}
+    save();sayEx(x);setTimeout(()=>{qi++;revQ()},ok?1300:2200)}))}
 
 /* 60초 게임: 지금 세트의 뜻 보고 단어 고르기 */
 let timer=null,left=0,score=0;
@@ -172,7 +177,7 @@ function gameEnd(){st.best??={};const best=st.best[st.set]=Math.max(score,st.bes
   $('game').innerHTML=`<div class="q center"><div class="big">${score}점</div><p>${st.set+1}세트 최고 기록 ${best}점</p><button class="btn" id="go">한 번 더</button></div>`;$('go').addEventListener('click',gameStart)}
 
 $('title').textContent='Voca 초급 Level '+LV;
-fetch('data/level'+LV+'.json?v=1').then(r=>r.json()).then(d=>{W=d;if(st.set>=Math.ceil(W.length/SIZE))st.set=0;$('loading').remove();drawSets();show('card')})
+fetch('data/level'+LV+'.json?v=2').then(r=>r.json()).then(d=>{W=d;if(st.set>=Math.ceil(W.length/SIZE))st.set=0;$('loading').remove();drawSets();show('card')})
   .catch(()=>{$('loading').textContent='단어를 불러오지 못했어요. 새로고침해 주세요.'});
 }
 </script>
