@@ -60,7 +60,7 @@ function render() {
     tab.setAttribute('aria-pressed', String(menu === item));
     return tab;
   }));
-  const levels = menu === 'Voca' ? ['초급', '중급'] : menu === '독해' ? ['초급', '중급', '고급']
+  const levels = menu === 'Voca' || menu === '독해' ? ['초급', '중급', '고급']
     : menu === '모의고사' ? ['초급', '중급', '고급'] : ['초급', '중급', '고급', '성인'];
   nav('levels', levels, level, item => {
     if (leave()) {
@@ -95,7 +95,7 @@ function render() {
     return;
   }
   if (menu === 'Voca') {
-    // Voca: 초급 > Level 1·2·3 (voca/beginner/), 중급은 Level 없이 바로 열려요 (voca/intermediate/). 둘 다 30개씩 세트
+    // Voca: 초급 > Level 1·2·3 (voca/beginner/), 중급·고급은 Level 없이 바로 열려요 (voca/intermediate/, voca/advanced/). 모두 30개씩 세트
     const heading = document.createElement('h2');
     heading.textContent = subjects[menu][0];
     content.append(heading);
@@ -117,10 +117,10 @@ function render() {
         return;
       }
     }
-    if (level === '중급') {
+    if (level === '중급' || level === '고급') {
       const voca = document.createElement('iframe');
-      voca.src = '../voca/intermediate/index.html' + (guestMode ? '?mode=guest' : '');
-      voca.title = '중급 Voca';
+      voca.src = '../voca/' + (level === '고급' ? 'advanced' : 'intermediate') + '/index.html' + (guestMode ? '?mode=guest' : '');
+      voca.title = level + ' Voca';
       voca.setAttribute('allow', 'autoplay');
       voca.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
       content.append(voca);
