@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voca 초급</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap">
+<style>
+:root{--bg:#fff8e1;--card:#fff;--ink:#1d2440;--soft:#5b6180;--main:#0f6b74;--acc:#ff6b3d;--ok:#1f8a5b;--line:#ecdfb8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--main);color:#fff8e1;padding:16px 16px 0}
+header>div,main{max-width:760px;margin:0 auto}
+h1{font:400 30px/1.1 Jua,sans-serif;margin:0 0 10px}
+.sets{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px;scrollbar-width:thin}
+.sets button{flex:none;border:0;border-radius:10px;padding:8px 12px;min-height:40px;background:#ffffff22;color:#fff;font-weight:700;cursor:pointer}
+.sets button.done{background:#ffffff44}
+.sets button[aria-pressed=true]{background:#fff8e1;color:var(--main)}
+nav.tabs{display:flex;gap:6px}
+nav.tabs button{flex:1;border:0;border-radius:12px 12px 0 0;padding:12px 6px;font:400 17px Jua,sans-serif;background:transparent;color:inherit;cursor:pointer;min-height:44px}
+nav.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{padding:18px 16px 40px}
+section[hidden]{display:none}
+button{font:inherit}
+.btn{border:0;border-radius:12px;padding:12px 18px;min-height:44px;background:var(--main);color:#fff;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--main);box-shadow:inset 0 0 0 2px var(--main)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--card);border-radius:20px;padding:26px 20px;box-shadow:0 6px 0 var(--line);min-height:290px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;border:0;width:100%;color:inherit}
+.word{font:400 50px/1.05 Jua,sans-serif;color:var(--main);overflow-wrap:anywhere}
+.hint{color:var(--soft);font-size:14px;margin-top:10px}
+.mean{font:400 26px Jua,sans-serif;color:var(--acc);margin:10px 0}
+.ex{font-size:18px;margin:6px 0 2px}
+.ex b{color:var(--acc)}
+.ko{color:var(--soft);font-size:15px}
+.row{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap}
+.count{color:var(--soft);font-size:14px}
+.boxes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.box{background:var(--card);border-radius:14px;padding:10px 4px;text-align:center;font-size:13px;color:var(--soft)}
+.box strong{display:block;font:400 26px Jua,sans-serif;color:var(--main)}
+.q{background:var(--card);border-radius:20px;padding:22px 18px;box-shadow:0 6px 0 var(--line)}
+.q .ex{font-size:20px}
+.blank{display:inline-block;min-width:80px;border-bottom:3px solid var(--acc);color:var(--acc);font-weight:700;text-align:center}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.opts button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:10px;min-height:52px;font-size:18px;font-weight:700;cursor:pointer;overflow-wrap:anywhere}
+.opts button.right{border-color:var(--ok);background:var(--ok);color:#fff}
+.opts button.wrong{border-color:var(--acc);color:var(--acc)}
+.fb{min-height:28px;margin-top:12px;font-weight:700}
+.big{font:400 60px/1 Jua,sans-serif;color:var(--acc)}
+.center{text-align:center}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0 16px}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .3s linear}
+.note{font-size:13px;color:var(--soft);margin-top:22px}
+.wrongs{margin:14px 0 0;padding:0;list-style:none;text-align:left}
+.wrongs li{padding:6px 0;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header><div>
+<h1 id="title">Voca 초급</h1>
+<div class="sets" id="sets" aria-label="세트"></div>
+<nav class="tabs" role="tablist">
+<button role="tab" id="t-card" aria-selected="true">단어 카드</button>
+<button role="tab" id="t-rev" aria-selected="false">오늘의 복습</button>
+<button role="tab" id="t-game" aria-selected="false">60초 게임</button>
+</nav>
+</div></header>
+<main>
+<p id="loading">단어를 불러오는 중…</p>
+<section id="p-card" hidden>
+<button class="card" id="card"></button>
+<div class="row">
+<button class="btn ghost" id="prev">이전</button>
+<button class="btn" id="say">발음 듣기</button>
+<button class="btn ghost" id="next">다음</button>
+</div>
+<p class="count" id="cpos"></p>
+</section>
+<section id="p-rev" hidden>
+<div class="boxes" id="boxes"></div>
+<div id="rev"></div>
+</section>
+<section id="p-game" hidden><div id="game"></div></section>
+<p class="note">단어 카드를 본 세트는 오늘의 복습에 들어가요. 맞힌 단어는 1일, 3일, 7일 뒤에 다시 나오고, 틀린 단어는 다음 날 다시 나오면서 위쪽 '내 단어장'의 "Voca 틀린 단어"에 모여요.</p>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const params=new URLSearchParams(location.search);
+const LV=Math.min(3,Math.max(1,+params.get('level')||1));
+const guest=params.get('mode')==='guest';
+const KEY='voca:beginner:'+LV, BOOKS='reading4:books', WRONG_BOOK='Voca 틀린 단어', SIZE=30, GAP=[0,1,3,7];
+// 체험(guest) 모드는 독해와 같이 부모 화면의 임시 저장소를 써요.
+let temp=new Map();
+if(guest&&parent!==window){try{temp=parent.midtermGuestStorage??temp}catch(e){}}
+const read=(k,f)=>{try{return JSON.parse(guest?temp.get(k):localStorage.getItem(k))||f}catch(e){return f}};
+const write=(k,v)=>{try{const s=JSON.stringify(v);guest?temp.set(k,s):localStorage.setItem(k,s)}catch(e){}};
+const day=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)};
+let W=[],st=read(KEY,{set:0,seen:{},w:{}});st.seen??={};st.w??={};
+const save=()=>write(KEY,st);
+const setWords=i=>W.slice(i*SIZE,(i+1)*SIZE);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const re=f=>new RegExp('\\b'+f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b');
+const mark=x=>esc(x.ex).replace(re(esc(x.f)),'<b>$&</b>');
+const blank=x=>esc(x.ex).replace(re(esc(x.f)),'<span class="blank">?</span>');
+const shuf=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]);
+const opts=(x,pool)=>shuf([x,...shuf(pool.filter(y=>y.w!==x.w)).slice(0,3)]);
+// 발음: 단어는 audio/w/ 의 원어민 음성, 예문은 독해 초급과 같은 /4/audio/ 음성. 파일이 없을 때만 기기 음성을 써요.
+const player=new Audio();
+const tts=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+function play(srcs,text){const next=()=>{const s=srcs.shift();if(!s){tts(text);return}player.onerror=next;player.src=s;player.play().catch(err=>{if(err&&err.name!=='NotAllowedError'&&err.name!=='AbortError')next()})};try{speechSynthesis.cancel()}catch(e){}player.pause();next()}
+const sayWord=x=>play(['audio/w/'+encodeURIComponent(x.w.toLowerCase())+'.mp3'],x.w);
+const sayEx=x=>play(x.a?['/4/audio/'+Math.floor((x.a-1)/512)+'/'+x.a+'.mp3','audio/s/'+x.a+'.mp3']:[],x.ex);
+
+// 틀린 단어를 위쪽 '내 단어장'(account.js 와 독해 단어장이 함께 쓰는 reading4:books)에 넣어요.
+function toWordbook(x){
+  const books=read(BOOKS,null);const list=Array.isArray(books)&&books.length?books:[{name:'기본 단어장',words:[]}];
+  let b=list.find(b=>b.name===WRONG_BOOK);if(!b){b={name:WRONG_BOOK,words:[]};list.push(b)}
+  if(b.words.some(([t])=>t.toLowerCase()===x.w.toLowerCase()))return;
+  b.words.push([x.w,x.m,null]);write(BOOKS,list);
+}
+
+/* sets */
+function drawSets(){
+  const n=Math.ceil(W.length/SIZE);
+  $('sets').innerHTML=Array.from({length:n},(_,i)=>`<button data-i="${i}" aria-pressed="${i===st.set}" class="${st.seen[i]?'done':''}">${i+1}세트</button>`).join('');
+  $('sets').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});
+}
+$('sets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.set=+b.dataset.i;save();ci=0;flip=false;drawSets();show(cur)});
+
+/* tabs */
+const tabs=['card','rev','game'];let cur='card';
+function show(n){cur=n;clearInterval(timer);tabs.forEach(t=>{$('t-'+t).setAttribute('aria-selected',t===n);$('p-'+t).hidden=t!==n});
+  if(n==='card'){seeSet();card()}if(n==='rev')revStart();if(n==='game')gameIntro()}
+tabs.forEach(t=>$('t-'+t).addEventListener('click',()=>show(t)));
+
+/* cards */
+let ci=0,flip=false;
+function seeSet(){if(st.seen[st.set])return;st.seen[st.set]=1;const t=day();setWords(st.set).forEach(x=>st.w[x.w]??={b:0,due:t});save();drawSets()}
+function card(){const S=setWords(st.set),x=S[ci];
+  $('card').innerHTML=flip?`<div class="word" style="font-size:34px">${esc(x.w)}</div><div class="mean">${esc(x.m)}</div><div class="ex">${mark(x)}</div><div class="ko">${esc(x.exk)}</div>`
+  :`<div class="word">${esc(x.w)}</div><div class="hint">눌러서 뜻과 예문 보기</div>`;
+  $('cpos').textContent=`${st.set+1}세트 · ${ci+1} / ${S.length}`}
+$('card').addEventListener('click',()=>{flip=!flip;card();if(flip)sayEx(setWords(st.set)[ci])});
+$('say').addEventListener('click',()=>{const x=setWords(st.set)[ci];flip?sayEx(x):sayWord(x)});
+$('prev').addEventListener('click',()=>{const n=setWords(st.set).length;ci=(ci+n-1)%n;flip=false;card()});
+$('next').addEventListener('click',()=>{const n=setWords(st.set).length;ci=(ci+1)%n;flip=false;card()});
+addEventListener('keydown',e=>{if($('p-card').hidden)return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
+
+/* 오늘의 복습: 본 세트의 단어 중 오늘 볼 차례인 단어 */
+let queue=[],qi=0,got=0,missed=[];
+function boxes(){const t=day(),n=[0,0,0,0];
+  W.forEach(x=>{const s=st.w[x.w];if(!s)return;n[s.due<=t?0:Math.min(s.b,3)]++});
+  $('boxes').innerHTML=['오늘 복습','1일 뒤','3일 뒤','7일 뒤'].map((l,i)=>`<div class="box"><strong>${n[i]}</strong>${l}</div>`).join('')}
+function revStart(){const t=day();queue=shuf(W.filter(x=>st.w[x.w]&&st.w[x.w].due<=t)).slice(0,30);qi=0;got=0;missed=[];boxes();revQ()}
+function revQ(){const el=$('rev');
+  if(!queue.length){el.innerHTML=`<div class="q center"><div class="big">끝!</div><p>${Object.keys(st.seen).length?'오늘 복습할 단어를 모두 했어요. 내일 다시 와요.':'먼저 단어 카드에서 세트를 공부하면 여기에 복습할 단어가 생겨요.'}</p></div>`;return}
+  if(qi>=queue.length){el.innerHTML=`<div class="q center"><div class="big">${got} / ${queue.length}</div><p>오늘 복습 완료!${missed.length?' 틀린 단어는 내 단어장 "Voca 틀린 단어"에 넣었어요.':''}</p>${missed.length?'<ul class="wrongs">'+missed.map(x=>`<li><b>${esc(x.w)}</b> · ${esc(x.m)}</li>`).join('')+'</ul>':''}<div class="row" style="justify-content:center"><button class="btn" id="more">남은 복습 계속</button></div></div>`;
+    boxes();$('more').addEventListener('click',revStart);return}
+  const x=queue[qi],idx=W.indexOf(x),pool=W.slice(Math.floor(idx/SIZE)*SIZE,Math.floor(idx/SIZE)*SIZE+SIZE);
+  el.innerHTML=`<div class="q"><div class="count">${qi+1} / ${queue.length} · 빈칸에 알맞은 단어는? (기본형)</div><div class="ex">${blank(x)}</div><div class="ko">${esc(x.exk)}</div><div class="opts">${opts(x,pool).map(o=>`<button>${esc(o.w)}</button>`).join('')}</div><div class="fb" id="fb"></div></div>`;
+  el.querySelectorAll('.opts button').forEach(b=>b.addEventListener('click',()=>{
+    if(el.querySelector('.right'))return;const ok=b.textContent===x.w,s=st.w[x.w];
+    el.querySelectorAll('.opts button').forEach(o=>{if(o.textContent===x.w)o.className='right'});
+    if(ok){got++;s.b=Math.min(s.b+1,3);s.due=day()+GAP[s.b];$('fb').textContent=`정답! ${GAP[s.b]}일 뒤에 다시 만나요.`;$('fb').style.color='var(--ok)'}
+    else{b.className='wrong';s.b=0;s.due=day()+1;missed.push(x);toWordbook(x);$('fb').textContent=`"${x.w}" = ${x.m}. 내 단어장에 넣었어요.`;$('fb').style.color='var(--acc)'}
+    save();sayEx(x);setTimeout(()=>{qi++;revQ()},ok?1300:2200)}))}
+
+/* 60초 게임: 지금 세트의 뜻 보고 단어 고르기 */
+let timer=null,left=0,score=0;
+function gameIntro(){$('game').innerHTML=`<div class="q center"><div class="big">60초</div><p>${st.set+1}세트 단어의 뜻을 보고 알맞은 영어 단어를 최대한 많이 고르세요. 틀리면 3초가 줄어요.</p><button class="btn" id="go">시작</button></div>`;$('go').addEventListener('click',gameStart)}
+function gameStart(){left=60;score=0;gameQ();clearInterval(timer);timer=setInterval(()=>{left--;const b=$('gbar');if(b)b.style.width=left/60*100+'%';const t=$('gt');if(t)t.textContent=left;if(left<=0){clearInterval(timer);gameEnd()}},1000)}
+function gameQ(){const S=setWords(st.set),x=S[Math.floor(Math.random()*S.length)];
+  $('game').innerHTML=`<div class="q"><div class="row" style="margin:0"><span class="count">남은 시간 <strong id="gt">${left}</strong>초</span><span class="count">점수 <strong>${score}</strong></span></div><div class="bar"><i id="gbar" style="width:${left/60*100}%"></i></div><div class="mean center" style="font-size:32px">${esc(x.m)}</div><div class="opts">${opts(x,S).map(o=>`<button>${esc(o.w)}</button>`).join('')}</div></div>`;
+  $('game').querySelectorAll('.opts button').forEach(b=>b.addEventListener('click',()=>{if(left<=0)return;if(b.textContent===x.w){score++;gameQ()}else{b.className='wrong';left=Math.max(0,left-3)}}))}
+function gameEnd(){st.best??={};const best=st.best[st.set]=Math.max(score,st.best[st.set]||0);save();
+  $('game').innerHTML=`<div class="q center"><div class="big">${score}점</div><p>${st.set+1}세트 최고 기록 ${best}점</p><button class="btn" id="go">한 번 더</button></div>`;$('go').addEventListener('click',gameStart)}
+
+$('title').textContent='Voca 초급 Level '+LV;
+fetch('data/level'+LV+'.json?v=2').then(r=>r.json()).then(d=>{W=d;if(st.set>=Math.ceil(W.length/SIZE))st.set=0;$('loading').remove();drawSets();show('card')})
+  .catch(()=>{$('loading').textContent='단어를 불러오지 못했어요. 새로고침해 주세요.'});
+}
+</script>
+</body>
+</html>

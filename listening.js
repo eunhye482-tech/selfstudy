@@ -23,7 +23,7 @@ function title(e){let [y,m]=e.date.split('-');return `${y}년 ${+m}월 Level ${c
 function leave(){if(exam&&!result&&answers.some(Boolean)&&!confirm('작성 중인 답안을 버리고 이동할까요?'))return false;document.querySelector('audio')?.pause();stopPronunciation();exam=null;return true}
 const subjects = {
   '문법': ['Grammar','grammar'], '독해': ['Reading','reading'], '말하기': ['Speaking','speaking'],
-  '쓰기': ['Writing','writing'], '듣기': ['Listening','listening'], '모의고사': ['Mock Tests','mock']
+  '쓰기': ['Writing','writing'], '듣기': ['Listening','listening'], '모의고사': ['Mock Tests','mock'], 'Voca': ['Voca','voca']
 };
 
 function subjectFrame(content, frame) {
@@ -47,8 +47,8 @@ function render() {
     const tab = btn(label, () => {
     if (leave()) {
       if (item !== menu) {
-        if (item === '독해' || item === '문법' || item === '모의고사') level = null;
-        else if (menu === '독해' || menu === '문법' || menu === '모의고사') level = '고급';
+        if (item === '독해' || item === '문법' || item === '모의고사' || item === 'Voca') level = null;
+        else if (menu === '독해' || menu === '문법' || menu === '모의고사' || menu === 'Voca') level = '고급';
         middleGrammarGrade = null;
         mockGrade = null;
       }
@@ -60,7 +60,7 @@ function render() {
     tab.setAttribute('aria-pressed', String(menu === item));
     return tab;
   }));
-  const levels = menu === '독해' ? ['초급', '중급', '고급']
+  const levels = menu === 'Voca' ? ['초급'] : menu === '독해' ? ['초급', '중급', '고급']
     : menu === '모의고사' ? ['초급', '중급', '고급'] : ['초급', '중급', '고급', '성인'];
   nav('levels', levels, level, item => {
     if (leave()) {
@@ -92,6 +92,34 @@ function render() {
       message.textContent = level ? '학습 자료 준비 중' : '난이도를 선택하세요.';
       content.append(message);
     }
+    return;
+  }
+  if (menu === 'Voca') {
+    // Voca는 초급만 있어요: 초급 > Level 1·2·3, 레벨마다 30개씩 세트 (voca/beginner/)
+    const heading = document.createElement('h2');
+    heading.textContent = subjects[menu][0];
+    content.append(heading);
+    if (level === '초급') {
+      for (const grade of [1, 2, 3]) {
+        $('grades').append(btn('Level ' + grade, () => {
+          if (middleGrammarGrade === grade) return;
+          middleGrammarGrade = grade;
+          render();
+        }, middleGrammarGrade === grade));
+      }
+      if (middleGrammarGrade === 1 || middleGrammarGrade === 2 || middleGrammarGrade === 3) {
+        const voca = document.createElement('iframe');
+        voca.src = '../voca/beginner/index.html?level=' + middleGrammarGrade + (guestMode ? '&mode=guest' : '');
+        voca.title = '초급 Level ' + middleGrammarGrade + ' Voca';
+        voca.setAttribute('allow', 'autoplay');
+        voca.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
+        content.append(voca);
+        return;
+      }
+    }
+    const message = document.createElement('p');
+    message.textContent = level === null ? '학습 단계를 선택하세요.' : 'Level을 선택하세요.';
+    content.append(message);
     return;
   }
   if (menu === '문법') {
