@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voca 중급</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ffe88a;--card:#fff;--ink:#17204a;--soft:#565d7d;--main:#2440a8;--acc:#d93a1c;--ok:#157347;--line:#e3e6f3}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+header{background:var(--main);color:#fff;padding:16px 16px 0}
+header>div,main{max-width:720px;margin:0 auto}
+h1{font:400 28px/1.1 Jua,sans-serif;margin:0 0 12px}
+.sets{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px;scrollbar-width:thin}
+.sets button{flex:none;border:0;border-radius:10px;padding:8px 12px;min-height:44px;background:#ffffff1f;color:#fff;font-weight:700;cursor:pointer}
+.sets button.done::after{content:" ✓"}
+.sets button[aria-pressed=true]{background:#fff;color:var(--main)}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+nav button{border:0;border-radius:12px 12px 0 0;padding:10px 2px;min-height:48px;font:400 16px/1.2 Jua,sans-serif;background:#ffffff1f;color:#fff;cursor:pointer}
+nav button.done::after{content:"✓";display:block;font-size:12px;line-height:1}
+nav button[aria-current=step]{background:var(--bg);color:var(--ink)}
+main{padding:18px 16px 40px}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{display:flex;align-items:center;gap:12px;font-size:14px;margin-bottom:12px}
+.bar{flex:1;height:10px;border-radius:9px;background:#fff;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--main)}
+.card{background:var(--card);border-radius:22px;padding:22px 18px}
+.ask{font-size:15px;color:var(--soft);margin:0 0 8px}
+.en{font:400 clamp(27px,7.4vw,38px)/1.25 Jua,sans-serif;margin:6px 0;text-wrap:balance}
+.en b{font-weight:400;color:var(--acc)}
+.blank{display:inline-block;width:3.2em;border-bottom:4px solid var(--acc)}
+.ko{word-break:keep-all;color:var(--soft);font-size:17px;margin:2px 0}
+.mean{font:400 22px/1.3 Jua,sans-serif;margin:12px 0 0}
+.mean span{color:var(--main)}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts button,.pairs button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 8px;min-height:54px;font-size:18px;font-weight:700;line-height:1.25;cursor:pointer;overflow-wrap:anywhere}
+.opts small,.pairs small{display:block;font-size:13px;font-weight:400;color:inherit;opacity:.85}
+button.right{border-color:var(--ok)!important;background:var(--ok)!important;color:#fff}
+button.wrong{border-color:var(--acc)!important;color:var(--acc)}
+.pairs button.on{border-color:var(--main);background:var(--main);color:#fff}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pairs>div{display:grid;gap:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{flex:1 1 140px;border:0;border-radius:14px;padding:12px 16px;min-height:52px;background:var(--main);color:#fff;font-weight:700;cursor:pointer}
+.btn.alt{background:#fff;color:var(--main);box-shadow:inset 0 0 0 2px var(--main)}
+.big{font:400 54px/1.1 Jua,sans-serif;color:var(--main);margin:0}
+.fam{list-style:none;margin:14px 0 0;padding:0}
+.fam button{display:grid;grid-template-columns:minmax(0,1.25fr) 3.6em minmax(0,1fr);gap:8px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:8px 0;min-height:44px;cursor:pointer}
+.fam b{color:var(--main);font-size:17px;overflow-wrap:anywhere}
+.fam span{font-size:14px;color:var(--soft)}
+.list button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 6px;cursor:pointer;border-radius:0}
+.list button.on{background:#fff3bd}
+.list b{color:var(--acc)}
+.list small{display:block;color:var(--soft);font-size:14px}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Voca 중급</h1>
+<div class="sets" id="sets" aria-label="세트"></div>
+<nav id="nav" aria-label="학습 순서">
+<button id="s0">문장</button><button id="s1">단어 가족</button><button id="s2">짝짓기</button><button id="s3">시험</button>
+</nav></div></header>
+<main><div id="app"><p>단어를 불러오는 중…</p></div></main>
+<script>
+{
+const $=i=>document.getElementById(i),app=$('app');
+// 단어와 음성은 voca/intermediate/data/set<n>.json, audio/set<n>.json (자주 쓰는 단어부터 30개씩)
+const SETS=44,KEY='voca:intermediate',BOOKS='reading4:books',WRONG_BOOK='Voca 틀린 단어';
+const guest=new URLSearchParams(location.search).get('mode')==='guest';
+// 체험(guest) 모드는 초급 Voca와 같이 부모 화면의 임시 저장소를 써요.
+let temp=new Map();
+if(guest&&parent!==window){try{temp=parent.midtermGuestStorage??temp}catch(e){}}
+const read=(k,f)=>{try{return JSON.parse(guest?temp.get(k):localStorage.getItem(k))||f}catch(e){return f}};
+const write=(k,v)=>{try{const t=JSON.stringify(v);guest?temp.set(k,t):localStorage.setItem(k,t)}catch(e){}};
+let W=[],A=null,st=read(KEY,{});
+st.set=Math.min(Math.max(st.set|0,0),SETS-1);st.step=Math.min(Math.max(st.step|0,0),3);st.done??={};
+const save=()=>write(KEY,st),mine=()=>st.done[st.set]??={};
+// 시험에서 틀린 단어를 위쪽 '내 단어장'(reading4:books)에 넣어요.
+function toWordbook(x){
+  const books=read(BOOKS,null),list=Array.isArray(books)&&books.length?books:[{name:'기본 단어장',words:[]}];
+  let b=list.find(b=>b.name===WRONG_BOOK);if(!b){b={name:WRONG_BOOK,words:[]};list.push(b)}
+  if(b.words.some(([t])=>t.toLowerCase()===x.w.toLowerCase()))return;
+  b.words.push([x.w,x.m,null]);write(BOOKS,list);
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const shuf=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]);
+const mark=x=>esc(x.ex).replace(esc(x.f),'<b>$&</b>');
+
+/* 소리: 원어민 음성 파일만 써요. run 이 바뀌면 이어지던 재생은 멈춰요. */
+const au=new Audio();let run=0,wake=null;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function play(t){wake?.();const me=run,a=await A;if(me!==run||!a?.[t])return;return new Promise(r=>{wake=r;au.onended=au.onerror=r;au.src='data:audio/mpeg;base64,'+a[t];au.play().catch(r)})}
+const say=t=>{run++;return play(t)};
+const hush=()=>{run++;au.pause();wake?.()};
+
+const top_=(i,n,label)=>`<div class="top"><span>${label}</span><div class="bar"><i style="width:${i/n*100}%"></i></div><span>${Math.min(i+1,n)} / ${n}</span></div>`;
+// 뜻이 겹치는 단어는 같은 문제의 보기나 같은 짝짓기 판에 넣지 않아요.
+const gloss=x=>[x.m,x.syn?.[1],x.syn?.[0],x.w].filter(Boolean).join(',').replace(/\([^)]*\)/g,'').split(/[,\s]+/).filter(t=>t.length>1);
+const near=(x,y)=>{const g=new Set(gloss(x));return gloss(y).some(t=>g.has(t))};
+const others=(x,n)=>{const c=shuf(W.filter(y=>y!==x&&!near(x,y)));return[...c.filter(y=>y.pos===x.pos),...c.filter(y=>y.pos!==x.pos)].slice(0,n)};
+const btns=(list,label)=>list.map((o,i)=>`<button data-i="${i}">${label(o)}</button>`).join('');
+function choose(list,isRight,then){
+  const bs=[...app.querySelectorAll('.opts button')];let used=false;
+  bs.forEach((b,i)=>b.addEventListener('click',()=>{if(used)return;used=true;
+    const ok=isRight(list[i]);bs.forEach((o,j)=>{if(isRight(list[j]))o.className='right'});if(!ok)b.className='wrong';then(ok)}));
+}
+function nav(){[0,1,2,3].forEach(i=>{const b=$('s'+i);b.classList.toggle('done',!!mine()[i]);i===st.step?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')})}
+const steps=[()=>guess(0),()=>family(0),()=>match(0),()=>exam()];
+function go(i){hush();st.step=i;save();nav();steps[i]()}
+[0,1,2,3].forEach(i=>$('s'+i).addEventListener('click',()=>{if(W.length)go(i)}));
+function finish(i){mine()[i]=1;save();nav();drawSets()}
+function drawSets(){
+  if(!$('sets').children.length){$('sets').innerHTML=Array.from({length:SETS},(_,i)=>`<button data-i="${i}">${i+1}세트</button>`).join('');
+    $('sets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||+b.dataset.i===st.set)return;st.set=+b.dataset.i;st.step=0;save();load()})}
+  [...$('sets').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===st.set);b.classList.toggle('done',!!st.done[i]?.[3])});
+}
+const next=(id,f)=>$(id).addEventListener('click',()=>{hush();f()});
+
+/* 1. 짧은 문장으로 뜻 짐작하고 따라 말하기 */
+function guess(i){
+  if(i>=W.length)return sentences();
+  const x=W[i],list=shuf([x,...others(x,2)]);
+  app.innerHTML=top_(i,W.length,'문장')+`<div class="card"><p class="ask">빨간 단어는 무슨 뜻일까요?</p><p class="en">${mark(x)}</p>
+  <div id="after" hidden><p class="ko">${esc(x.exk)}</p><p class="mean"><span>${esc(x.w)}</span> ${esc(x.m)}</p></div>
+  <div class="opts">${btns(list,o=>esc(o.m))}</div>
+  <div class="row"><button class="btn alt" id="hear">문장 듣기</button><button class="btn" id="nx" hidden>다음</button></div></div>`;
+  let known=false;
+  $('hear').addEventListener('click',async()=>{
+    if(!known)return say(x.ex);
+    const me=++run,b=$('hear');
+    for(let n=1;n<=3&&me===run;n++){b.textContent=`따라 말하기 ${n} / 3`;await play(x.ex);if(me===run)await wait(1700)}
+    b.textContent='3번 따라 말하기'});
+  next('nx',()=>guess(i+1));
+  choose(list,o=>o===x,()=>{known=true;$('after').hidden=false;app.querySelector('.ask').hidden=true;
+    app.querySelectorAll('.opts button:not(.right):not(.wrong)').forEach(b=>b.hidden=true);
+    $('hear').textContent='3번 따라 말하기';$('nx').hidden=false;say(x.ex)});
+}
+function sentences(){finish(0);
+  app.innerHTML=`<div class="card"><p class="en">문장 ${W.length}개, 이어서 들어요</p><p class="ko">듣고 따라 말해요. 문장을 누르면 그 문장만 나와요.</p>
+  <div class="row"><button class="btn alt" id="all">전체 이어 듣기</button><button class="btn" id="nx">단어 가족으로</button></div>
+  <div class="list" style="margin-top:16px">${W.map(x=>`<button>${mark(x)}<small>${esc(x.exk)}</small></button>`).join('')}</div></div>`;
+  const L=[...app.querySelectorAll('.list button')],lit=b=>L.forEach(o=>o.classList.toggle('on',o===b));
+  L.forEach((b,i)=>b.addEventListener('click',()=>{lit(b);$('all').textContent='전체 이어 듣기';say(W[i].ex)}));
+  let on=0;
+  $('all').addEventListener('click',async()=>{const b=$('all');
+    if(on&&on===run){hush();on=0;lit();b.textContent='전체 이어 듣기';return}
+    const me=on=++run;b.textContent='멈추기';
+    for(let i=0;i<W.length&&me===run;i++){lit(L[i]);L[i].scrollIntoView({block:'nearest'});await play(W[i].ex);if(me===run)await wait(1700)}
+    if(me===run){lit();b.textContent='전체 이어 듣기';on=0}});
+  next('nx',()=>go(1));
+}
+
+/* 2. 단어 가족 */
+function family(i){
+  const F=W.filter(x=>x.q);
+  if(i>=F.length){finish(1);return end('단어 가족 끝!','다음은 비슷한 말과 반대말 짝짓기예요.','짝짓기로',()=>go(2))}
+  const x=F[i],list=shuf(x.fam);
+  app.innerHTML=top_(i,F.length,'단어 가족')+`<div class="card"><p class="ask">빈칸에 알맞은 모양을 골라요.</p>
+  <p class="en" id="q">${esc(x.q).replace('___','<span class="blank">&nbsp;</span>')}</p><p class="ko">${esc(x.qk)}</p>
+  <div class="opts">${btns(list,o=>esc(o[0]))}</div><div id="after" hidden><ul class="fam">${x.fam.map(f=>`<li><button><b>${esc(f[0])}</b><span>${esc(f[1])}</span><span>${esc(f[2])}</span></button></li>`).join('')}</ul>
+  <div class="row"><button class="btn alt" id="hear">문장 듣기</button><button class="btn" id="nx">다음</button></div></div></div>`;
+  const full=x.q.replace('___',x.qa);
+  app.querySelectorAll('.fam button').forEach((b,j)=>b.addEventListener('click',()=>say(x.fam[j][0])));
+  $('hear').addEventListener('click',()=>say(full));next('nx',()=>family(i+1));
+  choose(list,o=>o[0]===x.qa,()=>{$('q').innerHTML=esc(x.q).replace('___',`<b>${esc(x.qa)}</b>`);$('after').hidden=false;
+    app.querySelectorAll('.opts button:not(.right):not(.wrong)').forEach(b=>b.hidden=true);say(full)});
+}
+
+/* 3. 짝짓기: 5쌍씩 */
+function boards(){
+  const cut=k=>{const r=[];for(const x of W.filter(x=>x[k])){
+      let b=r.find(b=>b.p.length<5&&!b.p.some(y=>near(x,y)||x[k][0]===y[k][0]||x[k][0]===y.w||x.w===y[k][0]||x[k][1]===y[k][1]));
+      if(!b)r.push(b={k,p:[]});b.p.push(x)}
+    return r.filter(b=>b.p.length>1)};
+  return[...cut('syn'),...cut('ant')]}
+function match(i){
+  const B=boards();if(i>=B.length){finish(2);return end('짝짓기 끝!','이제 마무리 시험이에요.','시험 보기',()=>go(3))}
+  const{k,p}=B[i],R=shuf(p);let a=null,left=p.length;
+  app.innerHTML=top_(i,B.length,'짝짓기')+`<div class="card"><p class="en" style="font-size:26px">${k==='syn'?'<b>비슷한 말</b>끼리 짝지어요':'<b>반대말</b>끼리 짝지어요'}</p>
+  <div class="pairs"><div id="L">${btns(p,x=>esc(x.w))}</div><div id="R">${btns(R,x=>esc(x[k][0]))}</div></div><div class="row"><button class="btn" id="nx" hidden>다음</button></div></div>`;
+  const Ls=[...$('L').children],Rs=[...$('R').children];let b=null;
+  const pick=(els,el)=>els.forEach(o=>o.classList.toggle('on',o===el));
+  function check(){if(!a||!b)return;const la=a,rb=b,x=p[la.dataset.i],y=R[rb.dataset.i];a=b=null;pick(Ls);pick(Rs);
+    if(x===y){la.className=rb.className='right';la.disabled=rb.disabled=true;
+      la.innerHTML=esc(x.w)+`<small>${esc(x.m)}</small>`;rb.innerHTML=esc(x[k][0])+`<small>${esc(x[k][1])}</small>`;if(!--left)$('nx').hidden=false}
+    else{la.classList.add('wrong');rb.classList.add('wrong');setTimeout(()=>{la.classList.remove('wrong');rb.classList.remove('wrong')},600)}}
+  Ls.forEach(e=>e.addEventListener('click',()=>{a=e;pick(Ls,e);say(p[e.dataset.i].w);check()}));
+  Rs.forEach(e=>e.addEventListener('click',()=>{b=e;pick(Rs,e);say(R[e.dataset.i][k][0]);check()}));
+  next('nx',()=>match(i+1));
+}
+
+/* 4. 시험: 듣고 뜻 고르기 / 문장 빈칸 고르기. 틀린 단어만 다시 풀 수 있어요. */
+function exam(words){
+  const Q=shuf(words||W);let i=0;const miss=[];
+  function q(){
+    if(i>=Q.length){if(!words)finish(3);
+      app.innerHTML=`<div class="card"><p class="big">${Q.length-miss.length} / ${Q.length}</p><p class="ko">${miss.length?'틀린 단어는 내 단어장의 "Voca 틀린 단어"에 넣었어요. 눌러서 문장을 다시 들어요.':'모두 맞혔어요!'}</p>
+      <div class="list">${miss.map(x=>`<button><b>${esc(x.w)}</b> ${esc(x.m)}<small>${esc(x.ex)}</small></button>`).join('')}</div>
+      <div class="row">${miss.length?'<button class="btn" id="re">틀린 단어만 다시</button>':''}<button class="btn alt" id="ag">전체 다시</button></div></div>`;
+      app.querySelectorAll('.list button').forEach((b,j)=>b.addEventListener('click',()=>say(miss[j].ex)));
+      if(miss.length)next('re',()=>exam(miss));next('ag',()=>exam());return}
+    const x=Q[i],ear=i%2===0,list=shuf([x,...others(x,3)]);
+    app.innerHTML=top_(i,Q.length,'시험')+`<div class="card"><p class="ask">${ear?'잘 듣고 뜻을 골라요.':'빈칸에 들어갈 단어를 골라요. (기본형)'}</p>
+    ${ear?`<div class="row" style="margin-top:4px"><button class="btn alt" id="hear">다시 듣기</button></div>`:`<p class="en">${esc(x.ex).replace(esc(x.f),'<span class="blank">&nbsp;</span>')}</p><p class="ko">${esc(x.exk)}</p>`}
+    <div class="opts two">${btns(list,o=>esc(ear?o.m:o.w))}</div><div id="after" hidden><p class="mean"><span>${esc(x.w)}</span> ${esc(x.m)}</p><p class="ko">${esc(x.ex)}</p><div class="row"><button class="btn" id="nx">다음</button></div></div></div>`;
+    if(ear){$('hear').addEventListener('click',()=>say(x.w));say(x.w)}
+    const nx=()=>{i++;q()};next('nx',nx);
+    choose(list,o=>o===x,async ok=>{if(!ok){miss.push(x);toWordbook(x)}$('after').hidden=false;
+      const p=say(x.ex),me=run;await p;if(ok){await wait(500);if(me===run)nx()}});
+  }
+  q();
+}
+function end(t,s,b,f){app.innerHTML=`<div class="card"><p class="big">${t}</p><p class="ko">${s}</p><div class="row"><button class="btn" id="nx">${b}</button></div></div>`;next('nx',f)}
+
+const get=f=>fetch(f+'?v=1').then(r=>{if(!r.ok)throw 0;return r.json()});
+let turn=0;
+function load(){
+  hush();nav();drawSets();const me=++turn,n=st.set+1,b=$('sets').children[st.set];
+  $('sets').scrollLeft=b.offsetLeft-$('sets').offsetLeft-$('sets').clientWidth/2+b.clientWidth/2;
+  app.innerHTML='<p>단어를 불러오는 중…</p>';W=[];
+  A=get('audio/set'+n+'.json').catch(()=>null);
+  get('data/set'+n+'.json').then(w=>{if(me!==turn)return;W=w;go(st.step)})
+    .catch(()=>{if(me===turn)app.innerHTML='<p>단어를 불러오지 못했어요. 새로고침해 주세요.</p>'});
+}
+load();
+}
+</script>
+</body>
+</html>
