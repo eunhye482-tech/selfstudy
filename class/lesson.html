@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>선생님 수업자료 · 모의고사 수업형</title>
+<script src="../media-base.js"></script>
 <script>if (!sessionStorage.getItem('midtermTeacher')) location.replace('../teacher.html');</script>
 <style>
 *{box-sizing:border-box}
@@ -108,7 +109,7 @@ function stop() { queue = []; if (player) { player.onended = null; player.pause(
 function speak(i, then) {
   const s = DATA.sentences[i];
   if (DATA.audio) {
-    player = new Audio('audio/' + EXAM.id + '/' + DATA.k + '-' + (i + 1) + '.mp3');
+    player = new Audio(mediaUrl('audio/' + EXAM.id + '/' + DATA.k + '-' + (i + 1) + '.mp3'));
     player.playbackRate = rate / 0.9;
     player.onended = () => { if (playing === i) { playing = null; mark(-1); if (then) then(); } };
     playing = i; mark(i);
