@@ -23,6 +23,7 @@ body{background:#eef3f8}h2,h3{margin:0 0 14px}header{position:relative} .hero{fo
 :is([data-subject=writing],[data-study-theme=writing]){--subject:#934009;--subject-soft:#fff0e3;--subject-line:#efb783}
 :is([data-subject=listening],[data-study-theme=listening]){--subject:#1555a0;--subject-soft:#e8f2ff;--subject-line:#aacaf1}
 :is([data-subject=mock],[data-study-theme=mock]){--subject:#584284;--subject-soft:#f1ebff;--subject-line:#c6b7e4}
+:is([data-subject=voca],[data-study-theme=voca]){--subject:#0f6b74;--subject-soft:#e3f5f4;--subject-line:#9fd4d2}
 .site-hero{padding:28px 16px 26px;text-align:center;background:radial-gradient(ellipse at 50% 5%,#235d9e,#122e54 76%);border-bottom:5px solid #f4c84e}
 .site-hero h1{margin:.35em 0 0;font:800 clamp(1.6rem,4.4vw,3rem)/1.12 system-ui,sans-serif;letter-spacing:.055em;text-wrap:balance}
 .site-hero .hero-subtitle{margin:9px 0 0;color:#f8d772;font-size:clamp(.95rem,2vw,1.15rem);font-weight:650}
