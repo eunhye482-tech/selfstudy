@@ -70,7 +70,7 @@ button.wrong{border-color:var(--acc)!important;color:var(--acc)}
 {
 const $=i=>document.getElementById(i),app=$('app');
 // 단어와 음성은 voca/intermediate/data/set<n>.json, audio/set<n>.json (자주 쓰는 단어부터 30개씩)
-const SETS=39,KEY='voca:intermediate:2',BOOKS='reading4:books',WRONG_BOOK='Voca 틀린 단어';
+const SETS=55,KEY='voca:intermediate:3',BOOKS='reading4:books',WRONG_BOOK='Voca 틀린 단어';
 const guest=new URLSearchParams(location.search).get('mode')==='guest';
 // 체험(guest) 모드는 초급 Voca와 같이 부모 화면의 임시 저장소를 써요.
 let temp=new Map();
@@ -102,7 +102,7 @@ const top_=(i,n,label)=>`<div class="top"><span>${label}</span><div class="bar">
 // 뜻이 겹치는 단어는 같은 문제의 보기나 같은 짝짓기 판에 넣지 않아요.
 const gloss=x=>[x.m,x.syn?.[1],x.syn?.[0],x.w].filter(Boolean).join(',').replace(/\([^)]*\)/g,'').split(/[,\s]+/).filter(t=>t.length>1);
 const near=(x,y)=>{const g=new Set(gloss(x));return gloss(y).some(t=>g.has(t))};
-const others=(x,n)=>{const c=shuf(W.filter(y=>y!==x&&!near(x,y)));return[...c.filter(y=>y.pos===x.pos),...c.filter(y=>y.pos!==x.pos)].slice(0,n)};
+const others=(x,n)=>{const c=shuf(W.filter(y=>y!==x&&!near(x,y)));const m=new Set;return[...c.filter(y=>y.pos===x.pos),...c.filter(y=>y.pos!==x.pos)].filter(y=>!m.has(y.m)&&m.add(y.m)).slice(0,n)};
 const btns=(list,label)=>list.map((o,i)=>`<button data-i="${i}">${label(o)}</button>`).join('');
 function choose(list,isRight,then){
   const bs=[...app.querySelectorAll('.opts button')];let used=false;
