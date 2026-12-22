@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>초급 모의고사 24회</title>
+<style>
+html{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f9;color:#1a1c20;font:16px/1.65 "Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #0a84cf;outline-offset:2px}
+header{background:#1f3a68;color:#fff;padding:12px 16px}
+.hin{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:19px;margin:0;font-weight:800;flex:1;min-width:180px}
+header h1 small{font-weight:500;opacity:.8;font-size:13px;margin-left:6px}
+.pdf{background:#fff;color:#1f3a68;border:0;border-radius:8px;padding:7px 12px;font-weight:700;text-decoration:none;font-size:14px;white-space:nowrap}
+.steps{max-width:880px;margin:12px auto 0;padding:0 12px;display:flex;gap:6px}
+.steps button{flex:1;border:1px solid #cfd6e2;background:#fff;border-radius:10px;padding:8px 4px;font-size:14px;font-weight:700;color:#55607a}
+.steps button.on{background:#1f3a68;color:#fff;border-color:#1f3a68}
+.steps button span{display:block;font-size:11px;font-weight:500;opacity:.8}
+main{max-width:880px;margin:0 auto;padding:12px 12px 120px}
+.card{background:#fff;border:1px solid #e1e6ee;border-radius:14px;padding:16px;margin:0 0 12px}
+.lead{color:#465068;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;background:#1f3a68;color:#fff;border-radius:10px;padding:10px 16px;font-weight:700}
+.btn.sub{background:#e8edf5;color:#1f3a68}
+.btn.warn{background:#d6204f}
+/* vocab */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.vc{background:#fff;border:1px solid #e1e6ee;border-radius:12px;padding:12px 12px 10px;position:relative}
+.vc.done{background:#f1f8f3;border-color:#b8dcc3}
+.vw{font:700 20px/1.3 Georgia,"Times New Roman",serif;display:flex;align-items:center;gap:6px}
+.vw .n{font:600 12px sans-serif;color:#8a93a6;min-width:22px}
+.say{border:0;background:#eef2f8;border-radius:50%;width:30px;height:30px;font-size:14px;line-height:30px;padding:0}
+.vm{margin:6px 0 2px;font-weight:700;color:#1f3a68;min-height:1.6em}
+.vm.hide{color:transparent;background:repeating-linear-gradient(90deg,#e8edf5 0 100%);border-radius:6px;cursor:pointer;user-select:none}
+.vm.hide::after{content:"눌러서 뜻 보기";color:#8a93a6;font-weight:500;font-size:13px;padding-left:8px}
+.vm.hide span{display:none}
+.vex{font:14px/1.5 Georgia,serif;color:#333;margin-top:4px}
+.vexk{font-size:12.5px;color:#6b7488}
+.chk{position:absolute;right:10px;top:10px;border:1px solid #cfd6e2;background:#fff;border-radius:8px;font-size:12px;padding:2px 8px;color:#55607a}
+.vc.done .chk{background:#2e8b57;color:#fff;border-color:#2e8b57}
+.prog{height:8px;background:#e8edf5;border-radius:6px;overflow:hidden;margin:8px 0}
+.prog i{display:block;height:100%;background:#2e8b57;width:0}
+/* quiz */
+.qz-word{font:700 30px Georgia,serif;text-align:center;margin:8px 0 2px}
+.qz-opts{display:grid;gap:8px;margin-top:12px}
+.qz-opts button{border:1px solid #cfd6e2;background:#fff;border-radius:10px;padding:12px;text-align:left;font-weight:600}
+.qz-opts button.ok{background:#e6f4ea;border-color:#2e8b57}
+.qz-opts button.no{background:#fdecef;border-color:#d6204f}
+/* exam */
+.q{background:#fff;border:1px solid #e1e6ee;border-radius:14px;padding:18px 16px;margin:0 0 14px;scroll-margin-top:12px}
+.qh{font-weight:800;margin:0 0 10px;font-size:16.5px}
+.qh .no{display:inline-block;min-width:26px}
+.qh .ty{display:inline-block;font-size:11.5px;font-weight:700;color:#1f3a68;background:#eef2f8;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.ps{font:17px/1.85 Georgia,"Times New Roman","Noto Serif",serif;white-space:pre-line;margin:0 0 12px;word-break:keep-all}
+.ps u{text-decoration:underline;text-underline-offset:3px}
+.cn{font-family:sans-serif;font-weight:700}
+.blank{display:inline-block;min-width:150px;border-bottom:1.5px solid #222;height:1.1em;vertical-align:-2px}
+.box{border:1.5px solid #333;padding:10px 12px;margin:0 0 12px;font:17px/1.8 Georgia,serif}
+.parts p{font:17px/1.8 Georgia,serif;margin:0 0 10px}
+.parts b{font-family:sans-serif}
+.sum{border:1.5px solid #333;padding:10px 12px;margin:6px 0 12px;font:17px/1.8 Georgia,serif}
+.sumarrow{text-align:center;font-size:20px;margin:-4px 0 4px}
+.notice{border:2px solid #333;border-radius:4px;padding:12px 14px;margin:0 0 12px;font:16px/1.7 Georgia,serif}
+.notice h3{text-align:center;margin:0 0 4px;font-size:20px}
+.notice .ld{text-align:center;font-style:italic;margin-bottom:8px}
+.notice ul{margin:0;padding-left:20px}
+.notice .k{font-weight:700}
+.chart{margin:0 0 10px;overflow-x:auto}
+.opts{display:grid;gap:6px}
+.opts button{display:flex;gap:8px;align-items:flex-start;text-align:left;border:1px solid #d9dfe9;background:#fff;border-radius:10px;padding:9px 12px;font-size:15.5px}
+.opts.en button{font:16.5px/1.5 Georgia,"Times New Roman",serif}
+.opts button .c{font:700 16px sans-serif;flex:none}
+.opts button.sel{background:#1f3a68;color:#fff;border-color:#1f3a68}
+.opts button.right{background:#e6f4ea;border-color:#2e8b57;color:#1a1c20}
+.opts button.wrong{background:#fdecef;border-color:#d6204f;color:#1a1c20}
+.opts.inline{grid-template-columns:repeat(5,1fr)}
+.opts.inline button{justify-content:center}
+.exp{margin-top:12px;background:#f6f8fb;border-left:4px solid #1f3a68;border-radius:6px;padding:10px 12px;font-size:15px}
+.exp b{color:#1f3a68}
+.omr{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #d9dfe9;box-shadow:0 -4px 14px rgba(0,0,0,.06);padding:8px 10px;z-index:5}
+.omr .in{max-width:880px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.omr .cells{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.omr .cells button{width:30px;height:30px;border-radius:8px;border:1px solid #cfd6e2;background:#fff;font-size:12px;padding:0;line-height:1.1}
+.omr .cells button.a{background:#1f3a68;color:#fff;border-color:#1f3a68}
+.omr .cells button.ok{background:#2e8b57;color:#fff;border-color:#2e8b57}
+.omr .cells button.no{background:#d6204f;color:#fff;border-color:#d6204f}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;color:#1f3a68;font-size:14px;white-space:nowrap}
+.score{text-align:center}
+.score .big{font-size:44px;font-weight:900;color:#1f3a68;line-height:1.1}
+table.res{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+table.res th,table.res td{border:1px solid #e1e6ee;padding:5px 4px;text-align:center}
+table.res td.o{color:#2e8b57;font-weight:800}
+table.res td.x{color:#d6204f;font-weight:800}
+.hidden{display:none!important}
+@media (max-width:560px){.ps,.box,.parts p,.sum{font-size:16px}.steps button{font-size:12.5px}.omr .cells button{width:26px;height:26px}}
+.notes{text-align:right;font:14px Georgia,serif;color:#444;margin:6px 2px 0}
+</style>
+</head>
+<body>
+<header><div class="hin"><h1>초급 모의고사 24회<small>수능 독해 유형 · 17문항</small></h1>
+<a class="pdf" href="elementary-mock-24.pdf" download="초급모의고사24회.pdf">PDF 다운로드</a></div></header>
+<nav class="steps" id="steps"></nav>
+<main id="main"></main>
+<div class="omr hidden" id="omr"><div class="in"><div class="cells" id="cells"></div><span class="timer" id="timer"></span><button class="btn" id="submit">채점</button></div></div>
+<script>
+var EXAM=[{"orig": 20, "source": ["2024-3-03", 20], "passage": "An adult who joins a course already makes many decisions outside the classroom. The passage argues that the course should recognize that ability. An instructor can let learners choose how to approach a task and ask them to take responsibility for those choices. This does not leave the class without guidance. A teacher can work alongside learners as a coach, helping them plan their time, stay involved, and see how the work connects to their goals. The teacher can also choose activities that give people a reason to apply what they learn. In this view, teaching involves more than presenting material. The teacher can check whether a task has a clear connection to the learner's needs. Taking responsibility requires a real opportunity to make a decision. It involves making it possible for learners to act on it and judge their own progress.", "choices": ["성인 학습자에게는 교사의 안내 없이 혼자 공부하게 해야 한다.", "성인 수업은 자료를 순서대로 설명하는 데 집중해야 한다.", "성인 학습자의 과제 부담을 줄이려면 마감 기한을 없애야 한다.", "성인 학습자는 먼저 일을 그만두고 공부에 전념해야 한다.", "성인 학습자가 스스로 선택하고 책임지며 배울 수 있도록 수업을 도와야 한다."], "answer": 5, "exp": "'the course should recognize that ability'와 마지막 문장의 '행동하고 스스로 판단하게' 하라는 것이 주장입니다. ①은 '안내가 없는 것은 아니다'와 반대, ②는 'more than presenting material'과 반대입니다.", "type": "필자의 주장", "stem": "다음 글에서 필자가 주장하는 바로 가장 적절한 것은?"}, {"orig": 21, "source": ["2024-3-03", 21], "passage": "A person can taste a drink without knowing its price. In a study described in the passage, the price had little connection with ratings when people tasted wine without seeing a label. People could enjoy the very same wine more when they believed it cost more. The researchers also looked at activity in the brain while people tasted it. They saw changes in areas associated with the pleasure of taste. That makes the result different from a simple case of people saying what they think they are supposed to say. In other words, {_|the label becomes part of the flavor}. A rating and a brain measurement give researchers different kinds of evidence. The label supplies a clue about what the person expects to enjoy. Removing the label takes away one source of information without changing the drink. An ordinary detail about a product can affect how it feels to use it.", "choices": ["a well designed glass can make wine taste better", "believing a price is high can add pleasure", "people can guess a price only when they taste a drink", "a label tells people exactly what is inside the bottle", "expensive wine is made from better fruit"], "answer": 2, "exp": "가격이 비싸다고 믿으면 같은 와인을 더 즐겁게 느끼고 뇌의 반응도 달라집니다. ④는 label의 글자 뜻에 끌린 함정, ⑤는 본문에 근거가 없는 상식입니다.", "type": "함축 의미", "stem": "밑줄 친 부분이 다음 글에서 의미하는 바로 가장 적절한 것은?"}, {"orig": 22, "source": ["2024-3-03", 22], "passage": "A person who uses more than one language may feel different when switching from one to another. A rude word can feel powerful in one language and less disturbing in another. The passage says there can be differences in reported feelings, bodily reactions, and choices influenced by emotion. These differences do not go in the same direction for everyone. A person may connect a second language with a chance to study, work, or live safely. Someone else may connect a second language with a lonely period after moving. The language used at home may bring back memories of family for one person and memories of hardship for another. Many people have a mixture of pleasant and painful associations with each language. The point is that a language is used in situations that matter. It can help to consider when and with whom a person used each language. Those situations can affect the feelings that come with using the language later.", "choices": ["외국어를 배우면 누구나 감정 표현이 더 풍부해진다.", "두 번째 언어는 모국어보다 감정을 덜 일으킨다.", "어느 사회에서나 사람들은 어릴 때부터 써 온 언어를 가장 따뜻하게 느끼며 자란다.", "감정이 담긴 결정은 외국어로 해야 정확하다.", "언어에 대한 감정은 그 언어를 누구와 어떤 상황에서 써 왔는지에 영향을 받는다."], "answer": 5, "exp": "같은 언어라도 쓰인 상황과 함께 떠오르는 연상에 따라 감정이 달라진다는 글입니다. ②·③은 'do not go in the same direction for everyone'과 모순됩니다.", "type": "글의 요지", "stem": "다음 글의 요지로 가장 적절한 것은?"}, {"orig": 23, "source": ["2024-3-03", 23], "passage": "A person may accept a new fact easily in one conversation and resist it in another. The difference can depend on what the fact seems to say about a group they belong to. If a belief helps identify someone as a loyal member, changing it can feel like risking other people's trust. The passage traces part of that feeling to the importance of groups for human survival. Living alone could once be extremely dangerous. Being accepted by others still matters, even when disagreement poses no physical danger. The desire to remain in a group can shape how a person reasons. It can also affect how members compare their group with outsiders. A person may choose a outcome that gives both groups less if it gives their group a greater advantage over the other one. A smaller reward may seem attractive if a rival receives even less. The example shows that relative standing can matter more to people than a larger shared gain.", "choices": ["the reasons a rival often receives a larger share", "how groups help people survive in dangerous places", "why belonging to a group can affect how people judge facts", "ways to correct false information online", "how trust grows between people who disagree"], "answer": 3, "exp": "집단에 속하려는 마음이 새로운 사실을 받아들이거나 거부하는 방식에 영향을 준다는 글입니다. ②는 생존 이야기라는 배경만 다룬 것입니다.", "type": "글의 주제", "stem": "다음 글의 주제로 가장 적절한 것은?"}, {"orig": 24, "source": ["2024-3-03", 24], "passage": "People can care about others who live far away even if they will never meet them. The passage argues that people living far in the future deserve similar consideration. Distance can make a person or a problem hard to picture, but it does not make them less real. A town can plant trees whose shade will be enjoyed by people who are not yet born. Decisions about pollution or waste can also affect people many years from now. The same idea appears in things we build or preserve. A bridge can serve people long after the builders die. A school, a park, or a work of art can pass something valuable to another generation. In many cases, one action helps people living now and those who will live at a later point. Planting a tree can matter to people who are alive now and to people whose names we cannot know. The fact that we cannot see the future does not remove our portion in shaping it.", "choices": ["How to Plant Trees That Give Shade", "The Buildings That Lasted the Longest", "Why We Forget the Distant Past", "Our Duty to People We Will Never Meet", "Saving Money for Your Own Old Age"], "answer": 4, "exp": "멀리 떨어진 미래의 사람들도 배려해야 한다는 글입니다. ①은 예시(나무)만, ②는 다리·학교라는 소재만 반영했습니다.", "type": "글의 제목", "stem": "다음 글의 제목으로 가장 적절한 것은?"}, {"orig": 29, "source": ["2024-3-03", 29], "passage": "Living in a new culture can make familiar habits feel less obvious. A person may discover that a greeting, a meal, or a way of showing respect is {1|understood} differently somewhere else. Such experiences can be confusing and painful. They can also give the person a clearer view of the people near them and of the place they {2|came} from. A custom that once seemed natural can become something the person can {3|describe} and examine. Meeting unfamiliar ways of life can change how someone understands who {4|are they}. Growth does not require {5|letting} go of every part of the past. A person can change a habit without giving up a deeply held value. The experience can make both the new place and the old home look different. It can give people a chance to see which parts they want to carry forward.", "answer": 4, "exp": "④ 간접의문문은 '의문사+주어+동사' 순서이므로 who they are가 되어야 합니다. ① is 뒤 과거분사(수동) ② came from의 과거형 ③ 조동사 뒤 동사원형 ⑤ require의 목적어 동명사입니다.", "type": "어법", "stem": "다음 글의 밑줄 친 부분 중, 어법상 틀린 것은?", "choices": ["①", "②", "③", "④", "⑤"]}, {"orig": 30, "source": ["2024-3-03", 30], "passage": "A child looking for a hidden object can use the shape of a room to work out where to search. A different clue might be the {1|color} of one wall. This suggests that the clues do not always have the same influence. The shape of a room may be a useful starting point because it usually {2|stays} the same. A colored wall or another feature can become helpful when it seems {3|reliable} enough. The passage also notes that some animals pay more attention to landmarks {4|far} from them than to ones farther away. A colored feature can help when it provides a dependable way to tell corners apart. A stable shape gives a child information that is likely to remain {5|useful} later on. The example shows that finding a place may depend on which clues a navigator can use and how much trust each clue deserves.", "answer": 4, "exp": "동물은 먼 것보다 '가까운(close)' 지표에 더 주의를 기울이며, 뒤의 'A nearby object ... clearer reference'가 이를 뒷받침합니다. far는 반대입니다.", "type": "어휘", "stem": "다음 글의 밑줄 친 부분 중, 문맥상 낱말의 쓰임이 적절하지 않은 것은?", "choices": ["①", "②", "③", "④", "⑤"]}, {"orig": 31, "source": ["2024-3-03", 31], "passage": "As children grow older, their hands become better at doing what their eyes guide them to do. Handwriting becomes easier, and they become more familiar with the guidelines of language. They can tell a story that is easier for other people to follow because there are fewer missing steps. The passage points out that these gains can come with a change in what children pay attention to. A younger child might describe a star as a flower with no stem. An older child may use a familiar scientific description. The second description gives information in words that other people recognize. The first makes a surprising connection. As children learn to write and speak in accepted ways, they may have less reason to invent such comparisons. The passage sees development as bringing stronger control and a possible loss of some early <<>>.", "choices": ["strength", "vocabulary", "attention", "patience", "originality"], "answer": 5, "exp": "아이가 정확해지는 대신 별이 '줄기 없는 꽃'이라는 식의 새롭고 뜻밖의 비유를 덜 만들게 됩니다. 잃는 것은 '독창성'입니다. ②·③은 오히려 느는 것입니다.", "type": "빈칸 추론 (낱말)", "stem": "다음 빈칸에 들어갈 말로 가장 적절한 것을 고르시오."}, {"orig": 32, "source": ["2024-3-03", 32], "passage": "People usually want to decide for themselves how much help to give others. They may object if someone else tells them how much they must give away. Yet the people who make especially large sacrifices sometimes describe their actions very differently. A person who risked their life to save a stranger may say there was no choice. An organ donor may say that anyone in the same position should have acted in the same way. Such people often reject special praise. They see the action as <<>> when another person needs help. The same act can look exceptional to an observer and necessary to the person who performs it. The passage uses this contrast to ask what our duties to other people might look like when we face a particular need. Other people can admire a choice that the helper sees as unavoidable. A question about duty can look different when a person actually needs help. It also shows how a sense of duty can guide an act that others see as freely chosen.", "choices": ["a brave choice that only a few could make", "a way to earn praise from other people", "a duty rather than a free and special gift", "a mistake that anyone would try to avoid", "a decision that should be made by others"], "answer": 3, "exp": "'no choice', 'ought to do', 'reject special praise'는 그 행동을 특별한 선물이 아니라 '의무'로 여긴다는 뜻입니다. ①·②는 관찰자의 시선을 당사자에게 돌린 것입니다.", "type": "빈칸 추론 (구)", "stem": "다음 빈칸에 들어갈 말로 가장 적절한 것을 고르시오."}, {"orig": 33, "source": ["2024-3-03", 33], "passage": "It can rain on the day of a picnic even when everybody planned carefully. Getting angry will not stop the rain. A person can decide whether to wait, find a dry place, or change the plan. Epictetus asks people to make a similar distinction when another person behaves badly. We can choose how we respond, but we may have very little power to make the other person behave differently. The passage explains this idea as part of Stoic freedom. If our well-being depends on things other people control, <<>>. The way we judge an event can also affect how much it upsets us. Thinking about what we can actually do gives us a better place to direct our effort. It does not make the rain or the other person's behavior disappear. Knowing what remains possible can give a person a place to begin. It can help us avoid making our peace of mind depend entirely on either one.", "choices": ["we hand control of our peace of mind to others", "we become able to change the behavior of others", "we no longer feel upset about the rain", "we learn how to plan a picnic more carefully", "we gain a freedom that others cannot take away"], "answer": 1, "exp": "'give those things power over us'를 '마음의 평화를 남의 손에 맡긴다'로 바꾼 ①이 정답입니다. ⑤는 방향이 반대, ②는 '남의 행동을 바꾸기 어렵다'와 모순됩니다.", "type": "빈칸 추론 (구)", "stem": "다음 빈칸에 들어갈 말로 가장 적절한 것을 고르시오."}, {"orig": 34, "source": ["2024-3-03", 34], "passage": "The Japanese word ao once covered colors that English speakers would separate into green and blue. Over time its usual meaning narrowed toward blue, while midori became the usual word for green. When Japan first installed traffic lights, the light telling drivers to go was green. People often called it ao anyway. That name made sense while the word still carried a strong connection with green. As the meaning changed, the name and the visible color felt less well matched. The government could have changed the name to fit the light. In 1973 it instead called for a shade that better matched the usual meaning of ao. The passage uses the example to show that a word can affect the treatment of the thing it describes. The visible shade and the common name did not always change at the very same rate. People kept using the label after its usual meaning had begun to shift. In this case, a name that had survived a change in meaning <<>>.", "choices": ["was changed to fit the color that people saw", "shaped a later choice about its color", "stopped being used when its meaning narrowed", "made drivers ignore the light they saw", "showed that colors are the same in all languages"], "answer": 2, "exp": "ao라는 이름의 뜻이 좁아지자 정부가 이름이 아니라 신호등의 색을 그 이름에 맞추었습니다. 낱말이 사물의 처리에 영향을 준다는 내용을 바꿔 쓴 ②가 정답입니다. ①은 인과가 뒤바뀌었습니다.", "type": "빈칸 추론 (구)", "stem": "다음 빈칸에 들어갈 말로 가장 적절한 것을 고르시오."}, {"orig": 35, "source": ["2024-3-03", 35], "passage": "Students who use English with people from other places may hear words and phrases that differ from the English they learned in school. A difference can sometimes make it harder to understand what another person means. The passage asks teachers to treat such moments as chances to learn how people make meaning together. {1|Students can ask how a phrase works in its setting rather than deciding straight away that it is wrong.} {2|They can compare how listeners in different places might respond to it.} {3|Regular contact with several kinds of English can make unfamiliar patterns easier to recognize.} {4|Many students study English by trying to remember long lists of words before a test.} {5|A class can prepare them to notice both problems and possibilities.} A speaker can explain a phrase by showing what it does in a specific situation. It can help them choose expressions by thinking about what they want to communicate and who will hear them.", "answer": 4, "exp": "영어를 다양한 방식으로 쓰는 사람들과의 만남을 함께 뜻을 만드는 기회로 삼자는 글입니다. ④는 시험을 위한 단어 암기 이야기로 논점이 다릅니다.", "type": "무관한 문장", "stem": "다음 글에서 전체 흐름과 관계 없는 문장은?", "choices": ["①", "②", "③", "④", "⑤"]}, {"orig": 36, "source": ["2024-3-03", 36], "given": "A jazz player can invent a phrase while performing. Doing that well requires training, but the player cannot stop to plan every note. A first idea has to come quickly enough to become portion of the music.", "parts": [["A", "A composer writing a long piece has more time to change what first comes to mind. They may examine a passage, try another version, and revise it many times."], ["B", "His example shows that careful thought can help turn a initial idea into a finished work. The passage also recognizes that conscious analysis may play a bigger role in learning a skill than in using it during a live performance."], ["C", "The passage describes creativity as involving both a flow of ideas and the ability to shape them. Different kinds of work call for different balances. Even Mozart, whose music can sound as if it appeared all at once, spent time studying and reworking ideas."]], "answer": 1, "exp": "(A) 즉흥 연주와 대비되는 작곡가의 수정 → (C) 창의성은 흐름과 다듬기의 결합이며 모차르트 예시 → (B) 'return to an idea long after'가 그 예시를 받아 정리합니다.", "type": "글의 순서", "stem": "주어진 글 다음에 이어질 글의 순서로 가장 적절한 것을 고르시오.", "choices": ["(A) − (C) − (B)", "(B) − (A) − (C)", "(B) − (C) − (A)", "(C) − (A) − (B)", "(C) − (B) − (A)"], "passage": ""}, {"orig": 37, "source": ["2024-3-03", 37], "given": "A city can try to make room for nature in several ways. One approach described in the passage favors native habitats and a variety of species.", "parts": [["A", "Its critics ask what happens if building such a neighborhood damages wetlands or changes a stream. The passage also describes people who think both approaches can miss important questions about inequality."], ["B", "Critics ask whether this can leave the needs of residents in the background. Another approach promotes compact neighborhoods with streets that are easy to walk and with homes, shops, and services close together."], ["C", "A plan can look good on paper and still distribute its benefits unevenly. Choices about city design thus involve more than deciding how much greenery to include."]], "answer": 2, "exp": "(B) 앞 접근에 대한 비판과 'Another approach' → (A) 'Its'가 두 번째 접근을 받고 두 접근 모두의 문제 제기 → (C) 결론. (B)−(A)−(C)입니다.", "type": "글의 순서", "stem": "주어진 글 다음에 이어질 글의 순서로 가장 적절한 것을 고르시오.", "choices": ["(A) − (C) − (B)", "(B) − (A) − (C)", "(B) − (C) − (A)", "(C) − (A) − (B)", "(C) − (B) − (A)"], "passage": ""}, {"orig": 38, "source": ["2024-3-03", 38], "given": "The passage considers a quite different method for car insurance.", "passage": "An insurer has to decide how likely it is that a customer will make a claim. Companies have often put people into groups and charged more to those in a group considered risky. That is a simple way to use information about many people, but it can treat careful individuals like other members of their group. [[1]] A company could use records of how a person actually drives to help set the price. [[2]] A careful driver might pay less even if they belong to a group that once paid more. [[3]] A driver who takes more risks might pay more regardless of age or sex. [[4]] Some people may accept being monitored in return for a lower price. [[5]] Others may value keeping details of their driving private. The choice concerns both how prices are set and what information customers must share.", "answer": 1, "exp": "① 앞은 집단별 요금의 문제를, 주어진 문장은 'quite different method'를 소개합니다. 뒤의 'A company could use records'가 그 방법의 구체적 설명입니다.", "type": "문장 삽입", "stem": "글의 흐름으로 보아, 주어진 문장이 들어가기에 가장 적절한 곳을 고르시오.", "choices": ["①", "②", "③", "④", "⑤"]}, {"orig": 39, "source": ["2024-3-03", 39], "given": "We do something similar when we look at a room.", "passage": "A painting in perspective shows a scene as it would appear from a particular place. An object far away may look smaller than a similar object nearby. A figure can look shortened if part of it points toward the viewer. The passage compares this method with earlier pictures that could show what the artist knew about objects even when it did not match a single view. Those pictures can be beautiful, but they give the viewer a quite different kind of information. Perspective can help a viewer estimate where things stand in relation to one another and how far they are from the position shown. [[1]] We see it from one place, yet we can use what we see to judge the distances and sizes of things around us. [[2]] A painting can give clues about the place from which a scene is viewed. [[3]] A view from one position can still reveal relations among several objects. [[4]] The passage connects the way perspective works with the way ordinary sight can help us understand space. [[5]]", "answer": 1, "exp": "① 앞은 원근법이 위치를 추측하게 한다는 내용이고 주어진 문장 'We do something similar when we look at a room'이 일상 시각과 연결합니다. 뒤의 'We see it from one place'가 이어집니다.", "type": "문장 삽입", "stem": "글의 흐름으로 보아, 주어진 문장이 들어가기에 가장 적절한 곳을 고르시오.", "choices": ["①", "②", "③", "④", "⑤"]}, {"orig": 40, "source": ["2024-3-03", 40], "passage": "The word plasticity can suggest shaping an object once so that it keeps its form. The passage says that a brain does something more like a city. A city can change its roads, schools, and rules over many years as people and conditions change. It does not reach a point at which nothing further can happen. The passage applies this idea to the brain throughout life. Someone who reads a diary they wrote long ago may be surprised by the opinions on the page. The name and the early history belong to the same person, yet the writer's way of looking at things may feel unfamiliar. A diary can preserve a view that the writer no longer holds. The city and the diary show how continuity and change can coexist over a long period. The term brain plasticity describes an ability to keep changing, not a single act of forming a permanent shape.", "summary": "Brain plasticity is less like shaping an object once than like a city that keeps <<(A)>>, while still <<(B)>> the same identity.", "answer": 3, "exp": "계속 바뀔 수 있으면서(changing) 연속성을 유지한다(keeping)는 내용입니다. ①의 losing은 '지속성과 변화가 공존한다'와 반대입니다.", "type": "요약문 완성", "stem": "다음 글의 내용을 한 문장으로 요약하고자 한다. 빈칸 (A), (B)에 들어갈 말로 가장 적절한 것은?", "choicesAB": [["changing", "losing"], ["growing", "forgetting"], ["changing", "keeping"], ["resting", "keeping"], ["growing", "losing"]], "choices": ["changing … losing", "growing … forgetting", "changing … keeping", "resting … keeping", "growing … losing"]}];
+var VOCAB=[{"w": "instructor", "m": "강사", "ex": "", "exk": ""}, {"w": "qualification", "m": "자격", "ex": "", "exk": ""}, {"w": "guidance", "m": "지침, 지도", "ex": "A new diet may soon replace it without giving people lasting guidance.", "exk": "사람들에게 지속적인 지침을 제공하지 않고 새로운 식단이 곧 이를 대체할 수 있습니다."}, {"w": "assignment", "m": "과제", "ex": "The same completed assignment can come from different motives.", "exk": "동일한 임무가 완료되어도 동기가 다를 수 있습니다."}, {"w": "responsibility", "m": "책임", "ex": "People who make posts have the very same responsibility as those who share them.", "exk": "게시물을 작성하는 사람은 해당 게시물을 공유하는 사람과 동일한 책임을 집니다."}, {"w": "rating", "m": "평가", "ex": "", "exk": ""}, {"w": "perception", "m": "지각", "ex": "", "exk": ""}, {"w": "measurement", "m": "측정, 측정값", "ex": "Those measurements do not give the mass on their own.", "exk": "이러한 측정은 그 자체로 질량을 제공하지 않습니다."}, {"w": "pleasure", "m": "즐거움, 쾌락", "ex": "People often call it the thing that makes us feel pleasure.", "exk": "사람들은 흔히 그것을 즐거움을 느끼게 하는 것이라고 부릅니다."}, {"w": "associated", "m": "관련된", "ex": "", "exk": ""}, {"w": "disturbing", "m": "불편한", "ex": "Disturbing soil can also change what happens to carbon that was stored there.", "exk": "토양을 교란시키면 거기에 저장된 탄소에 어떤 일이 일어나는지도 바뀔 수 있습니다."}, {"w": "emotion", "m": "감정", "ex": "A familiar emotion can help an unfamiliar scene feel possible to perform.", "exk": "익숙한 감정은 익숙하지 않은 장면을 수행하는 데 도움이 될 수 있습니다."}, {"w": "lonely", "m": "외로운", "ex": "This child feels very lonely and afraid.", "exk": "이 아이는 매우 외롭고 두렵습니다."}, {"w": "hardship", "m": "고난", "ex": "", "exk": ""}, {"w": "association", "m": "연상, 연관", "ex": "Speakers can take advantage of that association in a new situation.", "exk": "화자는 새로운 상황에서 그 연관성을 활용할 수 있습니다."}, {"w": "loyal", "m": "충성스러운", "ex": "", "exk": ""}, {"w": "disagreement", "m": "의견 충돌, 의견 불일치", "ex": "The people at a meeting can clarify a disagreement without ending it.", "exk": "회의에 참석한 사람들은 의견 차이를 끝내지 않고도 명확히 할 수 있습니다."}, {"w": "survival", "m": "생존", "ex": "People slowly gained time for things beyond simple survival.", "exk": "사람들은 단순한 생존 이상의 일을 위해 천천히 시간을 얻었습니다."}, {"w": "advantage", "m": "이점", "ex": "They may try to get any advantage they can without being caught.", "exk": "그들은 들키지 않고 가능한 모든 이점을 얻으려고 노력할 수 있습니다."}, {"w": "rival", "m": "경쟁자", "ex": "Understanding a companion or influencing a rival can require skill.", "exk": "동료를 이해하거나 라이벌에게 영향을 미치려면 기술이 필요할 수 있습니다."}, {"w": "consideration", "m": "고려", "ex": "", "exk": ""}, {"w": "shade", "m": "그늘, 색조", "ex": "Some seeds land in shade.", "exk": "일부 씨앗은 그늘에 착륙합니다."}, {"w": "pollution", "m": "오염", "ex": "Lower pollution did not have to mean a lower quality product.", "exk": "오염이 낮다고 해서 제품 품질이 낮아질 필요는 없습니다."}, {"w": "preserve", "m": "보존하다", "ex": "A drawing can preserve a detail that mattered to the person who made it.", "exk": "그림은 그것을 만든 사람에게 중요한 세부 사항을 보존할 수 있습니다."}, {"w": "custom", "m": "관습", "ex": "The ability to keep a custom can influence whether a person feels at home.", "exk": "관습을 지키는 능력은 사람이 편안함을 느끼는지 여부에 영향을 미칠 수 있습니다."}, {"w": "greeting", "m": "인사", "ex": "", "exk": ""}, {"w": "respect", "m": "존중, 존중하다", "ex": "People in town know and respect this manager.", "exk": "마을 사람들은 이 관리자를 알고 존경합니다."}, {"w": "confusing", "m": "혼란스러운", "ex": "The shared idea is that its behavior can be a response to confusing information.", "exk": "공통된 생각은 그 행동이 혼란스러운 정보에 대한 반응일 수 있다는 것입니다."}, {"w": "hidden", "m": "숨겨진", "ex": "This is useful when food is hidden in a dark place.", "exk": "어두운 곳에 음식을 숨길 때 유용합니다."}, {"w": "clue", "m": "단서", "ex": "The other might need an extra clue.", "exk": "다른 하나는 추가 단서가 필요할 수 있습니다."}, {"w": "dependable", "m": "신뢰할 만한, 신뢰할 수 있는", "ex": "", "exk": ""}, {"w": "navigator", "m": "길을 찾는 주체", "ex": "", "exk": ""}, {"w": "handwriting", "m": "필기", "ex": "", "exk": ""}, {"w": "invent", "m": "만들어 내다, 발명하다", "ex": "Then people in China invented paper.", "exk": "그러다가 중국 사람들이 종이를 발명했습니다."}, {"w": "precise", "m": "정밀한", "ex": "The other says that words help people form more precise categories.", "exk": "다른 하나는 단어가 사람들이 더 정확한 범주를 형성하는 데 도움이 된다고 말합니다."}, {"w": "originality", "m": "독창성", "ex": "", "exk": ""}, {"w": "organ", "m": "기관", "ex": "In the organ, many cells work together, creating a stronger signal.", "exk": "기관에서는 많은 세포가 함께 작용하여 더 강한 신호를 생성합니다."}, {"w": "sacrifice", "m": "희생", "ex": "", "exk": ""}, {"w": "praise", "m": "칭찬, 칭찬하다", "ex": "Praise may help younger learners and students in individual lessons.", "exk": "칭찬은 개별 수업에서 어린 학습자와 학생들에게 도움이 될 수 있습니다."}, {"w": "exceptional", "m": "이례적인, 예외적인", "ex": "", "exk": ""}, {"w": "duty", "m": "의무", "ex": "Learning to understand cooperation as a moral duty is another step.", "exk": "협력을 도덕적 의무로 이해하는 법을 배우는 것은 또 다른 단계입니다."}, {"w": "picnic", "m": "소풍", "ex": "", "exk": ""}, {"w": "freedom", "m": "자유", "ex": "Freedom may be part of the price.", "exk": "자유는 가격의 일부일 수 있습니다."}, {"w": "behave", "m": "행동하다", "ex": "Wanting to be a good example can help someone behave well.", "exk": "좋은 모범이 되고자 하는 것은 누군가가 바르게 행동하는 데 도움이 될 수 있습니다."}, {"w": "shade", "m": "그늘, 색조", "ex": "Some seeds land in shade.", "exk": "일부 씨앗은 그늘에 착륙합니다."}, {"w": "shift", "m": "바뀌다, 이동하다", "ex": "Work can then be divided into shifts that fit the clock.", "exk": "그런 다음 작업을 시계에 맞는 교대로 나눌 수 있습니다."}, {"w": "contact", "m": "접촉, 연락처", "ex": "A livestream adds a different kind of contact.", "exk": "실시간 스트리밍은 다양한 종류의 접촉을 추가합니다."}, {"w": "possibility", "m": "가능성", "ex": "The author sees a different possibility.", "exk": "저자는 다른 가능성을 본다."}, {"w": "composer", "m": "작곡가", "ex": "Its composer might be free to invent sounds for that world.", "exk": "그 작곡가는 그 세계를 위한 소리를 자유롭게 만들 수도 있습니다."}, {"w": "revise", "m": "수정하다", "ex": "A shared description can be revised without treating the event as something people invented.", "exk": "공유된 설명은 이벤트를 사람들이 만들어낸 것으로 간주하지 않고도 수정할 수 있습니다."}, {"w": "creativity", "m": "창의성", "ex": "", "exk": ""}, {"w": "analysis", "m": "분석", "ex": "Their analysis discovered an unexpected pattern.", "exk": "그들의 분석은 예상치 못한 패턴을 발견했습니다."}, {"w": "neighborhood", "m": "동네", "ex": "The new neighborhoods often depended on private cars.", "exk": "새로운 동네는 종종 개인 차량에 의존했습니다."}, {"w": "habitat", "m": "서식지", "ex": "", "exk": ""}, {"w": "wetland", "m": "습지", "ex": "", "exk": ""}, {"w": "compact", "m": "조밀한", "ex": "", "exk": ""}, {"w": "insurer", "m": "보험사", "ex": "", "exk": ""}, {"w": "privacy", "m": "사생활", "ex": "", "exk": ""}, {"w": "monitor", "m": "관찰하다, 감시하다", "ex": "Better monitoring tools may make direct measurement feasible in more cases.", "exk": "더 나은 모니터링 도구를 사용하면 더 많은 경우에 직접 측정이 가능해질 수 있습니다."}, {"w": "perspective", "m": "원근법, 관점", "ex": "Locke's perspective gave them grounds for hope.", "exk": "로크의 관점은 그들에게 희망의 근거를 제공했습니다."}, {"w": "estimate", "m": "추정하다, 추정치", "ex": "Combining the estimates worked better than using either one alone.", "exk": "둘 중 하나를 단독으로 사용하는 것보다 추정치를 결합하는 것이 더 효과적이었습니다."}, {"w": "plasticity", "m": "가소성", "ex": "", "exk": ""}, {"w": "flexible", "m": "유연한", "ex": "This can make development more flexible.", "exk": "이를 통해 개발을 더욱 유연하게 만들 수 있습니다."}, {"w": "diary", "m": "일기", "ex": "A diary helps a person explore and shape a story about their life.", "exk": "일기는 개인이 자신의 삶에 대한 이야기를 탐색하고 형성하는 데 도움이 됩니다."}];
+var CIRC=['','①','②','③','④','⑤'];
+var KEY='elemMock24';
+var guest=/mode=guest/.test(location.search);
+var mem={};
+function load(){if(guest)return mem;try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return mem}}
+function save(){if(guest)return;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+var st=load();st.known=st.known||{};st.ans=st.ans||{};
+var step=st.graded?'result':(Object.keys(st.ans).length?'exam':'vocab');
+var timerId=null;
+function $(id){return document.getElementById(id)}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function say(w){var a=say.a||(say.a=new Audio());a.src='../../audio/'+w.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.mp3';var p=a.play();if(p)p.catch(function(){})}
+
+function steps(){
+  var s=$('steps');s.innerHTML='';
+  [['vocab','1. 단어 학습','주요 단어 '+VOCAB.length+'개'],['quiz','2. 단어 확인','뜻 고르기'],['exam','3. 모의고사','17문항'],['result','4. 채점·해설','']].forEach(function(x){
+    var b=el('button',step===x[0]?'on':'',x[1]+(x[2]?'<span>'+x[2]+'</span>':''));
+    if(x[0]==='result'&&!st.graded)b.disabled=true,b.style.opacity=.45;
+    b.onclick=function(){go(x[0])};s.appendChild(b)});
+}
+function go(s){step=s;render();scrollTo(0,0)}
+
+function render(){
+  steps();var m=$('main');m.innerHTML='';
+  $('omr').classList.toggle('hidden',!(step==='exam'||step==='result'));
+  if(timerId){clearInterval(timerId);timerId=null}
+  if(step==='vocab')vocab(m);else if(step==='quiz')quiz(m);else exam(m);
+}
+
+/* ---------- 1. 단어 학습 ---------- */
+function vocab(m){
+  var c=el('div','card');
+  var n=Object.keys(st.known).filter(function(k){return st.known[k]}).length;
+  c.innerHTML='<b>모의고사를 풀기 전에 주요 단어부터 외워요.</b><div class="lead">모두 초급 독해 지문에 나온 단어이고, 모의고사에도 나옵니다. 뜻을 가린 채 먼저 떠올려 보고, 칸을 눌러 확인하세요. 🔊를 누르면 발음이 나옵니다. 외운 단어는 <b>외웠어요</b>를 눌러 표시하세요.</div><div class="prog"><i style="width:'+(n/VOCAB.length*100)+'%"></i></div><div class="row"><span id="kn">'+n+' / '+VOCAB.length+' 외움</span><span style="flex:1"></span></div>';
+  var r=c.lastChild;
+  var hideAll=st.hide!==false;
+  var t=el('button','btn sub',hideAll?'뜻 모두 보기':'뜻 모두 가리기');t.onclick=function(){st.hide=!hideAll;save();render()};r.appendChild(t);
+  var g=el('button','btn','단어 확인 퀴즈 →');g.onclick=function(){go('quiz')};r.appendChild(g);
+  m.appendChild(c);
+  var grid=el('div','vgrid');
+  VOCAB.forEach(function(v,i){
+    var d=el('div','vc'+(st.known[v.w]?' done':''));
+    d.innerHTML='<div class="vw"><span class="n">'+(i+1)+'</span><span>'+esc(v.w)+'</span></div><div class="vm'+(hideAll?' hide':'')+'"><span>'+esc(v.m)+'</span></div>'+(v.ex?'<div class="vex">'+esc(v.ex)+'</div><div class="vexk">'+esc(v.exk)+'</div>':'');
+    var sb=el('button','say','🔊');sb.title='발음 듣기';sb.onclick=function(){say(v.w)};d.firstChild.appendChild(sb);
+    var vm=d.querySelector('.vm');vm.onclick=function(){vm.classList.toggle('hide')};
+    var ck=el('button','chk',st.known[v.w]?'외움 ✓':'외웠어요');ck.onclick=function(){st.known[v.w]=!st.known[v.w];save();d.classList.toggle('done',!!st.known[v.w]);ck.textContent=st.known[v.w]?'외움 ✓':'외웠어요';var k=Object.keys(st.known).filter(function(x){return st.known[x]}).length;$('kn').textContent=k+' / '+VOCAB.length+' 외움';c.querySelector('.prog i').style.width=(k/VOCAB.length*100)+'%'};
+    d.appendChild(ck);grid.appendChild(d)});
+  m.appendChild(grid);
+  var e=el('div','card row');var b=el('button','btn','단어 확인 퀴즈 →');b.onclick=function(){go('quiz')};e.appendChild(b);
+  var b2=el('button','btn sub','바로 모의고사 풀기');b2.onclick=function(){go('exam')};e.appendChild(b2);m.appendChild(e);
+}
+
+/* ---------- 2. 단어 확인 ---------- */
+var qz=null;
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function newQuiz(list){qz={items:shuffle(list).slice(0,20),i:0,score:0,wrong:[]}}
+function quiz(m){
+  if(!qz)newQuiz(VOCAB);
+  var c=el('div','card');m.appendChild(c);
+  if(qz.i>=qz.items.length){
+    c.innerHTML='<div class="score"><div>단어 확인 결과</div><div class="big">'+qz.score+' / '+qz.items.length+'</div></div>';
+    if(qz.wrong.length){var w=el('div','',('<p><b>틀린 단어</b></p>'+qz.wrong.map(function(v){return '<div>'+esc(v.w)+' — '+esc(v.m)+'</div>'}).join('')));c.appendChild(w)}
+    var r=el('div','row');r.style.marginTop='12px';
+    if(qz.wrong.length){var b0=el('button','btn sub','틀린 단어만 다시');b0.onclick=function(){var w=qz.wrong;newQuiz(w);render()};r.appendChild(b0)}
+    var b1=el('button','btn sub','새로 20문제');b1.onclick=function(){newQuiz(VOCAB);render()};r.appendChild(b1);
+    var b2=el('button','btn','모의고사 시작 →');b2.onclick=function(){go('exam')};r.appendChild(b2);
+    c.appendChild(r);return;
+  }
+  var v=qz.items[qz.i];
+  var others=shuffle(VOCAB.filter(function(x){return x.w!==v.w})).slice(0,3);
+  var opts=shuffle([v].concat(others));
+  c.innerHTML='<div class="row"><span class="lead">'+(qz.i+1)+' / '+qz.items.length+'</span><span style="flex:1"></span><span class="lead">맞힘 '+qz.score+'</span></div><div class="qz-word">'+esc(v.w)+'</div>';
+  var sb=el('button','say','🔊');sb.style.display='block';sb.style.margin='0 auto';sb.onclick=function(){say(v.w)};c.appendChild(sb);
+  var o=el('div','qz-opts');var done=false;
+  opts.forEach(function(x){var b=el('button','',esc(x.m));b.onclick=function(){if(done)return;done=true;
+    if(x===v){b.className='ok';qz.score++}else{b.className='no';qz.wrong.push(v);[].forEach.call(o.children,function(bb,k){if(opts[k]===v)bb.className='ok'})}
+    setTimeout(function(){qz.i++;render()},x===v?600:1300)};o.appendChild(b)});
+  c.appendChild(o);
+}
+
+/* ---------- 3. 모의고사 ---------- */
+function mark(s,ul){
+  s=esc(s);
+  s=s.replace(/\{(\d)\|([^}]*)\}/g,function(_,n,t){return ul?'<span class="cn">'+CIRC[n]+'</span><u>'+t+'</u>':'<span class="cn">'+CIRC[n]+'</span> '+t});
+  s=s.replace(/\{_\|([^}]*)\}/g,'<u>$1</u>');
+  s=s.replace(/\[\[(\d)\]\]/g,function(_,n){return '<span class="cn">( '+CIRC[n]+' )</span>'});
+  s=s.replace(/&lt;&lt;([^&]*)&gt;&gt;/g,function(_,t){return t?'<span class="cn">'+t+'</span><span class="blank" style="min-width:90px"></span>':'<span class="blank"></span>'});
+  return s;
+}
+function chart(c){
+  var W=560,H=280,L=46,B=40,T=34,R=10,max=50,gw=(W-L-R)/c.rows.length,bw=26;
+  var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="max-width:560px;font-family:Georgia,serif" role="img" aria-label="'+esc(c.title)+'">';
+  s+='<text x="'+W/2+'" y="18" text-anchor="middle" font-size="15" font-weight="700">'+esc(c.title)+'</text>';
+  for(var v=0;v<=max;v+=10){var y=H-B-(H-B-T)*v/max;s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#ccc" stroke-width="1"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="12">'+v+'</text>'}
+  s+='<text x="8" y="'+(T-16)+'" font-size="12">(%)</text>';
+  c.rows.forEach(function(r,i){var x0=L+gw*i+gw/2-bw-2;[1,2].forEach(function(k,j){var h=(H-B-T)*r[k]/max,x=x0+j*(bw+4),y=H-B-h;
+    s+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+h+'" fill="'+(j?'#333':'#fff')+'" stroke="#333" stroke-width="1.3"/><text x="'+(x+bw/2)+'" y="'+(y-4)+'" text-anchor="middle" font-size="12">'+r[k]+'</text>'});
+    s+='<text x="'+(L+gw*i+gw/2)+'" y="'+(H-B+18)+'" text-anchor="middle" font-size="13.5">'+esc(r[0])+'</text>'});
+  s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-B)+'" y2="'+(H-B)+'" stroke="#333"/>';
+  var lx=W-170;s+='<rect x="'+lx+'" y="'+(T-6)+'" width="12" height="12" fill="#fff" stroke="#333"/><text x="'+(lx+17)+'" y="'+(T+5)+'" font-size="12.5">'+c.series[0]+'</text><rect x="'+(lx+70)+'" y="'+(T-6)+'" width="12" height="12" fill="#333"/><text x="'+(lx+87)+'" y="'+(T+5)+'" font-size="12.5">'+c.series[1]+'</text>';
+  return s+'</svg>';
+}
+function notice(n){
+  var s='<div class="notice"><h3>'+esc(n.title)+'</h3><div class="ld">'+esc(n.lead)+'</div><ul>';
+  n.items.forEach(function(it){s+='<li><span class="k">'+esc(it[0])+'</span>'+(Array.isArray(it[1])?'<ul>'+it[1].map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':': '+esc(it[1]))+'</li>'});
+  return s+'</ul></div>';
+}
+var EN_CHOICE={'함축 의미':1,'심경 변화':1,'글의 주제':1,'글의 제목':1,'빈칸 추론 (낱말)':1,'빈칸 추론 (구)':1,'요약문 완성':1};
+function qnode(q,i,graded){
+  var d=el('div','q');d.id='q'+(i+1);
+  d.appendChild(el('div','qh','<span class="no">'+(i+1)+'.</span>'+esc(q.stem)+'<span class="ty">'+esc(q.type)+'</span>'));
+  if(q.chart)d.appendChild(el('div','chart',chart(q.chart)));
+  if(q.notice)d.appendChild(el('div','',notice(q.notice)));
+  if(q.given)d.appendChild(el('div','box',esc(q.given)));
+  if(q.passage)d.appendChild(el('div','ps',mark(q.passage,q.orig===29||q.orig===30)));
+  if(q.parts)d.appendChild(el('div','parts',q.parts.map(function(p){return '<p><b>('+p[0]+')</b> '+esc(p[1])+'</p>'}).join('')));
+  if(q.notes)d.appendChild(el('div','notes',q.notes.map(function(n){return '* '+esc(n[0])+': '+esc(n[1])}).join('&nbsp;&nbsp; ')));
+  if(q.summary){d.appendChild(el('div','sumarrow','↓'));d.appendChild(el('div','sum',mark(q.summary)))}
+  var numOnly=q.choices[0]==='①';
+  var o=el('div','opts'+(numOnly?' inline':'')+(EN_CHOICE[q.type]?' en':''));
+  q.choices.forEach(function(ch,k){
+    var lab=numOnly?CIRC[k+1]:'<span class="c">'+CIRC[k+1]+'</span><span>'+(q.choicesAB?esc(q.choicesAB[k][0])+' <span style="color:#888">……</span> '+esc(q.choicesAB[k][1]):esc(ch))+'</span>';
+    var b=el('button','',lab);
+    var a=st.ans[i+1];
+    if(graded){if(k+1===q.answer)b.classList.add('right');else if(a===k+1)b.classList.add('wrong');b.disabled=true}
+    else if(a===k+1)b.classList.add('sel');
+    b.onclick=function(){st.ans[i+1]=(st.ans[i+1]===k+1?0:k+1);save();[].forEach.call(o.children,function(bb,kk){bb.classList.toggle('sel',st.ans[i+1]===kk+1)});cells()};
+    o.appendChild(b)});
+  if(q.choicesAB){var hd=el('div','',' ');hd.innerHTML='<div style="display:flex;gap:8px;padding:0 12px;font:700 14px Georgia,serif;color:#555"><span style="width:20px"></span><span>(A) …… (B)</span></div>';d.appendChild(hd)}
+  d.appendChild(o);
+  if(graded){var a=st.ans[i+1]||0;d.appendChild(el('div','exp','<b>'+(a===q.answer?'정답입니다.':'오답 · 정답 '+CIRC[q.answer]+(a?' (내 답 '+CIRC[a]+')':' (무응답)'))+'</b><br>'+esc(q.exp)))}
+  return d;
+}
+function cells(){
+  var c=$('cells');c.innerHTML='';
+  EXAM.forEach(function(q,i){var a=st.ans[i+1];var b=el('button','',(i+1)+'');
+    if(st.graded)b.className=a===q.answer?'ok':'no';else if(a)b.className='a',b.innerHTML=(i+1)+'<br>'+CIRC[a];
+    if(!st.graded&&a){b.style.fontSize='10px'}
+    b.onclick=function(){var t=$('q'+(i+1));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})};c.appendChild(b)});
+  $('submit').textContent=st.graded?'다시 풀기':'채점';
+}
+function fmt(s){var m=Math.floor(s/60),x=s%60;return (m<10?'0':'')+m+':'+(x<10?'0':'')+x}
+function exam(m){
+  var graded=!!st.graded&&step==='result';
+  if(step==='result'&&!st.graded){step='exam'}
+  if(graded){
+    var n=EXAM.filter(function(q,i){return st.ans[i+1]===q.answer}).length;
+    var c=el('div','card score','<div>채점 결과</div><div class="big">'+n+' / 17</div><div class="lead">'+(st.time?'풀이 시간 '+fmt(st.time)+' · ':'')+'틀린 문제는 아래 해설을 꼭 읽어 보세요.</div>');
+    var t='<table class="res"><tr><th>번호</th>'+EXAM.map(function(q,i){return '<th>'+(i+1)+'</th>'}).join('')+'</tr><tr><th>정답</th>'+EXAM.map(function(q){return '<td>'+CIRC[q.answer]+'</td>'}).join('')+'</tr><tr><th>내 답</th>'+EXAM.map(function(q,i){var a=st.ans[i+1];return '<td class="'+(a===q.answer?'o':'x')+'">'+(a?CIRC[a]:'-')+'</td>'}).join('')+'</tr></table>';
+    var w=el('div','','');w.style.overflowX='auto';w.innerHTML=t;c.appendChild(w);
+    var r=el('div','row');r.style.justifyContent='center';r.style.marginTop='12px';
+    var only=el('button','btn sub',st.onlyWrong?'모든 문제 보기':'틀린 문제만 보기');only.onclick=function(){st.onlyWrong=!st.onlyWrong;save();render()};r.appendChild(only);
+    var vb=el('button','btn sub','단어 다시 보기');vb.onclick=function(){go('vocab')};r.appendChild(vb);
+    c.appendChild(r);m.appendChild(c);
+    $('timer').textContent='';
+  }else{
+    var c2=el('div','card','<b>읽기 영역 1~17번</b> <span class="lead">(수능 20~24·29~40번 유형)</span><div class="lead">권장 시간 30분. 답을 고르면 아래 답안표에 표시되고, 다 풀면 <b>채점</b>을 누르세요. 종이(PDF)로 풀었다면 여기서 답만 골라 채점해도 됩니다.</div>');
+    m.appendChild(c2);
+    if(!st.start)st.start=Date.now(),save();
+    var tick=function(){$('timer').textContent='⏱ '+fmt(Math.floor((Date.now()-st.start)/1000))};tick();timerId=setInterval(tick,1000);
+  }
+  EXAM.forEach(function(q,i){if(graded&&st.onlyWrong&&st.ans[i+1]===q.answer)return;m.appendChild(qnode(q,i,graded))});
+  cells();
+}
+$('submit').onclick=function(){
+  if(st.graded){if(!confirm('답안을 지우고 처음부터 다시 풀까요?'))return;st.ans={};st.graded=false;st.start=0;st.time=0;st.onlyWrong=false;save();go('exam');return}
+  var left=EXAM.filter(function(q,i){return !st.ans[i+1]}).length;
+  if(left&&!confirm(left+'문항을 풀지 않았습니다. 채점할까요?'))return;
+  st.graded=true;st.time=st.start?Math.floor((Date.now()-st.start)/1000):0;save();go('result');
+};
+
+render();
+</script>
+</body>
+</html>

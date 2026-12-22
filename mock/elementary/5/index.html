@@ -96,6 +96,7 @@ table.res td.o{color:#2e8b57;font-weight:800}
 table.res td.x{color:#d6204f;font-weight:800}
 .hidden{display:none!important}
 @media (max-width:560px){.ps,.box,.parts p,.sum{font-size:16px}.steps button{font-size:12.5px}.omr .cells button{width:26px;height:26px}}
+.notes{text-align:right;font:14px Georgia,serif;color:#444;margin:6px 2px 0}
 </style>
 </head>
 <body>
@@ -119,7 +120,7 @@ var timerId=null;
 function $(id){return document.getElementById(id)}
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function say(w){try{var s=window.speechSynthesis;if(!s)return;s.cancel();var u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.9;var v=s.getVoices().filter(function(x){return /^en[-_]US/i.test(x.lang)})[0];if(v)u.voice=v;s.speak(u)}catch(e){}}
+function say(w){var a=say.a||(say.a=new Audio());a.src='../../audio/'+w.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.mp3';var p=a.play();if(p)p.catch(function(){})}
 
 function steps(){
   var s=$('steps');s.innerHTML='';
@@ -192,6 +193,7 @@ function quiz(m){
 function mark(s,ul){
   s=esc(s);
   s=s.replace(/\{(\d)\|([^}]*)\}/g,function(_,n,t){return ul?'<span class="cn">'+CIRC[n]+'</span><u>'+t+'</u>':'<span class="cn">'+CIRC[n]+'</span> '+t});
+  s=s.replace(/\{_\|([^}]*)\}/g,'<u>$1</u>');
   s=s.replace(/\[\[(\d)\]\]/g,function(_,n){return '<span class="cn">( '+CIRC[n]+' )</span>'});
   s=s.replace(/&lt;&lt;([^&]*)&gt;&gt;/g,function(_,t){return t?'<span class="cn">'+t+'</span><span class="blank" style="min-width:90px"></span>':'<span class="blank"></span>'});
   return s;
@@ -214,7 +216,7 @@ function notice(n){
   n.items.forEach(function(it){s+='<li><span class="k">'+esc(it[0])+'</span>'+(Array.isArray(it[1])?'<ul>'+it[1].map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':': '+esc(it[1]))+'</li>'});
   return s+'</ul></div>';
 }
-var EN_CHOICE={'심경 변화':1,'글의 주제':1,'글의 제목':1,'빈칸 추론 (낱말)':1,'빈칸 추론 (구)':1,'요약문 완성':1};
+var EN_CHOICE={'함축 의미':1,'심경 변화':1,'글의 주제':1,'글의 제목':1,'빈칸 추론 (낱말)':1,'빈칸 추론 (구)':1,'요약문 완성':1};
 function qnode(q,i,graded){
   var d=el('div','q');d.id='q'+(i+1);
   d.appendChild(el('div','qh','<span class="no">'+(i+1)+'.</span>'+esc(q.stem)+'<span class="ty">'+esc(q.type)+'</span>'));
@@ -223,6 +225,7 @@ function qnode(q,i,graded){
   if(q.given)d.appendChild(el('div','box',esc(q.given)));
   if(q.passage)d.appendChild(el('div','ps',mark(q.passage,q.orig===29||q.orig===30)));
   if(q.parts)d.appendChild(el('div','parts',q.parts.map(function(p){return '<p><b>('+p[0]+')</b> '+esc(p[1])+'</p>'}).join('')));
+  if(q.notes)d.appendChild(el('div','notes',q.notes.map(function(n){return '* '+esc(n[0])+': '+esc(n[1])}).join('&nbsp;&nbsp; ')));
   if(q.summary){d.appendChild(el('div','sumarrow','↓'));d.appendChild(el('div','sum',mark(q.summary)))}
   var numOnly=q.choices[0]==='①';
   var o=el('div','opts'+(numOnly?' inline':'')+(EN_CHOICE[q.type]?' en':''));
@@ -276,7 +279,7 @@ $('submit').onclick=function(){
   if(left&&!confirm(left+'문항을 풀지 않았습니다. 채점할까요?'))return;
   st.graded=true;st.time=st.start?Math.floor((Date.now()-st.start)/1000):0;save();go('result');
 };
-try{speechSynthesis.getVoices()}catch(e){}
+
 render();
 </script>
 </body>
