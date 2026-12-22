@@ -21,7 +21,7 @@ add(R, 22, passage=p(22, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16]),
   answer=5,
   exp="학교·빵집·버스 노선처럼 각자의 선택이 모여 도시의 모습이 만들어지므로, 계획은 그 흐름을 먼저 관찰하고 함께 작동할 때 효과적이라는 것이 요지입니다. ④는 '아무리 세밀한 계획도 미래의 완전한 그림이 될 수 없다'는 내용과 반대입니다.")
 
-add(R, 23, passage=p(23, [0, "Some accounts give the first factor control and treat the others as an outer setting.", 2, 3, "A better approach is to view the organism as an organized whole.", ('r', 5, 'the employ of genes', 'the use of genes'), 6, 7, 8, 9, 10, 11, 13]),
+add(R, 23, passage=p(23, [0, "Some accounts give the first factor control and treat the others as an outer setting.", 2, 3, "A better approach is to view the organism as an organized whole.", ('r', 5, 'the use of genes', 'the use of genes'), 6, 7, 8, 9, 10, 11, 13]),
   choices=["seeing a living thing as an active whole rather than a prisoner of its genes", "how birds find new places to feed", "why genes have no effect on behavior", "the reasons some birds share food with others", "how a prisoner changes their behavior over time"],
   answer=1,
   exp="유전자가 행동을 지배하고 나머지는 배경일 뿐이라는 설명을 비판하고, 생물을 여러 과정이 함께 작동하는 능동적인 전체로 보자는 글입니다. ③은 '유전적 능력도 반응을 가능하게 한다'는 내용과 맞지 않는 지나친 주장이고, ⑤는 비유에서 빌린 함정입니다.")

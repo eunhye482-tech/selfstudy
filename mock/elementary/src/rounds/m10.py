@@ -79,7 +79,7 @@ add(R, 37, given=s(37, 0) + " A sanctuary can look similar, but its main purpose
   exp="(B) 보호소의 목적: 회복 후 야생으로 돌려보내거나 오래 돌봄 → (A) 그래서 공개 구역과 비공개 회복 구역, 방사 연습 공간이 다르게 배치됨 → (C) 다친 새의 예로 회복 단계마다 다른 공간이 필요함을 보이는 순서입니다.")
 
 add(R, 38, given=s(38, 7),
-  passage=p(38, [0, "Lord Kelvin once proposed that atoms were like tiny knots.", 'M', 2, 3, 'M', 4, ('r', 5, 'Much at a later point', 'Much later'), 6, 'M', "A theory can fail in one role while the tools or questions it inspired return in a different setting.", 'M', 9, ('r', 10, 'A afterward researcher', 'A later researcher'), 'M', 11]),
+  passage=p(38, [0, "Lord Kelvin once proposed that atoms were like tiny knots.", 'M', 2, 3, 'M', 4, ('r', 5, 'Much later', 'Much later'), 6, 'M', "A theory can fail in one role while the tools or questions it inspired return in a different setting.", 'M', 9, ('r', 10, 'A afterward researcher', 'A later researcher'), 'M', 11]),
   answer=3,
   exp="③ 앞에서 매듭 연구와 새로운 물리학이 연결되어 옛 연구가 다시 주목받았다고 했고, 주어진 문장의 They가 그 연결을 가리켜 '그렇다고 켈빈의 원자 그림이 옳아진 것은 아니다'라고 선을 긋습니다.")
 

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>중급 모의고사 19회</title>
+<style>
+html{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f9;color:#1a1c20;font:16px/1.65 "Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #0a84cf;outline-offset:2px}
+header{background:#1f3a68;color:#fff;padding:12px 16px}
+.hin{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:19px;margin:0;font-weight:800;flex:1;min-width:180px}
+header h1 small{font-weight:500;opacity:.8;font-size:13px;margin-left:6px}
+.pdf{background:#fff;color:#1f3a68;border:0;border-radius:8px;padding:7px 12px;font-weight:700;text-decoration:none;font-size:14px;white-space:nowrap}
+.steps{max-width:880px;margin:12px auto 0;padding:0 12px;display:flex;gap:6px}
+.steps button{flex:1;border:1px solid #cfd6e2;background:#fff;border-radius:10px;padding:8px 4px;font-size:14px;font-weight:700;color:#55607a}
+.steps button.on{background:#1f3a68;color:#fff;border-color:#1f3a68}
+.steps button span{display:block;font-size:11px;font-weight:500;opacity:.8}
+main{max-width:880px;margin:0 auto;padding:12px 12px 120px}
+.card{background:#fff;border:1px solid #e1e6ee;border-radius:14px;padding:16px;margin:0 0 12px}
+.lead{color:#465068;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;background:#1f3a68;color:#fff;border-radius:10px;padding:10px 16px;font-weight:700}
+.btn.sub{background:#e8edf5;color:#1f3a68}
+.btn.warn{background:#d6204f}
+/* vocab */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.vc{background:#fff;border:1px solid #e1e6ee;border-radius:12px;padding:12px 12px 10px;position:relative}
+.vc.done{background:#f1f8f3;border-color:#b8dcc3}
+.vw{font:700 20px/1.3 Georgia,"Times New Roman",serif;display:flex;align-items:center;gap:6px}
+.vw .n{font:600 12px sans-serif;color:#8a93a6;min-width:22px}
+.say{border:0;background:#eef2f8;border-radius:50%;width:30px;height:30px;font-size:14px;line-height:30px;padding:0}
+.vm{margin:6px 0 2px;font-weight:700;color:#1f3a68;min-height:1.6em}
+.vm.hide{color:transparent;background:repeating-linear-gradient(90deg,#e8edf5 0 100%);border-radius:6px;cursor:pointer;user-select:none}
+.vm.hide::after{content:"눌러서 뜻 보기";color:#8a93a6;font-weight:500;font-size:13px;padding-left:8px}
+.vm.hide span{display:none}
+.vex{font:14px/1.5 Georgia,serif;color:#333;margin-top:4px}
+.vexk{font-size:12.5px;color:#6b7488}
+.chk{position:absolute;right:10px;top:10px;border:1px solid #cfd6e2;background:#fff;border-radius:8px;font-size:12px;padding:2px 8px;color:#55607a}
+.vc.done .chk{background:#2e8b57;color:#fff;border-color:#2e8b57}
+.prog{height:8px;background:#e8edf5;border-radius:6px;overflow:hidden;margin:8px 0}
+.prog i{display:block;height:100%;background:#2e8b57;width:0}
+/* quiz */
+.qz-word{font:700 30px Georgia,serif;text-align:center;margin:8px 0 2px}
+.qz-opts{display:grid;gap:8px;margin-top:12px}
+.qz-opts button{border:1px solid #cfd6e2;background:#fff;border-radius:10px;padding:12px;text-align:left;font-weight:600}
+.qz-opts button.ok{background:#e6f4ea;border-color:#2e8b57}
+.qz-opts button.no{background:#fdecef;border-color:#d6204f}
+/* exam */
+.q{background:#fff;border:1px solid #e1e6ee;border-radius:14px;padding:18px 16px;margin:0 0 14px;scroll-margin-top:12px}
+.qh{font-weight:800;margin:0 0 10px;font-size:16.5px}
+.qh .no{display:inline-block;min-width:26px}
+.qh .ty{display:inline-block;font-size:11.5px;font-weight:700;color:#1f3a68;background:#eef2f8;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.ps{font:17px/1.85 Georgia,"Times New Roman","Noto Serif",serif;white-space:pre-line;margin:0 0 12px;word-break:keep-all}
+.ps u{text-decoration:underline;text-underline-offset:3px}
+.cn{font-family:sans-serif;font-weight:700}
+.blank{display:inline-block;min-width:150px;border-bottom:1.5px solid #222;height:1.1em;vertical-align:-2px}
+.box{border:1.5px solid #333;padding:10px 12px;margin:0 0 12px;font:17px/1.8 Georgia,serif}
+.parts p{font:17px/1.8 Georgia,serif;margin:0 0 10px}
+.parts b{font-family:sans-serif}
+.sum{border:1.5px solid #333;padding:10px 12px;margin:6px 0 12px;font:17px/1.8 Georgia,serif}
+.sumarrow{text-align:center;font-size:20px;margin:-4px 0 4px}
+.notice{border:2px solid #333;border-radius:4px;padding:12px 14px;margin:0 0 12px;font:16px/1.7 Georgia,serif}
+.notice h3{text-align:center;margin:0 0 4px;font-size:20px}
+.notice .ld{text-align:center;font-style:italic;margin-bottom:8px}
+.notice ul{margin:0;padding-left:20px}
+.notice .k{font-weight:700}
+.chart{margin:0 0 10px;overflow-x:auto}
+.opts{display:grid;gap:6px}
+.opts button{display:flex;gap:8px;align-items:flex-start;text-align:left;border:1px solid #d9dfe9;background:#fff;border-radius:10px;padding:9px 12px;font-size:15.5px}
+.opts.en button{font:16.5px/1.5 Georgia,"Times New Roman",serif}
+.opts button .c{font:700 16px sans-serif;flex:none}
+.opts button.sel{background:#1f3a68;color:#fff;border-color:#1f3a68}
+.opts button.right{background:#e6f4ea;border-color:#2e8b57;color:#1a1c20}
+.opts button.wrong{background:#fdecef;border-color:#d6204f;color:#1a1c20}
+.opts.inline{grid-template-columns:repeat(5,1fr)}
+.opts.inline button{justify-content:center}
+.exp{margin-top:12px;background:#f6f8fb;border-left:4px solid #1f3a68;border-radius:6px;padding:10px 12px;font-size:15px}
+.exp b{color:#1f3a68}
+.omr{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #d9dfe9;box-shadow:0 -4px 14px rgba(0,0,0,.06);padding:8px 10px;z-index:5}
+.omr .in{max-width:880px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.omr .cells{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.omr .cells button{width:30px;height:30px;border-radius:8px;border:1px solid #cfd6e2;background:#fff;font-size:12px;padding:0;line-height:1.1}
+.omr .cells button.a{background:#1f3a68;color:#fff;border-color:#1f3a68}
+.omr .cells button.ok{background:#2e8b57;color:#fff;border-color:#2e8b57}
+.omr .cells button.no{background:#d6204f;color:#fff;border-color:#d6204f}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;color:#1f3a68;font-size:14px;white-space:nowrap}
+.score{text-align:center}
+.score .big{font-size:44px;font-weight:900;color:#1f3a68;line-height:1.1}
+table.res{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+table.res th,table.res td{border:1px solid #e1e6ee;padding:5px 4px;text-align:center}
+table.res td.o{color:#2e8b57;font-weight:800}
+table.res td.x{color:#d6204f;font-weight:800}
+.hidden{display:none!important}
+@media (max-width:560px){.ps,.box,.parts p,.sum{font-size:16px}.steps button{font-size:12.5px}.omr .cells button{width:26px;height:26px}}
+.notes{text-align:right;font:14px Georgia,serif;color:#444;margin:6px 2px 0}
+</style>
+</head>
+<body>
+<header><div class="hin"><h1>중급 모의고사 19회<small>수능 독해 유형 · 17문항</small></h1>
+<a class="pdf" href="intermediate-mock-19.pdf" download="중급모의고사19회.pdf">PDF 다운로드</a></div></header>
+<nav class="steps" id="steps"></nav>
+<main id="main"></main>
+<div class="omr hidden" id="omr"><div class="in"><div class="cells" id="cells"></div><span class="timer" id="timer"></span><button class="btn" id="submit">채점</button></div></div>
+<script>
+var EXAM=[{"orig": 20, "source": ["2023-3-09", 20], "passage": "A student can feel afraid before giving a talk and still choose to speak. The passage uses this sort of situation to explain how confidence develops. We often think a confident person must feel at ease before taking action. Yet if we attempt only things we already do well, we have little chance to learn how to deal with an unfamiliar task. A person who waits for all fear to pass may never find out what they can do while afraid. Taking a small step into a difficult situation gives the person an experience to build on. The talk might be awkward, and the speaker may still feel nervous the next time. Even so, the speaker now knows that being nervous does not make action impossible. What matters is being willing to feel uncertain while doing something worthwhile. Someone who is comfortable talking to friends may find it much harder to speak to a room of strangers. Practicing with friends is helpful, but it does not reveal how the person will respond in the new setting. An attempt in front of a small audience can give the speaker that information. Its value need not depend on a perfect result.", "choices": ["잘하는 일만 반복해야 자신감이 유지된다.", "발표는 완벽한 결과가 있을 때만 의미가 있다.", "두려움이 모두 사라진 뒤에 도전하는 것이 안전하다.", "두려움이 있어도 작은 시도를 해 보며 자신감을 쌓아야 한다.", "친구 앞에서 연습하면 낯선 청중 앞도 문제없다."], "answer": 4, "exp": "긴장해도 행동할 수 있다는 것을 알게 되는 작은 경험이 자신감을 만든다는 주장입니다.", "type": "필자의 주장", "stem": "다음 글에서 필자가 주장하는 바로 가장 적절한 것은?"}, {"orig": 21, "source": ["2023-3-09", 21], "passage": "A team may add a feature to a project because its members are proud of what they can make. The client, nevertheless, may have asked for a simpler result. Suppose a team is building a tool to record orders. A specialist might spend days creating an impressive display that does very little to help the staff enter orders. Those days are no longer available for improving the part of the tool the staff will use most. The passage calls this kind of unnecessary addition gold plating. It can happen when experienced professionals have freedom to decide how to do their work. They may sincerely want to produce something excellent or learn a new skill. The problem is that their idea of an improvement can differ from what the project needs. A proposed extra can look excellent when judged on its own. To judge it as part of a project, the team must ask whether it helps meet a target and what would be given up to produce it. The very same amount of work could finish an essential feature or prevent a delay. The comparison makes it quite clear why an impressive result can still be a poor use of effort. The extra work can make an impressive display without making orders simpler to enter. The client and the specialist may judge the same feature by quite different standards. A feature that matters very little to users can take resources away from a necessary improvement. A project has limited resources, and a feature is worth adding only if its benefits justify what it takes away from other work. Gold plating, in the end, is like {_|painting a door while the roof still leaks}.", "choices": ["an extra that looks fine may still waste what the project needs", "workers who are proud of their work never cause delays", "customers always want the most impressive features they can get", "a beautiful display makes orders much easier to enter", "a team should add every skill its members wish to learn"], "answer": 1, "exp": "멋져 보여도 프로젝트에 필요한 일을 뺏으면 낭비라는 뜻입니다.", "type": "함축 의미", "stem": "밑줄 친 부분이 다음 글에서 의미하는 바로 가장 적절한 것은?"}, {"orig": 22, "source": ["2023-3-09", 22], "passage": "A person who moves to a new country may learn a new language for work and still speak another language at home. A family may follow local rules while continuing to celebrate a holiday it brought from elsewhere. The passage describes partial assimilation as a way to make room for both parts of life. In practice, newcomers can feel pressure to give up customs instead of keeping them. The strength of that pressure depends partly on the community where they settle. The passage recalls European immigrants who experienced poverty and exclusion before helping to change the country in which they lived. It also points out that people of color can continue to face barriers to acceptance. The historical example shows that newcomers can help shape a society even when they are at first treated as outsiders. A school can help a student learn the language used in the classroom while allowing the student to keep another language at home. Whether that feels like an ordinary arrangement depends partly on what the school and the wider community expect. The example demonstrates that adapting to a new place can involve practical changes without requiring a family to give up all its traditions.", "choices": ["새 사회에 적응하면서도 고유한 전통을 지킬 수 있어야 한다.", "집에서 쓰는 언어는 학교 생활에 방해가 된다.", "이민자가 겪는 장벽은 이제 모두 사라졌다.", "이민자는 옛 관습을 모두 버려야 받아들여진다.", "사회의 변화는 처음부터 인정받은 사람만 만든다."], "answer": 1, "exp": "부분적 동화는 실용적 변화와 전통 유지를 함께 가능하게 한다는 글입니다.", "type": "글의 요지", "stem": "다음 글의 요지로 가장 적절한 것은?"}, {"orig": 23, "source": ["2023-3-09", 23], "passage": "A commercial music station needs listeners because it sells advertising. The station may know a great deal about who is listening, but the passage says that getting a large audience is usually its first concern. A programmer therefore has a reason to choose songs that many people already like. Even a song that few listeners love may be attractive to the station if it is unlikely to make them change the channel. Trying unfamiliar music can please some listeners and still look risky if many others might leave. This helps explain why stations often use a small playlist. The list may reflect the station's need to keep people listening over time. It can leave less space for music that requires a listener to give it a chance. Imagine choosing between a familiar song and a new recording that some listeners may find difficult. The new recording could be exciting to one part of the audience. The programmer also has to consider how many people might turn the radio off before the next advertisement. That difference between musical interest and audience retention helps explain why a station may repeat a fairly small set of songs.", "choices": ["why sponsors prefer small but devoted audiences", "how a song becomes popular without any radio", "why stations that sell ads tend to repeat familiar songs", "the best way to find unfamiliar music online", "how radio listeners decide which songs to buy"], "answer": 3, "exp": "청취자를 잃지 않으려고 익숙한 곡을 반복해 튼다는 글입니다.", "type": "글의 주제", "stem": "다음 글의 주제로 가장 적절한 것은?"}, {"orig": 24, "source": ["2023-3-09", 24], "passage": "A story in today's news can be easier to understand if we know what happened before it. In the past, a reader who wanted old newspaper stories often had to visit a collection kept for researchers. An online archive gives many more readers a chance to look up old reports. A story about a factory closing, for example, might link to earlier articles about changes in jobs or trade in the area. Those reports can help a reader see why this closing matters to the town. The older stories can be useful long after the day they were published. A reader can move between the latest account and earlier events instead of treating each headline as a separate surprise. The passage argues that easier access to old reporting can change what readers understand a current event to mean. An article about a rent increase could include links to previous reports about housing and wages. A reader may use them to see which parts of the problem have changed and which ones have been present for a long time. The archive makes this comparison possible without requiring a visit to a special collection.", "choices": ["Old Reports Help Us Read New Ones", "How to Visit a Research Library", "The Factory That Never Closed", "A Reader Needs Only the Latest News", "Why Old Newspapers Should Be Thrown Away"], "answer": 1, "exp": "온라인 기록 보관소가 과거 기사로 현재 사건을 이해하게 한다는 글입니다.", "type": "글의 제목", "stem": "다음 글의 제목으로 가장 적절한 것은?"}, {"orig": 29, "source": ["2023-3-09", 29], "passage": "Before an important event, a person's heart may beat faster and their hands may sweat. They may take these feelings as proof that they are about to do badly. The passage suggests another way to read the same signs. A faster heartbeat and quicker breathing {1|can be} part of the body's preparation to meet a challenge. {2|Seeing} the response as useful may make it easier to focus on the task instead of fighting the feeling. The author compares sweaty hands with the excitement of a first date. The feeling can arise because an outcome matters, even when it is something the person wants. The strategy is {3|to notice} the response and consider what it can help the body do. It does not depend on {4|feeling} completely calm. A speaker waiting to go on stage may feel tense and notice their breathing speed up. One interpretation is that the performance is already going wrong. Another is that the body is preparing for an effort. The second interpretation may {5|helping} the speaker direct attention to the first sentence or the needs of the audience. The example illustrates how a change in meaning can affect what the person does next.", "answer": 5, "exp": "⑤ may 뒤에는 동사원형 help가 와야 합니다.", "type": "어법", "stem": "다음 글의 밑줄 친 부분 중, 어법상 틀린 것은?", "choices": ["①", "②", "③", "④", "⑤"]}, {"orig": 30, "source": ["2023-3-09", 30], "passage": "A piece of cloth once told people something about where it came from. Before industrial production {1|spread}, people often made textiles by hand from fibers available in their region. Trade {2|gave} them access to fibers and cloth from farther away. Machinery and manufactured fibers afterward made it easier to produce clothes without a close connection to any one place. Customers could buy a shirt without knowing who made it, where its materials came from, or what skills the work required. The passage argues that this distance can make it {3|easier} to appreciate the people and natural resources behind an ordinary product. Paying attention to place can help restore some of that knowledge. A company or customer can ask about the land, the makers, and the local practices involved in producing a textile. Imagine two shirts that look similar in a shop. One {4|comes} with information about where its fibers were grown and how the cloth was made. The other gives the buyer little information beyond size and price. Knowing more about the first shirt can help a person see the work and resources that went into it. The example shows why place matters even when it is possible to buy a product anywhere. Learning where a cloth comes from can reveal work that is easy to overlook. Trade allowed fibers to travel even before factory production changed the industry. Knowledge of place can {5|connect} a product to people as well as to materials.", "answer": 3, "exp": "③ 장소와 멀어지면 생산자와 자원을 알아보기가 '어려워지므로(harder)' easier는 반대입니다.", "type": "어휘", "stem": "다음 글의 밑줄 친 부분 중, 문맥상 낱말의 쓰임이 적절하지 않은 것은?", "choices": ["①", "②", "③", "④", "⑤"]}, {"orig": 31, "source": ["2023-3-09", 31], "passage": "After the Second World War, many Americans moved from city centers to new suburbs. Economic growth helped more families buy homes with additional space and yards. The new neighborhoods often depended on private cars. As roads and highways developed, some forms of public transport declined. The passage connects these changes to the way people spent their free time. A family with room at home could enjoy activities there that might once have required a trip. Television offered a clear example. Instead of taking a streetcar to a theater, people could watch entertainment in their living rooms. This made a significant part of leisure easier to enjoy at home or in the neighborhood. The change involved technology and transportation as well as personal taste. A family that once traveled into town for entertainment might have fewer reasons to make that trip after moving to a larger home with a television. The availability of a car did not require the family to travel for every activity. At the same time, declining public transport made some older outings less convenient. The example shows how several changes can work together to shift where leisure takes place. A larger home made some kinds of entertainment possible without a trip. Roads gave drivers new options while older public routes became less useful. Television gave families something to watch together in their own homes. The shape of the places where people lived gave them <<>>.", "choices": ["no reason to buy a television", "the same free-time activities as in the city", "a longer trip to every theater", "much less free time than before", "other ways to spend their free hours"], "answer": 5, "exp": "집과 교통, 기술의 변화가 여가를 보내는 선택을 바꿉니다.", "type": "빈칸 추론 (낱말)", "stem": "다음 빈칸에 들어갈 말로 가장 적절한 것을 고르시오."}, {"orig": 32, "source": ["2023-3-09", 32], "passage": "Individuals often search for pictures by typing words. Many pictures have no written description, so a system can help by adding labels for objects it recognizes. A picture might receive the labels cat, street, trash can, and fish bones. Those words help someone find pictures containing any of those things. They do not explain what the cat is doing. It might be pulling bones out of the open can, or the bones might simply be lying nearby. The very same names can fit either picture. A person looking for a particular event needs more information than a list of the objects in the scene. The picture also contains relationships, such as which thing is inside another and which creature is moving it. A search for a cat by a trash can may work well with a few labels. A search for a cat taking something out of a can asks a more specific question. Two images might match the first search while only one answers the second. Describing an action requires identifying who or what is acting and what the action affects. That information is difficult to recover from object names alone. The same object can play different roles in different pictures. A useful description may need to say what is happening and where it happens. The bones and the cat can both be present even if the cat never touches them. Finding the right image can depend on more than naming what is in it. The passage demonstrates why recognizing objects is useful while still <<>>.", "choices": ["so that every picture is found right away", "by making the description shorter", "without ever naming any object at all", "after people stop typing words", "while one key part of the search is still open"], "answer": 5, "exp": "물체 인식만으로는 누가 무엇을 하는지 알 수 없다는 문제가 남습니다.", "type": "빈칸 추론 (구)", "stem": "다음 빈칸에 들어갈 말로 가장 적절한 것을 고르시오."}, {"orig": 33, "source": ["2023-3-09", 33], "passage": "A new idea can be useful and still arrive too early to be understood. An inventor may need materials that do not exist yet, or customers may have no reason to want what the inventor offers. The passage gives the example of Gregor Mendel's work on heredity. His account was available for decades before it received much attention. It did not speak directly to the questions that most biologists were then trying to answer, and they did not have a familiar way to explain how it worked. Later, the questions and knowledge in the field changed. A number of researchers independently found Mendel's work again. His ideas had become close enough to current concerns for people to see their value. Imagine building a tool for a problem that few people understand. Even a sound design may stay unused if the parts are hard to make or possible users cannot see a purpose for it. The same design may look practical years later, after tools and needs have changed. Mendel's example shows a comparable shift in science. A discovery can remain the same while the community becomes better prepared to understand it. An idea may need other discoveries around it before people can put it to use. Later readers may recognize a connection that the first readers had little reason to make. The next practical step depends on what people already know how to do. The passage uses this history to explain why an innovation often succeeds when other individuals can take it as <<>>.", "choices": ["something they can take as the next move", "a wish that lies far out of reach", "a problem that nobody has noticed", "a copy of what already exists", "a change that asks for no learning"], "answer": 1, "exp": "다른 사람들이 다음 단계로 받아들일 수 있을 때 혁신이 성공합니다.", "type": "빈칸 추론 (구)", "stem": "다음 빈칸에 들어갈 말로 가장 적절한 것을 고르시오."}, {"orig": 34, "source": ["2023-3-09", 34], "passage": "A painting could show a place to someone who had never been there. It took time to make, was difficult to move, and could be seen only by people who had access to it. Photographs changed what could happen to an image of a place. Printing approaches developed in the late nineteenth century made it possible to reproduce photographs in newspapers, books, and advertisements. The same view could reach many readers in different towns. As pictures became cheaper and easier to carry, more people could see places they could not visit. Businesses used images to present landscapes and events as things that people might wish to experience or buy. The passage connects the spread of photographs with the spread of consumer culture. Consider a reader who learns about a distant town from a photograph in a magazine. Another person can see an identical view in a separate copy. The picture can travel to both people without either of them moving. Its appearance in an advertisement might also give them a reason to desire what it shows. The cheap copy changes both who can see a place and how the place can be presented. A printed image can be carried, sold, or shared far away from its subject. A reader could see a distant place on an ordinary page at home. Many copies could turn a rare view into a familiar sight. A place could reach a wide audience even when very few people traveled there. A place could now circulate in the form of many small copies that traveled <<>>.", "choices": ["no farther than the rich could pay", "less far than the painting it copied", "far wider than one painted picture ever could", "as slowly as a painting is made", "only as far as the artist could walk"], "answer": 3, "exp": "작은 복사본이 훨씬 멀리 퍼진다는 것이 요지입니다.", "type": "빈칸 추론 (구)", "stem": "다음 빈칸에 들어갈 말로 가장 적절한 것을 고르시오."}, {"orig": 35, "source": ["2023-3-09", 35], "passage": "An organization can offer remote work without seeing many people use it. A manager who is used to seeing staff in person may be unsure how to supervise from a distance. Workers may have little training in the tools or routines they need. {1|The passage describes other changes that could make remote work easier to adopt.} {2|Some office buildings now have larger windows to let in more light.} {3|Better communication tools allow people in different places to cooperate.} {4|A more widely distributed workforce gives some employers a reason to develop flexible routines.} {5|Employees may also value having more control over how work fits with family life.} Lower office costs and possible changes in productivity make the arrangement interesting to organizations. A manager might need to change how assignments are discussed and how progress is checked. Giving people a computer does little to settle those questions alone. Training and clear expectations can make a policy easier to use. Over time, the organization can collect information about the quality and cost of the work. That helps it judge an arrangement that may have seemed uncertain at first. A policy can exist on paper before managers know how to use it.", "answer": 2, "exp": "② 원격 근무가 쉬워지는 요인을 다루는 글로, 창문 크기는 무관합니다.", "type": "무관한 문장", "stem": "다음 글에서 전체 흐름과 관계 없는 문장은?", "choices": ["①", "②", "③", "④", "⑤"]}, {"orig": 36, "source": ["2023-3-09", 36], "given": "People quickly put things into groups. The habit helps us make sense of a busy world without examining every detail first.", "parts": [["A", "The problem grows if the person keeps the same view after the teammate has acted differently. The brain can make a quick comparison before the person notices it has happened. Later, there may be time to look for differences and change the original idea. A general pattern can be useful as a starting point. A stereotype can come from noticing a feature and expecting it to apply across a group."], ["B", "Suppose a student hears that members of a club are friendly. This is a positive expectation, but it may still say little about a particular member. Looking at how that person actually behaves gives the student more information. The example shows why even a pleasant generalization needs to stay open to revision. The first impression can be quick while checking it can take more time."], ["C", "It can also lead us to form a general idea about the people in a group. The passage asks us to pay attention to what happens after that first judgment. A person may expect a new teammate to behave like people they have met before. That expectation can be favorable or unfavorable."]], "answer": 4, "exp": "집단 분류와 일반화의 문제 → 빠른 첫 판단과 재검토 → 동아리 예와 열린 태도의 정리입니다. 따라서 (C)−(A)−(B)입니다.", "type": "글의 순서", "stem": "주어진 글 다음에 이어질 글의 순서로 가장 적절한 것을 고르시오.", "choices": ["(A) − (C) − (B)", "(B) − (A) − (C)", "(B) − (C) − (A)", "(C) − (A) − (B)", "(C) − (B) − (A)"], "passage": ""}, {"orig": 37, "source": ["2023-3-09", 37], "given": "A plant that has too few nutrients can respond by changing the way its roots grow. It can put energy into making more roots, longer roots, or more root hairs. These changes allow it to explore soil it could not reach before.", "parts": [["A", "A plant that has grown with plenty of nutrients can conserve energy by doing less of this extra searching. The responses help a plant make use of what is available while limiting waste."], ["B", "The passage also describes how a plant's past conditions can affect what it does next. A plant that has experienced an uneven supply of nutrients may spend energy looking farther away. Putting that energy into roots leaves less for leaves, so the choice has a cost."], ["C", "Imagine two plants in the same sort of soil today. One has previously faced changes in where nutrients were available. The other has had a dependable supply. If the first spends more energy extending its roots, its behavior may reflect more than its present surroundings. A longer root might find a rich patch or produce little return. The passage describes this difference in allocation as a difference in risk-taking. A response that pays off in one soil may produce little benefit in another."]], "answer": 2, "exp": "영양 부족에 뿌리로 대응 → 과거 조건과 비용 → 두 식물의 비교로 과거와 현재 조건을 정리합니다. 따라서 (B)−(A)−(C)입니다.", "type": "글의 순서", "stem": "주어진 글 다음에 이어질 글의 순서로 가장 적절한 것을 고르시오.", "choices": ["(A) − (C) − (B)", "(B) − (A) − (C)", "(B) − (C) − (A)", "(C) − (A) − (B)", "(C) − (B) − (A)"], "passage": ""}, {"orig": 38, "source": ["2023-3-09", 38], "given": "If the result does not fit the track, the producer can reverse it.", "passage": "Editing a recording once meant making changes to a physical tape. A person could cut the tape and join pieces together, but a mistake could be costly to undo. Digital recording stores sound in numbers, so a person can change a copy and keep the original. They can try an unusual effect and go back if it does not work. The passage argues that this freedom changes how people make music. A mouse and a screen also let an editor make changes much faster than cutting tape by hand. Timing can be adjusted in very small steps. [[1]] An editor can join two parts where the change is difficult to hear or make a change so striking that it becomes part of the music. [[2]] A producer who wants to move the beginning of a sound can make the change and listen to it right away. [[3]] With less time and effort tied to each trial, there is more room to compare several versions. [[4]] The smallest changes may be used either to hide the edit or to make a new sound audible. [[5]] A producer can keep several versions of a piece while trying a new sound.", "answer": 3, "exp": "③ 'With less time and effort' 문장은 '바꾸고 되돌린다'를 받아 여러 판을 비교할 여유를 말합니다.", "type": "문장 삽입", "stem": "글의 흐름으로 보아, 주어진 문장이 들어가기에 가장 적절한 곳을 고르시오.", "choices": ["①", "②", "③", "④", "⑤"]}, {"orig": 39, "source": ["2023-3-09", 39], "given": "A viewer may know that a thick layer of paint differs from a change made on a computer screen.", "passage": "A person looking at a painting does not have to know how to mix paints to notice that the picture was made in a particular way. Knowing a very little about brushes and paint can help them see a difference between that picture and one made with an editing program. Each tool makes certain things easier and other things harder. Someone who knows more about those differences can ask more detailed questions about what the artist did. [[1]] An art critic might notice that an artist used a material in an unexpected way or produced a result that is difficult to achieve with it. [[2]] The passage says that an awareness of how a work was made can matter at more than one level. [[3]] A viewer can begin with ordinary familiarity. [[4]] That is enough to start thinking about how the two pictures were produced. [[5]] A critic who has worked with the materials may recognize details that the viewer misses.", "answer": 4, "exp": "④ 'That is enough' 문장의 That은 앞의 '두꺼운 물감과 컴퓨터 변화가 다름을 안다'를 가리킵니다.", "type": "문장 삽입", "stem": "글의 흐름으로 보아, 주어진 문장이 들어가기에 가장 적절한 곳을 고르시오.", "choices": ["①", "②", "③", "④", "⑤"]}, {"orig": 40, "source": ["2023-3-09", 40], "passage": "An old record may tell us that a town had a factory without saying much about the people who worked there. A historical novel can use the known facts to imagine how an ordinary worker might have lived. It can add a voice, a conversation, or a feeling that the records do not supply. Such details can help readers think about a part of the past that they might otherwise overlook. They are still imagined details. The passage argues that this freedom can be a strength of historical fiction if it helps bring neglected subjects into view. A historian would need evidence to say that a particular conversation really happened. A novelist can show how a conversation might have happened in the setting. A film set in a poorly documented neighborhood might use records of buildings and jobs to construct a scene around people for whom very little evidence survives. The invented scene can suggest what it felt like to live there. It cannot establish the exact words or actions of people who left no account. The difference helps explain why the story can guide interest toward a subject without serving as proof of every detail.", "summary": "Historical fiction can <<(A)>> readers' interest in overlooked people, but it cannot <<(B)>> what exactly they said or did.", "answer": 2, "exp": "관심을 끌 수는 있지만 실제 말과 행동을 증명하지는 못합니다.", "type": "요약문 완성", "stem": "다음 글의 내용을 한 문장으로 요약하고자 한다. 빈칸 (A), (B)에 들어갈 말로 가장 적절한 것은?", "choicesAB": [["raise", "change"], ["raise", "prove"], ["copy", "guess"], ["end", "prove"], ["hide", "show"]], "choices": ["raise … change", "raise … prove", "copy … guess", "end … prove", "hide … show"]}];
+var VOCAB=[{"w": "confidence", "m": "자신감, 확신", "ex": "A branch of postmodern thought questions that confidence.", "exk": "포스트모던 사상의 한 분야는 그 자신감에 의문을 제기합니다."}, {"w": "uncertain", "m": "불확실한, 확신하기 어려운", "ex": "A plan can be reasonable even when the result is uncertain.", "exk": "결과가 불확실해도 계획은 합리적일 수 있습니다."}, {"w": "awkward", "m": "어색한, 다루기 어려운", "ex": "A blush can change the way an awkward moment ends.", "exk": "얼굴이 붉어지면 어색한 순간이 끝나는 방식이 바뀔 수 있습니다."}, {"w": "nervous", "m": "불안한, 긴장한", "ex": "The nervous system of an octopus is organized in a remarkable way.", "exk": "문어의 신경계는 놀라운 방식으로 조직되어 있습니다."}, {"w": "client", "m": "의뢰인", "ex": "One may be worried about a promise made to a client.", "exk": "한 사람은 고객에게 한 약속을 걱정하고 있을 수 있습니다."}, {"w": "specialist", "m": "전문가", "ex": "In the second arrangement, specialists describe a problem and offer options.", "exk": "두 번째 방식에서는 전문가가 문제를 설명하고 옵션을 제안합니다."}, {"w": "essential", "m": "핵심적인", "ex": "Survival remains essential, but it no longer needs to consume every waking moment.", "exk": "생존은 여전히 필수적이지만, 더 이상 깨어 있는 모든 순간을 다 써 버릴 필요는 없습니다."}, {"w": "immigrant", "m": "이민자", "ex": "", "exk": ""}, {"w": "exclusion", "m": "배제", "ex": "The campaign for women's suffrage challenged an exclusion that was widely accepted.", "exk": "여성 참정권 운동은 널리 받아들여지던 배제에 도전했습니다."}, {"w": "barrier", "m": "장벽", "ex": "A waxy surface can act as a barrier.", "exk": "밀랍 같은 표면은 장벽 역할을 할 수 있습니다."}, {"w": "acceptance", "m": "수용", "ex": "The example illustrates why acceptance and self-acceptance are connected.", "exk": "이 예는 받아들여지는 것과 자기 자신을 받아들이는 것이 왜 연결되어 있는지를 보여 줍니다."}, {"w": "commercial", "m": "상업적인", "ex": "Its commercial and personal uses draw on the same capacity.", "exk": "인터넷의 상업적 용도와 개인적 용도는 같은 능력에 기반합니다."}, {"w": "programmer", "m": "프로그래머, 편성 담당자", "ex": "A programmer can write instructions that produce another set of instructions.", "exk": "프로그래머는 또 다른 명령어 세트를 생성하는 명령어를 작성할 수 있습니다."}, {"w": "playlist", "m": "재생 목록", "ex": "", "exk": ""}, {"w": "retention", "m": "유지", "ex": "Random variation supplies possibilities, while selective retention depends on criteria established by earlier development.", "exk": "무작위 변이는 가능성을 제공하고, 선택적 보존은 이전 발생 단계에서 정해진 기준에 따라 이루어집니다."}, {"w": "sponsor", "m": "후원사", "ex": "Therefore, choosing sponsors and topics carefully is part of being an ethical communicator.", "exk": "그러므로 후원사와 주제를 신중하게 고르는 것은 윤리적인 전달자가 되는 일의 일부입니다."}, {"w": "archive", "m": "기록 보관소", "ex": "", "exk": ""}, {"w": "headline", "m": "기사 제목", "ex": "", "exk": ""}, {"w": "coverage", "m": "포괄 범위, 보도 내용", "ex": "A steady stream of coverage can make many events feel briefly important.", "exk": "꾸준한 보도로 인해 많은 사건이 잠시 중요하게 느껴질 수 있습니다."}, {"w": "interpret", "m": "해석하다", "ex": "Other questions can remain about how to interpret the result.", "exk": "그래도 그 결과를 어떻게 해석할지에 대한 다른 질문들은 남을 수 있습니다."}, {"w": "heartbeat", "m": "심장 박동", "ex": "", "exk": ""}, {"w": "preparation", "m": "준비", "ex": "Relaxation and preparation for effort call for different uses of attention.", "exk": "휴식과 노력할 준비는 주의를 서로 다르게 써야 합니다."}, {"w": "interpretation", "m": "해석", "ex": "Creative interpretation and respect for evidence can coexist.", "exk": "창의적인 해석과 증거에 대한 존중은 함께 있을 수 있습니다."}, {"w": "textile", "m": "직물", "ex": "", "exk": ""}, {"w": "fiber", "m": "식이섬유, 섬유", "ex": "The reading uses a fiber-optic cable project in Africa as an example.", "exk": "이 글은 아프리카의 광섬유 케이블 사업을 예로 듭니다."}, {"w": "manufactured", "m": "제조된", "ex": "", "exk": ""}, {"w": "restore", "m": "회복하다, 되돌리다", "ex": "After a disagreement one touch may serve as an attempt to restore contact.", "exk": "다툼이 있은 뒤에는 한 번의 손길이 다시 가까워지려는 시도의 역할을 할 수 있습니다."}, {"w": "suburb", "m": "교외", "ex": "", "exk": ""}, {"w": "highway", "m": "고속도로", "ex": "", "exk": ""}, {"w": "leisure", "m": "여가", "ex": "", "exk": ""}, {"w": "streetcar", "m": "전차", "ex": "", "exk": ""}, {"w": "label", "m": "명칭, 표시", "ex": "A label can tell shoppers what is in a food product.", "exk": "라벨은 쇼핑객에게 식품에 무엇이 들어 있는지 알려줄 수 있습니다."}, {"w": "relationship", "m": "관계", "ex": "Growth can change that relationship.", "exk": "성장은 그 관계를 바꿀 수 있습니다."}, {"w": "unsolved", "m": "풀리지 않은", "ex": "", "exk": ""}, {"w": "inventor", "m": "발명가", "ex": "An inventor can seek a patent or try to keep valuable information secret.", "exk": "발명가는 특허를 추구하거나 귀중한 정보를 비밀로 유지하려고 노력할 수 있습니다."}, {"w": "heredity", "m": "유전", "ex": "", "exk": ""}, {"w": "independently", "m": "독립적으로", "ex": "Another team finds that it can obtain a similar result independently.", "exk": "다른 연구팀은 독자적으로 비슷한 결과를 얻을 수 있다는 것을 알아냅니다."}, {"w": "manageable", "m": "감당할 수 있는", "ex": "", "exk": ""}, {"w": "innovation", "m": "혁신", "ex": "This approach illustrates the value of analogy in introducing innovation.", "exk": "이러한 접근 방식은 혁신을 소개할 때 비유가 지니는 가치를 보여 줍니다."}, {"w": "reproduce", "m": "번식하다, 복제하다", "ex": "This transfer can help the plant reproduce.", "exk": "이러한 이동은 식물이 번식하는 데 도움이 될 수 있습니다."}, {"w": "consumer", "m": "소비자", "ex": "Consumers who spend more on gasoline may have less money left for other purchases.", "exk": "휘발유에 더 많은 돈을 쓰는 소비자들은 다른 물건을 살 돈이 줄어들 수 있습니다."}, {"w": "circulate", "m": "순환하다, 유통되다", "ex": "Both concerns arise because words circulate between people.", "exk": "두 우려 모두 말이 사람들 사이에서 돌고 돌기 때문에 생깁니다."}, {"w": "remote", "m": "멀게 느껴지는, 외딴", "ex": "The idea can also apply to other problems that seem remote.", "exk": "이 아이디어는 원격으로 보이는 다른 문제에도 적용될 수 있습니다."}, {"w": "supervise", "m": "감독하다", "ex": "", "exk": ""}, {"w": "distributed", "m": "분산된", "ex": "Mass culture names the material as it is produced and distributed.", "exk": "대중 문화(mass culture)는 생산되고 배포되는 자료 그 자체를 가리킵니다."}, {"w": "workforce", "m": "노동 인력", "ex": "", "exk": ""}, {"w": "flexible", "m": "유연한", "ex": "This can make development more flexible.", "exk": "이를 통해 개발을 더욱 유연하게 만들 수 있습니다."}, {"w": "productivity", "m": "생산성", "ex": "", "exk": ""}, {"w": "stereotype", "m": "고정관념", "ex": "The wealthy roles challenged a stereotype held in the setting of the study.", "exk": "부유한 역할은 연구 환경에서 고정관념에 도전했습니다."}, {"w": "generalization", "m": "일반화", "ex": "", "exk": ""}, {"w": "revision", "m": "수정", "ex": "Successful design is therefore an ongoing process of observation, revision, and evaluation.", "exk": "그러므로 성공적인 디자인은 관찰, 수정, 평가가 계속 이어지는 과정입니다."}, {"w": "nutrient", "m": "영양소, 영양분", "ex": "She might propose that the soil contains too little of a necessary nutrient.", "exk": "그 연구자는 그 흙에 필요한 양분이 너무 적게 들어 있다고 제안할 수 있습니다."}, {"w": "allocation", "m": "배분", "ex": "", "exk": ""}, {"w": "conserve", "m": "아끼다", "ex": "", "exk": ""}, {"w": "dependable", "m": "신뢰할 만한, 신뢰할 수 있는", "ex": "Providing a dependable food supply is a major responsibility of national governments.", "exk": "믿을 수 있는 식량 공급을 제공하는 것은 각국 정부의 중요한 책임입니다."}, {"w": "reverse", "m": "뒤집다, 뒤바꾸다", "ex": "Six months later the situation is reversed.", "exk": "6개월 후 상황은 역전됐다."}, {"w": "audible", "m": "들을 수 있는", "ex": "", "exk": ""}, {"w": "editor", "m": "편집자", "ex": "An editor may still call it entertainment when comparing it with political reporting.", "exk": "그래도 편집자는 정치 보도와 비교할 때 그것을 오락이라고 부를 수 있습니다."}, {"w": "critic", "m": "비평가, 비판하는 사람", "ex": "Critics also point to the cost of repeatedly sharing distress.", "exk": "비판하는 사람들은 또한 고통을 반복해서 함께 나누는 데 따르는 대가를 지적합니다."}, {"w": "familiarity", "m": "친숙함", "ex": "Familiarity can increase interest and make a story feel real.", "exk": "친숙함은 흥미를 높이고 이야기를 실제처럼 느끼게 할 수 있습니다."}, {"w": "material", "m": "재료, 물질적인", "ex": "Some materials cost money that the team may not have.", "exk": "어떤 재료는 팀에게 없을 수도 있는 돈이 듭니다."}, {"w": "novelist", "m": "소설가", "ex": "", "exk": ""}, {"w": "document", "m": "문서", "ex": "The Oxford English Dictionary publishes supplements that document new words and expressions.", "exk": "옥스퍼드 영어 사전은 새로운 단어와 표현을 기록하는 증보판을 펴냅니다."}, {"w": "neglected", "m": "소홀히 다뤄진", "ex": "This helps explain the author's hope that some neglected illnesses could get more attention.", "exk": "이것은 방치된 일부 질병이 더 많은 관심을 받을 수 있으리라는 글쓴이의 희망을 설명하는 데 도움이 됩니다."}];
+var CIRC=['','①','②','③','④','⑤'];
+var KEY='midMock19';
+var guest=/mode=guest/.test(location.search);
+var mem={};
+function load(){if(guest)return mem;try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return mem}}
+function save(){if(guest)return;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+var st=load();st.known=st.known||{};st.ans=st.ans||{};
+var step=st.graded?'result':(Object.keys(st.ans).length?'exam':'vocab');
+var timerId=null;
+function $(id){return document.getElementById(id)}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function say(w){var a=say.a||(say.a=new Audio());a.src='../../audio/'+w.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.mp3';var p=a.play();if(p)p.catch(function(){})}
+
+function steps(){
+  var s=$('steps');s.innerHTML='';
+  [['vocab','1. 단어 학습','주요 단어 '+VOCAB.length+'개'],['quiz','2. 단어 확인','뜻 고르기'],['exam','3. 모의고사','17문항'],['result','4. 채점·해설','']].forEach(function(x){
+    var b=el('button',step===x[0]?'on':'',x[1]+(x[2]?'<span>'+x[2]+'</span>':''));
+    if(x[0]==='result'&&!st.graded)b.disabled=true,b.style.opacity=.45;
+    b.onclick=function(){go(x[0])};s.appendChild(b)});
+}
+function go(s){step=s;render();scrollTo(0,0)}
+
+function render(){
+  steps();var m=$('main');m.innerHTML='';
+  $('omr').classList.toggle('hidden',!(step==='exam'||step==='result'));
+  if(timerId){clearInterval(timerId);timerId=null}
+  if(step==='vocab')vocab(m);else if(step==='quiz')quiz(m);else exam(m);
+}
+
+/* ---------- 1. 단어 학습 ---------- */
+function vocab(m){
+  var c=el('div','card');
+  var n=Object.keys(st.known).filter(function(k){return st.known[k]}).length;
+  c.innerHTML='<b>모의고사를 풀기 전에 주요 단어부터 외워요.</b><div class="lead">모두 중급 독해 지문에 나온 단어이고, 모의고사에도 나옵니다. 뜻을 가린 채 먼저 떠올려 보고, 칸을 눌러 확인하세요. 🔊를 누르면 발음이 나옵니다. 외운 단어는 <b>외웠어요</b>를 눌러 표시하세요.</div><div class="prog"><i style="width:'+(n/VOCAB.length*100)+'%"></i></div><div class="row"><span id="kn">'+n+' / '+VOCAB.length+' 외움</span><span style="flex:1"></span></div>';
+  var r=c.lastChild;
+  var hideAll=st.hide!==false;
+  var t=el('button','btn sub',hideAll?'뜻 모두 보기':'뜻 모두 가리기');t.onclick=function(){st.hide=!hideAll;save();render()};r.appendChild(t);
+  var g=el('button','btn','단어 확인 퀴즈 →');g.onclick=function(){go('quiz')};r.appendChild(g);
+  m.appendChild(c);
+  var grid=el('div','vgrid');
+  VOCAB.forEach(function(v,i){
+    var d=el('div','vc'+(st.known[v.w]?' done':''));
+    d.innerHTML='<div class="vw"><span class="n">'+(i+1)+'</span><span>'+esc(v.w)+'</span></div><div class="vm'+(hideAll?' hide':'')+'"><span>'+esc(v.m)+'</span></div>'+(v.ex?'<div class="vex">'+esc(v.ex)+'</div><div class="vexk">'+esc(v.exk)+'</div>':'');
+    var sb=el('button','say','🔊');sb.title='발음 듣기';sb.onclick=function(){say(v.w)};d.firstChild.appendChild(sb);
+    var vm=d.querySelector('.vm');vm.onclick=function(){vm.classList.toggle('hide')};
+    var ck=el('button','chk',st.known[v.w]?'외움 ✓':'외웠어요');ck.onclick=function(){st.known[v.w]=!st.known[v.w];save();d.classList.toggle('done',!!st.known[v.w]);ck.textContent=st.known[v.w]?'외움 ✓':'외웠어요';var k=Object.keys(st.known).filter(function(x){return st.known[x]}).length;$('kn').textContent=k+' / '+VOCAB.length+' 외움';c.querySelector('.prog i').style.width=(k/VOCAB.length*100)+'%'};
+    d.appendChild(ck);grid.appendChild(d)});
+  m.appendChild(grid);
+  var e=el('div','card row');var b=el('button','btn','단어 확인 퀴즈 →');b.onclick=function(){go('quiz')};e.appendChild(b);
+  var b2=el('button','btn sub','바로 모의고사 풀기');b2.onclick=function(){go('exam')};e.appendChild(b2);m.appendChild(e);
+}
+
+/* ---------- 2. 단어 확인 ---------- */
+var qz=null;
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function newQuiz(list){qz={items:shuffle(list).slice(0,20),i:0,score:0,wrong:[]}}
+function quiz(m){
+  if(!qz)newQuiz(VOCAB);
+  var c=el('div','card');m.appendChild(c);
+  if(qz.i>=qz.items.length){
+    c.innerHTML='<div class="score"><div>단어 확인 결과</div><div class="big">'+qz.score+' / '+qz.items.length+'</div></div>';
+    if(qz.wrong.length){var w=el('div','',('<p><b>틀린 단어</b></p>'+qz.wrong.map(function(v){return '<div>'+esc(v.w)+' — '+esc(v.m)+'</div>'}).join('')));c.appendChild(w)}
+    var r=el('div','row');r.style.marginTop='12px';
+    if(qz.wrong.length){var b0=el('button','btn sub','틀린 단어만 다시');b0.onclick=function(){var w=qz.wrong;newQuiz(w);render()};r.appendChild(b0)}
+    var b1=el('button','btn sub','새로 20문제');b1.onclick=function(){newQuiz(VOCAB);render()};r.appendChild(b1);
+    var b2=el('button','btn','모의고사 시작 →');b2.onclick=function(){go('exam')};r.appendChild(b2);
+    c.appendChild(r);return;
+  }
+  var v=qz.items[qz.i];
+  var others=shuffle(VOCAB.filter(function(x){return x.w!==v.w})).slice(0,3);
+  var opts=shuffle([v].concat(others));
+  c.innerHTML='<div class="row"><span class="lead">'+(qz.i+1)+' / '+qz.items.length+'</span><span style="flex:1"></span><span class="lead">맞힘 '+qz.score+'</span></div><div class="qz-word">'+esc(v.w)+'</div>';
+  var sb=el('button','say','🔊');sb.style.display='block';sb.style.margin='0 auto';sb.onclick=function(){say(v.w)};c.appendChild(sb);
+  var o=el('div','qz-opts');var done=false;
+  opts.forEach(function(x){var b=el('button','',esc(x.m));b.onclick=function(){if(done)return;done=true;
+    if(x===v){b.className='ok';qz.score++}else{b.className='no';qz.wrong.push(v);[].forEach.call(o.children,function(bb,k){if(opts[k]===v)bb.className='ok'})}
+    setTimeout(function(){qz.i++;render()},x===v?600:1300)};o.appendChild(b)});
+  c.appendChild(o);
+}
+
+/* ---------- 3. 모의고사 ---------- */
+function mark(s,ul){
+  s=esc(s);
+  s=s.replace(/\{(\d)\|([^}]*)\}/g,function(_,n,t){return ul?'<span class="cn">'+CIRC[n]+'</span><u>'+t+'</u>':'<span class="cn">'+CIRC[n]+'</span> '+t});
+  s=s.replace(/\{_\|([^}]*)\}/g,'<u>$1</u>');
+  s=s.replace(/\[\[(\d)\]\]/g,function(_,n){return '<span class="cn">( '+CIRC[n]+' )</span>'});
+  s=s.replace(/&lt;&lt;([^&]*)&gt;&gt;/g,function(_,t){return t?'<span class="cn">'+t+'</span><span class="blank" style="min-width:90px"></span>':'<span class="blank"></span>'});
+  return s;
+}
+function chart(c){
+  var W=560,H=280,L=46,B=40,T=34,R=10,max=50,gw=(W-L-R)/c.rows.length,bw=26;
+  var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="max-width:560px;font-family:Georgia,serif" role="img" aria-label="'+esc(c.title)+'">';
+  s+='<text x="'+W/2+'" y="18" text-anchor="middle" font-size="15" font-weight="700">'+esc(c.title)+'</text>';
+  for(var v=0;v<=max;v+=10){var y=H-B-(H-B-T)*v/max;s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#ccc" stroke-width="1"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="12">'+v+'</text>'}
+  s+='<text x="8" y="'+(T-16)+'" font-size="12">(%)</text>';
+  c.rows.forEach(function(r,i){var x0=L+gw*i+gw/2-bw-2;[1,2].forEach(function(k,j){var h=(H-B-T)*r[k]/max,x=x0+j*(bw+4),y=H-B-h;
+    s+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+h+'" fill="'+(j?'#333':'#fff')+'" stroke="#333" stroke-width="1.3"/><text x="'+(x+bw/2)+'" y="'+(y-4)+'" text-anchor="middle" font-size="12">'+r[k]+'</text>'});
+    s+='<text x="'+(L+gw*i+gw/2)+'" y="'+(H-B+18)+'" text-anchor="middle" font-size="13.5">'+esc(r[0])+'</text>'});
+  s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-B)+'" y2="'+(H-B)+'" stroke="#333"/>';
+  var lx=W-170;s+='<rect x="'+lx+'" y="'+(T-6)+'" width="12" height="12" fill="#fff" stroke="#333"/><text x="'+(lx+17)+'" y="'+(T+5)+'" font-size="12.5">'+c.series[0]+'</text><rect x="'+(lx+70)+'" y="'+(T-6)+'" width="12" height="12" fill="#333"/><text x="'+(lx+87)+'" y="'+(T+5)+'" font-size="12.5">'+c.series[1]+'</text>';
+  return s+'</svg>';
+}
+function notice(n){
+  var s='<div class="notice"><h3>'+esc(n.title)+'</h3><div class="ld">'+esc(n.lead)+'</div><ul>';
+  n.items.forEach(function(it){s+='<li><span class="k">'+esc(it[0])+'</span>'+(Array.isArray(it[1])?'<ul>'+it[1].map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':': '+esc(it[1]))+'</li>'});
+  return s+'</ul></div>';
+}
+var EN_CHOICE={'함축 의미':1,'심경 변화':1,'글의 주제':1,'글의 제목':1,'빈칸 추론 (낱말)':1,'빈칸 추론 (구)':1,'요약문 완성':1};
+function qnode(q,i,graded){
+  var d=el('div','q');d.id='q'+(i+1);
+  d.appendChild(el('div','qh','<span class="no">'+(i+1)+'.</span>'+esc(q.stem)+'<span class="ty">'+esc(q.type)+'</span>'));
+  if(q.chart)d.appendChild(el('div','chart',chart(q.chart)));
+  if(q.notice)d.appendChild(el('div','',notice(q.notice)));
+  if(q.given)d.appendChild(el('div','box',esc(q.given)));
+  if(q.passage)d.appendChild(el('div','ps',mark(q.passage,q.orig===29||q.orig===30)));
+  if(q.parts)d.appendChild(el('div','parts',q.parts.map(function(p){return '<p><b>('+p[0]+')</b> '+esc(p[1])+'</p>'}).join('')));
+  if(q.notes)d.appendChild(el('div','notes',q.notes.map(function(n){return '* '+esc(n[0])+': '+esc(n[1])}).join('&nbsp;&nbsp; ')));
+  if(q.summary){d.appendChild(el('div','sumarrow','↓'));d.appendChild(el('div','sum',mark(q.summary)))}
+  var numOnly=q.choices[0]==='①';
+  var o=el('div','opts'+(numOnly?' inline':'')+(EN_CHOICE[q.type]?' en':''));
+  q.choices.forEach(function(ch,k){
+    var lab=numOnly?CIRC[k+1]:'<span class="c">'+CIRC[k+1]+'</span><span>'+(q.choicesAB?esc(q.choicesAB[k][0])+' <span style="color:#888">……</span> '+esc(q.choicesAB[k][1]):esc(ch))+'</span>';
+    var b=el('button','',lab);
+    var a=st.ans[i+1];
+    if(graded){if(k+1===q.answer)b.classList.add('right');else if(a===k+1)b.classList.add('wrong');b.disabled=true}
+    else if(a===k+1)b.classList.add('sel');
+    b.onclick=function(){st.ans[i+1]=(st.ans[i+1]===k+1?0:k+1);save();[].forEach.call(o.children,function(bb,kk){bb.classList.toggle('sel',st.ans[i+1]===kk+1)});cells()};
+    o.appendChild(b)});
+  if(q.choicesAB){var hd=el('div','',' ');hd.innerHTML='<div style="display:flex;gap:8px;padding:0 12px;font:700 14px Georgia,serif;color:#555"><span style="width:20px"></span><span>(A) …… (B)</span></div>';d.appendChild(hd)}
+  d.appendChild(o);
+  if(graded){var a=st.ans[i+1]||0;d.appendChild(el('div','exp','<b>'+(a===q.answer?'정답입니다.':'오답 · 정답 '+CIRC[q.answer]+(a?' (내 답 '+CIRC[a]+')':' (무응답)'))+'</b><br>'+esc(q.exp)))}
+  return d;
+}
+function cells(){
+  var c=$('cells');c.innerHTML='';
+  EXAM.forEach(function(q,i){var a=st.ans[i+1];var b=el('button','',(i+1)+'');
+    if(st.graded)b.className=a===q.answer?'ok':'no';else if(a)b.className='a',b.innerHTML=(i+1)+'<br>'+CIRC[a];
+    if(!st.graded&&a){b.style.fontSize='10px'}
+    b.onclick=function(){var t=$('q'+(i+1));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})};c.appendChild(b)});
+  $('submit').textContent=st.graded?'다시 풀기':'채점';
+}
+function fmt(s){var m=Math.floor(s/60),x=s%60;return (m<10?'0':'')+m+':'+(x<10?'0':'')+x}
+function exam(m){
+  var graded=!!st.graded&&step==='result';
+  if(step==='result'&&!st.graded){step='exam'}
+  if(graded){
+    var n=EXAM.filter(function(q,i){return st.ans[i+1]===q.answer}).length;
+    var c=el('div','card score','<div>채점 결과</div><div class="big">'+n+' / 17</div><div class="lead">'+(st.time?'풀이 시간 '+fmt(st.time)+' · ':'')+'틀린 문제는 아래 해설을 꼭 읽어 보세요.</div>');
+    var t='<table class="res"><tr><th>번호</th>'+EXAM.map(function(q,i){return '<th>'+(i+1)+'</th>'}).join('')+'</tr><tr><th>정답</th>'+EXAM.map(function(q){return '<td>'+CIRC[q.answer]+'</td>'}).join('')+'</tr><tr><th>내 답</th>'+EXAM.map(function(q,i){var a=st.ans[i+1];return '<td class="'+(a===q.answer?'o':'x')+'">'+(a?CIRC[a]:'-')+'</td>'}).join('')+'</tr></table>';
+    var w=el('div','','');w.style.overflowX='auto';w.innerHTML=t;c.appendChild(w);
+    var r=el('div','row');r.style.justifyContent='center';r.style.marginTop='12px';
+    var only=el('button','btn sub',st.onlyWrong?'모든 문제 보기':'틀린 문제만 보기');only.onclick=function(){st.onlyWrong=!st.onlyWrong;save();render()};r.appendChild(only);
+    var vb=el('button','btn sub','단어 다시 보기');vb.onclick=function(){go('vocab')};r.appendChild(vb);
+    c.appendChild(r);m.appendChild(c);
+    $('timer').textContent='';
+  }else{
+    var c2=el('div','card','<b>읽기 영역 1~17번</b> <span class="lead">(수능 20~24·29~40번 유형)</span><div class="lead">권장 시간 30분. 답을 고르면 아래 답안표에 표시되고, 다 풀면 <b>채점</b>을 누르세요. 종이(PDF)로 풀었다면 여기서 답만 골라 채점해도 됩니다.</div>');
+    m.appendChild(c2);
+    if(!st.start)st.start=Date.now(),save();
+    var tick=function(){$('timer').textContent='⏱ '+fmt(Math.floor((Date.now()-st.start)/1000))};tick();timerId=setInterval(tick,1000);
+  }
+  EXAM.forEach(function(q,i){if(graded&&st.onlyWrong&&st.ans[i+1]===q.answer)return;m.appendChild(qnode(q,i,graded))});
+  cells();
+}
+$('submit').onclick=function(){
+  if(st.graded){if(!confirm('답안을 지우고 처음부터 다시 풀까요?'))return;st.ans={};st.graded=false;st.start=0;st.time=0;st.onlyWrong=false;save();go('exam');return}
+  var left=EXAM.filter(function(q,i){return !st.ans[i+1]}).length;
+  if(left&&!confirm(left+'문항을 풀지 않았습니다. 채점할까요?'))return;
+  st.graded=true;st.time=st.start?Math.floor((Date.now()-st.start)/1000):0;save();go('result');
+};
+
+render();
+</script>
+</body>
+</html>
