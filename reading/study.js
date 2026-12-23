@@ -239,10 +239,13 @@ const player = byId('audioPlayer');
 
 const speech = window.speechSynthesis;
 let cancelVoiceWait;
+let resetPassageAudio;
 speech?.getVoices();
 
 function stopAudio() {
   playbackRequest++;
+  player.onended = null;
+  resetPassageAudio?.();
   player.pause();
   cancelVoiceWait?.();
   if (speech?.speaking || speech?.pending) speech.cancel();
@@ -317,6 +320,37 @@ function speak(id,text = '') {
   if (playback) playback.catch(error => {
     if (error.name !== 'AbortError') offerPlayer();
   });
+}
+
+// 전체 지문 듣기: 문장 음성을 차례로 이어서 재생해요.
+function passageAudioButton(sentences,spans) {
+  const button = element('button','passage-audio');
+  button.type = 'button';
+  let playing = false;
+  const show = () => { button.textContent = playing ? '■ 멈추기' : '▶ 전체 지문 듣기'; };
+  const play = index => {
+    const [english,,audio] = sentences[index];
+    speak(audio,english);
+    playing = true;
+    show();
+    spans[index].classList.add('playing');
+    resetPassageAudio = () => {
+      playing = false;
+      show();
+      spans[index].classList.remove('playing');
+      resetPassageAudio = undefined;
+    };
+    player.onended = () => {
+      if (index + 1 < sentences.length) play(index + 1);
+      else stopAudio();
+    };
+  };
+  button.onclick = () => {
+    if (playing) stopAudio();
+    else play(0);
+  };
+  show();
+  return button;
 }
 
 const customMeaning = element('input');
@@ -928,12 +962,14 @@ function renderPassage(passage,key) {
   fullText.replaceChildren();
   const paragraph = element('p','full-text');
   paragraph.lang = 'en';
-  passage.sentences.forEach(([sentence],index) => {
+  const spans = passage.sentences.map(([sentence],index) => {
     if (index) paragraph.append(' ');
     const span = element('span');
     vocabularyText(span,sentence,vocabulary);
     paragraph.append(span);
+    return span;
   });
+  if (readingLevel === 'beginner') fullText.append(passageAudioButton(passage.sentences,spans));
   fullText.append(paragraph);
   byId('passageWords')?.closest('details')?.remove();
   replace(byId('sentences'),...passage.sentences.map(([english,korean,audio,sourceGrammar],index) => {
