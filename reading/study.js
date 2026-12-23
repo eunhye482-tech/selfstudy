@@ -252,7 +252,7 @@ function stopAudio() {
   player.hidden = true;
 }
 
-function speakEnglish(text) {
+function speakEnglish(text,rate = 0.9) {
   if (!speech || !('SpeechSynthesisUtterance' in window)) {
     notify('이 브라우저에서 영어 음성을 재생할 수 없어요.');
     return;
@@ -268,7 +268,7 @@ function speakEnglish(text) {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.voice = voice;
     utterance.lang = voice.lang.replace(/_/g,'-');
-    utterance.rate = 0.9;
+    utterance.rate = rate;
     utterance.onerror = () => {
       if (request === playbackRequest) notify('영어 음성을 재생할 수 없어요. 기기의 영어 음성 설정을 확인해 주세요.');
     };
@@ -299,10 +299,10 @@ function speakEnglish(text) {
   speech.addEventListener('voiceschanged',onVoicesChanged);
 }
 
-function speak(id,text = '') {
+function speak(id,text = '',rate = 1) {
   stopAudio();
   if (!id && text) {
-    speakEnglish(text);
+    speakEnglish(text,rate < 1 ? rate : undefined);
     return;
   }
   const request = playbackRequest;
@@ -316,6 +316,8 @@ function speak(id,text = '') {
   };
   player.src = typeof id === 'string' && /^\/2\/audio\/\d+\.mp3$/.test(id)
     ? id : audioBase + Math.floor((id - 1) / 512) + '/' + id + '.mp3';
+  // 전체 지문 등과 같은 재생기라서 매번 속도를 다시 정해요.
+  player.defaultPlaybackRate = player.playbackRate = rate;
   const playback = player.play();
   if (playback) playback.catch(error => {
     if (error.name !== 'AbortError') offerPlayer();
@@ -4406,7 +4408,7 @@ function renderBooks() {
     listen.type = 'button';
     listen.lang = 'en';
     listen.onclick = () => {
-      speak(audio,english);
+      speak(audio,english,0.7);
       const englishVisible = listen.lang === 'en';
       listen.textContent = englishVisible ? korean : english;
       listen.lang = englishVisible ? 'ko' : 'en';

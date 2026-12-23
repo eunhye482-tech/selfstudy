@@ -363,8 +363,9 @@
     };
   }
 
-  let wordAudio;
-  let wordAudioContext;
+  // 단어는 천천히 읽어요(1 = 원래 속도, 음높이는 그대로).
+  const WORD_RATE = 0.7;
+  const wordAudio = new Audio();
   let wordVoiceWorker;
   let pronunciationRequest = 0;
   let voiceTimeout;
@@ -373,8 +374,7 @@
   function pronounce(word, status) {
     const request = ++pronunciationRequest;
     clearTimeout(voiceTimeout);
-    wordAudio?.stop();
-    wordAudio = undefined;
+    wordAudio.pause();
     status.textContent = '미국 영어 음성을 준비하고 있어요…';
 
     const fail = () => {
@@ -387,9 +387,9 @@
     };
 
     try {
-      wordAudioContext ??= new AudioContext();
-      const readyToPlay = wordAudioContext.resume();
-      readyToPlay.catch(fail);
+      // 누른 순간 소리 없는 파일을 틀어 둬야 휴대폰에서 음성 준비 뒤에도 재생돼요.
+      wordAudio.src = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
+      wordAudio.play().catch(() => {});
       wordVoiceWorker ??= new Worker(new URL('../word-voice.js?v=1', location.href), {type:'module'});
       wordVoiceWorker.onerror = fail;
       wordVoiceWorker.onmessage = async ({data}) => {
@@ -399,18 +399,12 @@
           return;
         }
         try {
-          const audio = await wordAudioContext.decodeAudioData(data.bytes);
-          await readyToPlay;
+          URL.revokeObjectURL(wordAudio.src);
+          wordAudio.src = URL.createObjectURL(new Blob([data.bytes], {type:'audio/wav'}));
+          wordAudio.defaultPlaybackRate = wordAudio.playbackRate = WORD_RATE;
+          await wordAudio.play();
           if (request !== pronunciationRequest) return;
           clearTimeout(voiceTimeout);
-          const source = wordAudioContext.createBufferSource();
-          source.buffer = audio;
-          source.connect(wordAudioContext.destination);
-          source.onended = () => {
-            if (wordAudio === source) wordAudio = undefined;
-          };
-          wordAudio = source;
-          source.start();
           status.textContent = '';
         } catch {
           fail();
