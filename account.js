@@ -364,7 +364,7 @@
   }
 
   // 단어는 천천히 읽어요(1 = 원래 속도, 음높이는 그대로).
-  const WORD_RATE = 0.7;
+  const WORD_RATE = 0.6;
   const wordAudio = new Audio();
   let wordVoiceWorker;
   let pronunciationRequest = 0;
