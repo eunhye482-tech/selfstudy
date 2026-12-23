@@ -69,8 +69,10 @@ button.wrong{border-color:var(--acc)!important;color:var(--acc)}
 <script>
 {
 const $=i=>document.getElementById(i),app=$('app');
-// 단어와 음성은 voca/intermediate/data/set<n>.json, audio/set<n>.json (자주 쓰는 단어부터 30개씩)
-const SETS=45,KEY='voca:advanced:3',BOOKS='reading4:books',WRONG_BOOK='Voca 틀린 단어';
+// 고급 Level 1·2·3 (?level=). 단어와 음성은 Level 1 = data/, audio/  Level 2·3 = level2/, level3/ 안의 data/, audio/ (자주 쓰는 단어부터 30개씩)
+// SETS 가 0 인 Level 은 아직 준비 중이에요. Level 1 의 KEY 는 예전 그대로라 학습 기록이 이어져요.
+const LEVEL=+new URLSearchParams(location.search).get('level')||1;
+const SETS={1:45,2:0,3:0}[LEVEL]??0,DIR=LEVEL>1?`level${LEVEL}/`:'',KEY='voca:advanced:3'+(LEVEL>1?':l'+LEVEL:''),BOOKS='reading4:books',WRONG_BOOK='Voca 틀린 단어';
 const guest=new URLSearchParams(location.search).get('mode')==='guest';
 // 체험(guest) 모드는 초급 Voca와 같이 부모 화면의 임시 저장소를 써요.
 let temp=new Map();
@@ -223,11 +225,12 @@ function load(){
   hush();nav();drawSets();const me=++turn,n=st.set+1,b=$('sets').children[st.set];
   $('sets').scrollLeft=b.offsetLeft-$('sets').offsetLeft-$('sets').clientWidth/2+b.clientWidth/2;
   app.innerHTML='<p>단어를 불러오는 중…</p>';W=[];
-  A=get('audio/set'+n+'.json').catch(()=>null);
-  get('data/set'+n+'.json').then(w=>{if(me!==turn)return;W=w;go(st.step)})
+  A=get(DIR+'audio/set'+n+'.json').catch(()=>null);
+  get(DIR+'data/set'+n+'.json').then(w=>{if(me!==turn)return;W=w;go(st.step)})
     .catch(()=>{if(me===turn)app.innerHTML='<p>단어를 불러오지 못했어요. 새로고침해 주세요.</p>'});
 }
-load();
+document.querySelector('h1').textContent=document.title=`Voca 고급 Level ${LEVEL}`;
+if(SETS)load();else{$('nav').hidden=true;app.innerHTML='<div class="card"><p class="big">준비 중</p><p class="ko">이 Level의 단어는 곧 올라와요.</p></div>'}
 }
 </script>
 </body>

@@ -95,7 +95,7 @@ function render() {
     return;
   }
   if (menu === 'Voca') {
-    // Voca: 초급 > Level 1·2·3 (voca/beginner/), 중급·고급은 Level 없이 바로 열려요 (voca/intermediate/, voca/advanced/). 모두 30개씩 세트
+    // Voca: 초급·고급 > Level 1·2·3 (voca/beginner/, voca/advanced/), 중급은 Level 없이 바로 열려요 (voca/intermediate/). 모두 30개씩 세트
     const heading = document.createElement('h2');
     heading.textContent = subjects[menu][0];
     content.append(heading);
@@ -117,10 +117,21 @@ function render() {
         return;
       }
     }
-    if (level === '중급' || level === '고급') {
+    if (level === '고급') {
+      for (const grade of [1, 2, 3]) {
+        $('grades').append(btn('Level ' + grade, () => {
+          if (middleGrammarGrade === grade) return;
+          middleGrammarGrade = grade;
+          render();
+        }, middleGrammarGrade === grade));
+      }
+    }
+    if (level === '중급' || (level === '고급' && [1, 2, 3].includes(middleGrammarGrade))) {
       const voca = document.createElement('iframe');
-      voca.src = '../voca/' + (level === '고급' ? 'advanced' : 'intermediate') + '/index.html' + (guestMode ? '?mode=guest' : '');
-      voca.title = level + ' Voca';
+      voca.src = level === '고급'
+        ? '../voca/advanced/index.html?level=' + middleGrammarGrade + (guestMode ? '&mode=guest' : '')
+        : '../voca/intermediate/index.html' + (guestMode ? '?mode=guest' : '');
+      voca.title = level === '고급' ? '고급 Level ' + middleGrammarGrade + ' Voca' : level + ' Voca';
       voca.setAttribute('allow', 'autoplay');
       voca.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
       content.append(voca);
