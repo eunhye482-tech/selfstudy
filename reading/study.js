@@ -4408,7 +4408,7 @@ function renderBooks() {
     listen.type = 'button';
     listen.lang = 'en';
     listen.onclick = () => {
-      speak(audio,english,0.7);
+      speak(audio,english,0.6);
       const englishVisible = listen.lang === 'en';
       listen.textContent = englishVisible ? korean : english;
       listen.lang = englishVisible ? 'ko' : 'en';
