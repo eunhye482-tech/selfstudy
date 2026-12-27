@@ -40,7 +40,7 @@ h3.year{margin:18px 0 8px;font-size:17px;color:#142b48;border-bottom:2px solid #
   <section class="panel">
     <h2>고2 미니 모의고사 · 교사용 해설</h2>
     <p class="muted">정답 → 직독직해(영어 한 줄, 해석 한 줄) → 정답 근거와 오답 풀이 → 단어·숙어 순서예요. 교사용 PDF도 안에서 받을 수 있어요.</p>
-    <p class="muted">한 회는 주제 2 · 제목 2 · 빈칸 추론 4문항이에요.</p>
+    <p class="muted">1~23회는 주제 2 · 제목 2 · 빈칸 추론 4문항, 24회부터는 주제 3 · 제목 2 · 빈칸 추론 3문항이에요.</p>
     <div class="rounds" id="mini"></div>
   </section>
   <section class="panel">
@@ -52,7 +52,7 @@ h3.year{margin:18px 0 8px;font-size:17px;color:#142b48;border-bottom:2px solid #
 <script>
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 // 미니 모의고사 회차 수. 늘릴 때는 listening.js 의 MINI_MOCK_ROUNDS 도 함께 바꿔요
-const MINI_MOCK_ROUNDS = 23;
+const MINI_MOCK_ROUNDS = 26;
 document.getElementById('mini').innerHTML = Array.from({ length: MINI_MOCK_ROUNDS }, (_, i) => '<a href="mini.html?round=' + (i + 1) + '">' + (i + 1) + '회</a>').join('');
 let ALL = [], grade = sessionStorage.getItem('classGrade') || '고2';
 function draw() {

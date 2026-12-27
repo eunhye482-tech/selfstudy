@@ -19,6 +19,8 @@ const exam = JSON.parse(fs.readFileSync(source, 'utf8'));
 const NO = ['', '①', '②', '③', '④', '⑤'];
 const name = `고2 영어 미니 모의고사 ${round}회`;
 const total = exam.reduce((sum, q) => sum + q.pt, 0);
+// 구성은 문항 유형에서 읽습니다. 1~23회는 주제 2 · 제목 2 · 빈칸 추론 4, 24회부터는 주제 3 · 제목 2 · 빈칸 추론 3이에요.
+const kinds = ['주제', '제목', '빈칸 추론'].map(k => `${k} ${exam.filter(q => q.type.startsWith(k)).length}`).join(' · ');
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const fonts = [['Regular', 400], ['Bold', 700]].map(([file, weight]) =>
@@ -36,15 +38,15 @@ const question = q => `<div class="q"><div class="st">${q.n}. ${q.stem}${q.pt ==
   + (q.notes.length ? `<div class="nt">${q.notes.map((n, i) => '*'.repeat(i + 1) + ' ' + n[0] + ': ' + n[1]).join(' &nbsp; ')}</div>` : '')
   + `<div class="o en${q.o.every(o => !o.includes(' ')) ? ' sh' : ''}">${q.o.map((o, i) => `<div><i>${NO[i + 1]}</i>${esc(o)}</div>`).join('')}</div></div>`;
 const examPages = [0, 4].map(start => `<section class="pg">${start
-  ? `<header><b>${name}</b><span class="sub">빈칸 추론</span></header>`
-  : `<header><div><h1>${name}</h1><div class="sub">주제 2 · 제목 2 · 빈칸 추론 4 &nbsp;|&nbsp; 8문항 ${total}점 (3점 표시가 없는 문항은 2점)</div></div><div class="name sub">이름<span></span></div></header>`}
+  ? `<header><b>${name}</b><span class="sub">${[...new Set(exam.slice(start).map(q => q.type.split('(')[0]))].join(' · ')}</span></header>`
+  : `<header><div><h1>${name}</h1><div class="sub">${kinds} &nbsp;|&nbsp; 8문항 ${total}점 (3점 표시가 없는 문항은 2점)</div></div><div class="name sub">이름<span></span></div></header>`}
 <div class="cols">${[start, start + 2].map(i => `<div class="c">${exam.slice(i, i + 2).map(question).join('')}</div>`).join('')}</div></section>`).join('');
 const studentCss = `.vs{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm 4mm}.v{border-top:1.5px solid #111;padding-top:3px;min-width:0}.vn{font-size:10pt}
 .v h3{font-size:7.6pt;color:#555;margin:1mm 0 0;font-weight:700}.v table{border-collapse:collapse;width:100%;font-size:7.7pt;line-height:1.2;letter-spacing:-.02em}.v td{padding:.17mm 0;vertical-align:baseline;border-bottom:.5px solid #ddd}.v td.en{font-size:8.5pt;letter-spacing:0;padding-right:1.3mm;width:1%;white-space:nowrap}
 .cols{display:grid;grid-template-columns:1fr 1fr;column-gap:8mm}.c{min-width:0;position:relative}.c+.c:before{content:'';position:absolute;left:-4mm;top:0;height:100%;border-left:1px solid #bbb}
 .q{break-inside:avoid;margin-bottom:5mm}.st{font-weight:700;margin-bottom:5px}.p{font-size:9.8pt;line-height:1.34;text-align:justify;text-indent:1em}.nt{text-align:right;font-size:8.8pt;margin:3px 0}
 .o{margin-top:4px;font-size:9.8pt;line-height:1.34}.o div{padding-left:1.5em;text-indent:-1.5em}.o i{font:10pt P;margin-right:.45em}.sh{display:flex;flex-wrap:wrap}.sh div{width:33%}
-.bl{display:inline-block;width:120px;border-bottom:1px solid #111;height:.95em}.pt{font-weight:400}`;
+.bl{display:inline-block;width:96px;border-bottom:1px solid #111;height:.95em}.pt{font-weight:400}`;
 
 // ---------------------------------------------------------------- 교사용: 문항마다 1쪽
 const line = s => esc(s).replace(/\[/g, '<mark>').replace(/\]/g, '</mark>').replace(/ \/ /g, ' <i>/</i> ');

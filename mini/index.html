@@ -46,7 +46,7 @@ main{max-width:920px;margin:auto;padding:14px 16px 90px}
 </style>
 </head>
 <body>
-<header><div class="in"><h1 id="title">고2 영어 미니 모의고사<small>주제 2 · 제목 2 · 빈칸 추론 4</small></h1><a class="btn sub" id="pdf">시험지 PDF</a></div></header>
+<header><div class="in"><h1 id="title">고2 영어 미니 모의고사<small></small></h1><a class="btn sub" id="pdf">시험지 PDF</a></div></header>
 <main id="main" aria-live="polite">불러오는 중…</main>
 <div class="bar" id="bar" hidden><div class="in"><span id="count" role="status"></span><button class="btn" id="submit">채점하기</button></div></div>
 <script>
@@ -158,6 +158,7 @@ $('pdf').href = round + '/test.pdf';
 $('pdf').download = `고2-미니모의고사-${round}회-시험지.pdf`;
 fetch(round + '/exam.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(data => {
   EXAM = data;
+  $('title').querySelector('small').textContent = ['주제', '제목', '빈칸 추론'].map(k => k + ' ' + EXAM.filter(q => q.type.startsWith(k)).length).join(' · ');
   if (st.right) step = 'result'; else if (st.ans.some(Boolean)) step = 'test';
   render();
 }).catch(() => { $('main').textContent = '문제를 불러오지 못했어요. 잠시 후 다시 열어 주세요.'; });
