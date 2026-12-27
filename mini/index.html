@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>고2 영어 미니 모의고사</title>
+<script src="../account/config.js?v=2"></script>
+<style>
+*{box-sizing:border-box}
+:root{--c:#56631a;--soft:#f3f6df;--line:#c9d190}
+body{margin:0;background:#f7f8f0;color:#1a1c20;font:16px/1.6 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #1768bb;outline-offset:2px}
+header{background:var(--soft);border-top:5px solid var(--c);border-bottom:1px solid var(--line);padding:14px 16px}
+.in{max-width:920px;margin:auto}
+header .in{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:21px;margin:0;color:var(--c)}h1 small{display:block;font-size:13.5px;font-weight:400;color:#4b5130}
+.btn{display:inline-block;border:2px solid var(--c);border-radius:7px;background:var(--c);color:#fff;font-weight:700;padding:8px 16px;text-decoration:none}
+.btn.sub{background:#fff;color:var(--c)}.btn:disabled{opacity:.6;cursor:wait}
+main{max-width:920px;margin:auto;padding:14px 16px 90px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.steps button{border:2px solid var(--line);background:#fff;border-radius:8px;padding:8px 4px;font-weight:700;color:#3b4215}
+.steps button.on{background:var(--c);border-color:var(--c);color:#fff}.steps button:disabled{opacity:.45;cursor:default}
+.lead{margin:0 0 12px;color:#4a4e58}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:#fff;border:1px solid #dcdfc6;border-radius:10px;padding:14px 16px}
+.card h2{font-size:17px;margin:0 0 4px;color:var(--c)}.card h3{font-size:13.5px;margin:10px 0 2px;color:#5b6147}
+.w{display:grid;grid-template-columns:46% 1fr;gap:8px;width:100%;text-align:left;border:0;border-bottom:1px solid #eceedd;background:none;padding:5px 0;color:inherit}
+.w span:first-child{font-family:Georgia,"Times New Roman",serif;font-size:16.5px;word-break:normal;overflow-wrap:anywhere}.w span:last-child{font-size:15px;align-self:center}
+.hide .w span:last-child{color:transparent;background:#eef0e0;border-radius:4px}.hide .w:is(:hover,:focus,.show) span:last-child{color:inherit;background:none}
+.q{background:#fff;border:1px solid #dcdfc6;border-radius:10px;padding:16px 18px;margin-bottom:16px;scroll-margin-top:10px}
+.st{font-weight:700;margin-bottom:8px}.st em{font-style:normal;font-weight:400;color:#5b6147}
+.p{font:17.5px/1.75 Georgia,"Times New Roman",serif;word-break:normal;margin:0}
+.bl{display:inline-block;width:130px;border-bottom:1.5px solid #222;height:1em}
+.nt{text-align:right;font-size:14px;color:#4a4e58;margin:6px 0 0}
+.o{display:grid;gap:7px;margin-top:12px}
+.o button{display:flex;gap:9px;text-align:left;border:1.5px solid #d8dbc6;background:#fff;border-radius:8px;padding:9px 12px;font:16.5px/1.5 Georgia,"Times New Roman",serif;color:inherit;word-break:normal}
+.o button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.o button:disabled{cursor:default}.o button.good{background:#1f7a45;border-color:#1f7a45}.o button.bad{background:#b3261e;border-color:#b3261e}
+.mark{margin:12px 0 0;font-weight:700}.mark.good{color:#1f7a45}.mark.bad{color:#b3261e}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #dcdfc6;padding:9px 16px}
+.bar .in{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.score{text-align:center;margin-bottom:16px}.score b{display:block;font-size:40px;line-height:1.2;color:var(--c)}.score .row{justify-content:center;margin:12px 0 0}
+@media(max-width:640px){.vs{grid-template-columns:1fr}.q{padding:14px}.steps button{font-size:14.5px}}
+</style>
+</head>
+<body>
+<header><div class="in"><h1 id="title">고2 영어 미니 모의고사<small>주제 2 · 제목 2 · 빈칸 추론 4</small></h1><a class="btn sub" id="pdf">시험지 PDF</a></div></header>
+<main id="main" aria-live="polite">불러오는 중…</main>
+<div class="bar" id="bar" hidden><div class="in"><span id="count" role="status"></span><button class="btn" id="submit">채점하기</button></div></div>
+<script>
+const params = new URLSearchParams(location.search);
+const round = /^\d+$/.test(params.get('round')) ? Number(params.get('round')) : 1;
+const guest = params.get('mode') === 'guest';
+const KEY = 'miniMock' + round;
+const NO = ['', '①', '②', '③', '④', '⑤'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let EXAM = [], step = 'words', hideMeaning = false;
+
+// st.ans: 고른 답, st.right: 채점 결과(문항별 true/false). 정답 번호는 서버에만 있고 여기로 오지 않아요.
+let st = {};
+if (!guest) try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { st = {}; }
+if (!Array.isArray(st.ans)) st = { ans: [], right: null };
+function save() { if (!guest) try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* 저장 공간이 없으면 이번 화면에서만 */ } }
+
+function say(text) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/\bA\b|\bB\b|~|-(er|ing)\b/g, ' '));
+  u.lang = 'en-US'; u.rate = .9;
+  speechSynthesis.speak(u);
+}
+function go(next) { step = next; render(); scrollTo(0, 0); }
+
+function render() {
+  const names = { words: '1. 단어·숙어', test: '2. 시험', result: '3. 채점 결과' };
+  $('main').innerHTML = '<nav class="steps">' + Object.entries(names).map(([k, v]) =>
+    `<button data-step="${k}" class="${k === step ? 'on' : ''}"${k === step ? ' aria-current="step"' : ''}${k === 'result' && !st.right ? ' disabled' : ''}>${v}</button>`).join('') + '</nav>'
+    + (step === 'words' ? words() : test());
+  $('bar').hidden = step !== 'test' || !!st.right;
+  count();
+}
+function words() {
+  const list = items => items.map(([w, ko]) => `<button class="w" data-say="${esc(w)}"><span>${esc(w)}</span><span>${esc(ko)}</span></button>`).join('');
+  return '<p class="lead">시험을 풀기 전에 1~8번 지문의 단어와 숙어를 먼저 외워요. 누르면 발음이 나와요.</p>'
+    + `<div class="row"><button class="btn sub" data-act="hide">${hideMeaning ? '뜻 보이기' : '뜻 가리기'}</button><button class="btn" data-step="test">시험 풀기</button></div>`
+    + `<div class="vs${hideMeaning ? ' hide' : ''}">` + EXAM.map(q => `<section class="card"><h2>${q.n}번 지문</h2><h3>단어</h3>${list(q.words)}<h3>숙어·표현</h3>${list(q.idioms)}</section>`).join('') + '</div>';
+}
+function test() {
+  const done = !!st.right;
+  let h = '';
+  if (done) {
+    const good = st.right.filter(Boolean).length;
+    const points = EXAM.reduce((sum, q, i) => sum + (st.right[i] ? q.pt : 0), 0), total = EXAM.reduce((sum, q) => sum + q.pt, 0);
+    h += `<section class="card score">맞힌 문항 ${good} / ${EXAM.length}<b>${points}점</b>${total}점 만점<br>틀린 문항은 근거를 다시 찾아 풀어 보고, 자세한 해설은 선생님과 함께 확인해요.`
+      + `<div class="row">${good < EXAM.length ? '<button class="btn" data-act="wrong">틀린 문항만 다시 풀기</button>' : ''}<button class="btn sub" data-act="reset">처음부터 다시 풀기</button></div></section>`;
+  }
+  return h + EXAM.map((q, i) => {
+    const locked = done || (st.locked || []).includes(i);
+    const ok = done ? st.right[i] : locked;
+    return `<section class="q" id="q${q.n}"><div class="st">${q.n}. ${esc(q.stem)}${q.pt === 3 ? ' <em>[3점]</em>' : ''}</div>`
+      + `<p class="p">${esc(q.p).replace('____', '<span class="bl" role="img" aria-label="빈칸"></span>')}</p>`
+      + (q.notes.length ? `<p class="nt">${q.notes.map((n, k) => '*'.repeat(k + 1) + ' ' + esc(n[0]) + ': ' + esc(n[1])).join('&nbsp;&nbsp; ')}</p>` : '')
+      + '<div class="o">' + q.o.map((o, k) => {
+        const on = st.ans[i] === k + 1;
+        return `<button data-q="${i}" data-a="${k + 1}" aria-pressed="${on}"${locked ? ' disabled' : ''} class="${locked && on ? (ok ? 'good' : 'bad') : ''}"><span>${NO[k + 1]}</span><span>${esc(o)}</span></button>`;
+      }).join('') + '</div>'
+      + (locked ? `<p class="mark ${ok ? 'good' : 'bad'}">${ok ? '맞았어요' : st.ans[i] ? '틀렸어요' : '답을 고르지 않았어요'}</p>` : '') + '</section>';
+  }).join('');
+}
+function count() { $('count').textContent = `${EXAM.filter((_, i) => st.ans[i]).length} / ${EXAM.length} 문항 풀이`; }
+
+$('main').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.step) return go(b.dataset.step);
+  if (b.dataset.say) { b.classList.toggle('show'); return say(b.dataset.say); }
+  if (b.dataset.q) {
+    st.ans[+b.dataset.q] = +b.dataset.a;
+    for (const x of b.parentNode.children) x.setAttribute('aria-pressed', String(x === b));
+    count();
+    return save();
+  }
+  if (b.dataset.act === 'hide') { hideMeaning = !hideMeaning; return render(); }
+  if (b.dataset.act === 'wrong') {
+    st = { ans: st.ans.map((a, i) => st.right[i] ? a : 0), right: null, locked: EXAM.map((_, i) => i).filter(i => st.right[i]) };
+  } else st = { ans: [], right: null };
+  save();
+  go('test');
+};
+$('submit').onclick = async () => {
+  const left = EXAM.findIndex((_, i) => !st.ans[i]);
+  if (left >= 0) {
+    $('count').textContent = `${EXAM[left].n}번의 답을 골라 주세요.`;
+    return $('q' + EXAM[left].n).scrollIntoView({ behavior: 'smooth' });
+  }
+  $('submit').disabled = true;
+  try {
+    const cfg = window.MIDTERM_SUPABASE;
+    const res = await fetch(cfg.url + '/rest/v1/rpc/mini_mock_grade', {
+      method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_round: round, p_answers: EXAM.map((_, i) => st.ans[i]) })
+    });
+    const body = await res.json();
+    if (!res.ok || body.right?.length !== EXAM.length) throw new Error();
+    st = { ans: st.ans, right: body.right };
+    save();
+    go('result');
+  } catch {
+    $('count').textContent = '채점하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';
+  }
+  $('submit').disabled = false;
+};
+$('title').firstChild.textContent = `고2 영어 미니 모의고사 ${round}회`;
+$('pdf').href = round + '/test.pdf';
+$('pdf').download = `고2-미니모의고사-${round}회-시험지.pdf`;
+fetch(round + '/exam.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(data => {
+  EXAM = data;
+  if (st.right) step = 'result'; else if (st.ans.some(Boolean)) step = 'test';
+  render();
+}).catch(() => { $('main').textContent = '문제를 불러오지 못했어요. 잠시 후 다시 열어 주세요.'; });
+</script>
+</body>
+</html>

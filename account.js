@@ -119,7 +119,9 @@
       /* global menu, exam */
       const m = typeof menu === 'string' ? menu : null;
       const open = document.querySelector('#content iframe') || (typeof exam !== 'undefined' && exam);
-      return SECTIONS.includes(m) && open ? m : null;
+      // 미니모의고사 시간은 '모의고사'에 더해요. (서버의 과목 목록은 그대로)
+      const section = m === '미니모의고사' ? '모의고사' : m;
+      return SECTIONS.includes(section) && open ? section : null;
     } catch { return null; }
   }
   let lastActive = Date.now();

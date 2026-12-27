@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>미니 모의고사 · 교사용 해설</title>
+<script>if (!sessionStorage.getItem('midtermTeacher')) location.replace('../teacher.html');</script>
+<script src="../account/config.js?v=2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#eef3f8;color:#172b45;word-break:keep-all}
+button{font:inherit;cursor:pointer}
+header{background:#142b48;color:#fff;padding:16px max(16px,calc((100% - 980px)/2));display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}
+header a{color:#fff;background:#294665;border:1px solid #45617e;border-radius:8px;padding:6px 12px;text-decoration:none;font-size:14px}
+main{max-width:980px;margin:auto;padding:18px}
+.panel{background:#fff;border:1px solid #dce4ee;border-radius:14px;padding:20px 22px;margin-bottom:18px}
+h2{margin:0 0 10px;font-size:19px}h3{margin:22px 0 8px;font-size:16px;color:#142b48;border-left:4px solid #1768bb;padding-left:9px}
+p{margin:0 0 8px}.muted{color:#5b6f86;font-size:14.5px}
+.en{font-family:Georgia,"Times New Roman",serif;word-break:normal}
+.qnav{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-bottom:14px}
+.qnav button{border:1px solid #c4d0e0;background:#fff;border-radius:10px;padding:8px 2px;color:#173454;line-height:1.35}
+.qnav button b{display:block;font-size:17px}.qnav button.on{background:#142b48;border-color:#142b48;color:#fff}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools button,.pager button{border:1px solid #c4d0e0;background:#fff;border-radius:8px;padding:7px 14px;color:#173454}
+.tools button[aria-pressed=true]{background:#e6effa;border-color:#1768bb;font-weight:700}
+.tools .primary{background:#1768bb;border-color:#1768bb;color:#fff;font-weight:700}
+.passage{font-size:18px;line-height:1.8}.blank{display:inline-block;width:130px;border-bottom:1.5px solid #222;height:1em}
+.o{list-style:none;margin:12px 0 0;padding:0}.o li{padding:5px 10px;border-radius:7px}.o li.right{background:#e3f3e8;font-weight:700}
+.r{display:grid;grid-template-columns:30px 1fr;padding:7px 0}.r.first{border-top:1px solid #e6ecf3;padding-top:12px;margin-top:5px}
+.r>b{grid-row:1/3;color:#1768bb}.r .en{font-size:18.5px;line-height:1.5}.r .ko{color:#1f4f8f;font-size:15.5px}
+.r i{font-style:normal;font-weight:700;color:#c2410c}mark{background:#fff0a8;color:inherit;font-weight:700}
+.hideko .ko{color:transparent;background:#eef3f8;border-radius:5px;cursor:pointer}.hideko .ko *{color:transparent;background:none}
+.hideko .ko.show,.hideko .ko.show mark{color:#1f4f8f}.hideko .ko.show{background:none}.hideko .ko.show i{color:#c2410c}
+.wrong{list-style:none;margin:0;padding:0}.wrong li{padding:7px 0;border-bottom:1px solid #edf1f6}
+.words{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px}.words table{border-collapse:collapse;width:100%}.words td{border-bottom:1px solid #edf1f6;padding:4px 0;vertical-align:top}.words td:first-child{width:48%;padding-right:8px}
+.pager{display:flex;justify-content:space-between}.err{color:#b3261e;font-weight:700}
+@media(max-width:640px){main{padding:12px}.panel{padding:16px 14px}.qnav{grid-template-columns:repeat(4,1fr)}.words{grid-template-columns:1fr}.r{grid-template-columns:24px 1fr}.r .en{font-size:17px}}
+</style>
+</head>
+<body>
+<header><h1 id="title">고2 미니 모의고사 · 교사용 해설</h1><a href="./">수업자료 목록</a></header>
+<main id="app">선생님 확인 중…</main>
+<script>
+// 해설 파일은 잠겨 있어요. 선생님 비밀번호가 맞을 때 서버가 주는 열쇠로만 열립니다.
+const param = new URLSearchParams(location.search).get('round');
+const round = /^\d+$/.test(param) ? Number(param) : 1;
+const NO = ['', '①', '②', '③', '④', '⑤'];
+const $app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const line = s => esc(s).replace(/\[/g, '<mark>').replace(/\]/g, '</mark>').replace(/ \/ /g, ' <i>/</i> ');
+let EXAM = [], current = 0, hideKo = false, key = null;
+
+async function getKey() {
+  const cfg = window.MIDTERM_SUPABASE;
+  const res = await fetch(cfg.url + '/rest/v1/rpc/teacher_mini_mock', {
+    method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_tpw: sessionStorage.getItem('midtermTeacher'), p_round: round })
+  });
+  const body = await res.json();
+  if (body.error === 'bad_teacher_password') {
+    sessionStorage.removeItem('midtermTeacher');
+    location.replace('../teacher.html');
+  }
+  if (!res.ok || !body.key) throw new Error();
+  return crypto.subtle.importKey('raw', Uint8Array.from(atob(body.key), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
+}
+async function open(file) {
+  const res = await fetch('../mini/' + round + '/' + file);
+  if (!res.ok) throw new Error();
+  const data = await res.arrayBuffer();
+  return crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.slice(0, 12) }, key, data.slice(12));
+}
+
+function reading(q) {
+  let number = 0, begins = true;
+  return q.lines.map(([en, ko]) => {
+    const first = begins;
+    if (first) number++;
+    begins = /[.?!]”?\]?$/.test(en);
+    return `<div class="r${first ? ' first' : ''}"><b>${first ? number : ''}</b><div class="en">${line(en)}</div><div class="ko">${line(ko)}</div></div>`;
+  }).join('');
+}
+function table(items) { return '<table>' + items.map(([w, ko]) => `<tr><td class="en">${esc(w)}</td><td>${esc(ko)}</td></tr>`).join('') + '</table>'; }
+function render() {
+  const q = EXAM[current];
+  $app.innerHTML = '<nav class="qnav" aria-label="문항">' + EXAM.map((x, i) => `<button data-go="${i}" class="${i === current ? 'on' : ''}"${i === current ? ' aria-current="true"' : ''}><b>${x.n}번</b>정답 ${NO[x.ans]}</button>`).join('') + '</nav>'
+    + `<section class="panel"><div class="tools"><button class="primary" data-act="pdf">교사용 해설 PDF</button><button data-act="test">학생용 시험지 PDF</button><button data-act="ko" aria-pressed="${hideKo}">직독직해 해석 가리기</button></div><p class="err" id="err" role="alert"></p>`
+    + `<h2>${q.n}. ${esc(q.type)} <span class="muted">${q.pt}점</span></h2><p><b>요지</b> ${esc(q.gist)}</p>`
+    + `<p class="en passage">${esc(q.p).replace('____', '<span class="blank"></span>')}</p>`
+    + '<ol class="o en">' + q.o.map((o, i) => `<li class="${i + 1 === q.ans ? 'right' : ''}">${NO[i + 1]} ${esc(o)}</li>`).join('') + '</ol></section>'
+    + `<section class="panel"><h2>직독직해</h2><div id="lines" class="${hideKo ? 'hideko' : ''}">${reading(q)}</div></section>`
+    + `<section class="panel"><h2>정답과 오답</h2><h3>정답 ${NO[q.ans]} 근거</h3><p>${esc(q.why)}</p>`
+    + (q.pos ? `<p class="muted">빈칸 자리: ${esc(q.pos)} · 단서 방식: ${esc(q.how)}</p>` : '')
+    + '<h3>오답 풀이</h3><ul class="wrong">' + Object.entries(q.wrong).map(([n, t]) => `<li><b>${NO[n]}</b> <span class="en">${esc(q.o[n - 1])}</span><br>${esc(t)}</li>`).join('') + '</ul>'
+    + `<h3>자연스러운 해석</h3><p>${esc(q.ko)}</p><h3>단어와 숙어</h3><div class="words">${table(q.words)}${table(q.idioms)}</div></section>`
+    + `<nav class="pager">${current ? `<button data-go="${current - 1}">${q.n - 1}번</button>` : '<span></span>'}${current < EXAM.length - 1 ? `<button data-go="${current + 1}">${q.n + 1}번</button>` : ''}</nav>`;
+}
+function download(href, name) {
+  const a = document.createElement('a');
+  a.href = href; a.download = name;
+  a.click();
+}
+$app.onclick = async e => {
+  const ko = e.target.closest('.hideko .ko');
+  if (ko) return ko.classList.toggle('show');
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.go) { current = +b.dataset.go; render(); scrollTo(0, 0); }
+  else if (b.dataset.act === 'ko') {
+    hideKo = !hideKo;
+    b.setAttribute('aria-pressed', String(hideKo));
+    document.getElementById('lines').classList.toggle('hideko', hideKo);
+  } else if (b.dataset.act === 'test') download('../mini/' + round + '/test.pdf', `고2-미니모의고사-${round}회-시험지.pdf`);
+  else if (b.dataset.act === 'pdf') {
+    try {
+      const url = URL.createObjectURL(new Blob([await open('teacher-pdf.enc')], { type: 'application/pdf' }));
+      download(url, `고2-미니모의고사-${round}회-교사용-정답해설.pdf`);
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch { document.getElementById('err').textContent = 'PDF를 열지 못했어요. 잠시 후 다시 눌러 주세요.'; }
+  }
+};
+document.getElementById('title').textContent = `고2 미니 모의고사 ${round}회 · 교사용 해설`;
+(async () => {
+  try {
+    if (!sessionStorage.getItem('midtermTeacher')) return;
+    key = await getKey();
+    EXAM = JSON.parse(new TextDecoder().decode(await open('teacher.enc')));
+    render();
+  } catch { $app.innerHTML = '<div class="panel err">해설을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.</div>'; }
+})();
+</script>
+</body>
+</html>

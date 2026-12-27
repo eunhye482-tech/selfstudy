@@ -24,6 +24,7 @@ body{background:#eef3f8}h2,h3{margin:0 0 14px}header{position:relative} .hero{fo
 :is([data-subject=listening],[data-study-theme=listening]){--subject:#1555a0;--subject-soft:#e8f2ff;--subject-line:#aacaf1}
 :is([data-subject=mock],[data-study-theme=mock]){--subject:#584284;--subject-soft:#f1ebff;--subject-line:#c6b7e4}
 :is([data-subject=voca],[data-study-theme=voca]){--subject:#0f6b74;--subject-soft:#e3f5f4;--subject-line:#9fd4d2}
+:is([data-subject=mini],[data-study-theme=mini]){--subject:#56631a;--subject-soft:#f3f6df;--subject-line:#c9d190}
 .site-hero{padding:28px 16px 26px;text-align:center;background:radial-gradient(ellipse at 50% 5%,#235d9e,#122e54 76%);border-bottom:5px solid #f4c84e}
 .site-hero h1{margin:.35em 0 0;font:800 clamp(1.6rem,4.4vw,3rem)/1.12 system-ui,sans-serif;letter-spacing:.055em;text-wrap:balance}
 .site-hero .hero-subtitle{margin:9px 0 0;color:#f8d772;font-size:clamp(.95rem,2vw,1.15rem);font-weight:650}
@@ -35,7 +36,8 @@ body{background:#eef3f8}h2,h3{margin:0 0 14px}header{position:relative} .hero{fo
 @media(prefers-reduced-motion:reduce){.hero-book i{animation:none}}
 .study-shell{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:1440px}
 .study-main{min-width:0}.study-main .layout{display:block;margin-top:12px}.study-main #grades:not(:empty){display:flex;flex-direction:row;flex-wrap:wrap;margin-bottom:14px}
-.subject-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;background:#fff;border:1px solid #d7e2ee;border-radius:14px;padding:8px;box-shadow:0 8px 20px #143b6510}
+.subject-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;background:#fff;border:1px solid #d7e2ee;border-radius:14px;padding:8px;box-shadow:0 8px 20px #143b6510}
+@media(min-width:1000px){.subject-nav{grid-template-columns:repeat(8,minmax(0,1fr))}}
 .subject-nav button{text-align:center;min-width:0;min-height:44px;font-weight:650;background:transparent;border:1px solid transparent;border-bottom:3px solid transparent;border-radius:7px;color:#1c3555}
 .subject-nav button:hover{background:var(--subject-soft);color:var(--subject)}
 .subject-nav button.active{background:var(--subject-soft);color:var(--subject);border-bottom-color:var(--subject);box-shadow:inset 0 0 0 1px var(--subject-line)}
