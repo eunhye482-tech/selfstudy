@@ -14,7 +14,7 @@ const ELEM_MOCK_ROUNDS = 30;
 // 모의고사 > 중급에 보이는 중급 모의고사 회차 수 (mock/intermediate/1 ~ N)
 const MID_MOCK_ROUNDS = 30;
 // 미니모의고사 회차 수 (mini/1 ~ N). 교사용 해설 목록은 class/index.html 에 있어요
-const MINI_MOCK_ROUNDS = 32;
+const MINI_MOCK_ROUNDS = 39;
 // 말하기 페이지를 고칠 때마다 올려야 휴대폰에 저장된 예전 화면 대신 새 화면이 열려요
 const SPEAKING_VERSION = 'v2-1';
 let middleGrammarGrade = null;
