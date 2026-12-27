@@ -76,6 +76,13 @@ async function pdf(css, body, pages) {
   await page.setContent(`<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><style>${base}${css}</style>${body}`);
   await page.evaluate(() => document.fonts.ready);
   await page.emulateMedia({ media: 'print' });
+  // 한 쪽을 조금 넘는 부분만 살짝 줄여서 쪽수를 맞춥니다. (A4 여백을 뺀 높이 276mm = 1043px)
+  const small = await page.evaluate(() => [...document.querySelectorAll('.pg')].map(section => {
+    let zoom = 1;
+    while (zoom > .86 && section.getBoundingClientRect().height > 1036) section.style.zoom = zoom = +(zoom - .01).toFixed(2);
+    return zoom;
+  }));
+  if (Math.min(...small) < 1) console.log('줄인 쪽:', small.join(' '));
   const wide = await page.evaluate(() => [...document.querySelectorAll('.e,.k,.cols,.vs')].filter(x => x.scrollWidth > x.clientWidth).map(x => x.textContent.slice(0, 60)));
   if (wide.length) throw new Error('한 줄을 넘어요: ' + wide.join('\n'));
   const file = await page.pdf({ format: 'A4', printBackground: true, margin: { top: '11mm', bottom: '10mm', left: '11mm', right: '11mm' } });
