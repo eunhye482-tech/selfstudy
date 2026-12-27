@@ -52,7 +52,7 @@ h3.year{margin:18px 0 8px;font-size:17px;color:#142b48;border-bottom:2px solid #
 <script>
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 // 미니 모의고사 회차 수. 늘릴 때는 listening.js 의 MINI_MOCK_ROUNDS 도 함께 바꿔요
-const MINI_MOCK_ROUNDS = 5;
+const MINI_MOCK_ROUNDS = 11;
 document.getElementById('mini').innerHTML = Array.from({ length: MINI_MOCK_ROUNDS }, (_, i) => '<a href="mini.html?round=' + (i + 1) + '">' + (i + 1) + '회</a>').join('');
 let ALL = [], grade = sessionStorage.getItem('classGrade') || '고2';
 function draw() {
