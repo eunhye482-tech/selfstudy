@@ -50,3 +50,11 @@
 - 학생 명단과 비밀번호는 환경 변수 대신 선생님 화면(`teacher.html`)에서 관리합니다.
 - 로그인 화면은 학습 화면(`grade1/`) 위에 바로 뜹니다. `login.html` 은 그쪽으로 넘겨 줍니다.
 - 단어장은 독해 단어장과 화면 위 '내 단어장', 화면 아래 '단어 저장' 버튼이 모두 같은 단어장을 씁니다.
+
+## 미니모의고사 교사용 해설
+
+저장소가 공개라서 정답과 해설은 `mini/<회차>/teacher.enc`, `teacher-pdf.enc`처럼 잠근 파일로만 올립니다. 여는 열쇠와 정답은 Supabase의 `mini_mock` 표에 있고, 선생님 비밀번호가 맞을 때만 `class/mini.html`이 받아 와요.
+
+- 서버 설정: [mini-mock.sql](mini-mock.sql) (선생님 비밀번호를 바꿔도 다시 실행할 필요 없어요)
+- 새 회차: `mini_mock`에 `round`, `answers`를 넣어 열쇠를 만든 뒤 `scripts/build-mini.mjs`를 실행하고, `listening.js`의 `MINI_MOCK_ROUNDS`와 `class/index.html` 목록을 늘립니다.
+- 정답이 든 문항 원본(JSON)과 열쇠는 저장소에 올리지 마세요.

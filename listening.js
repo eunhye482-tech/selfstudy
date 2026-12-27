@@ -13,6 +13,8 @@ const $=id=>document.getElementById(id);let menu='듣기',level='고급',exam=nu
 const ELEM_MOCK_ROUNDS = 30;
 // 모의고사 > 중급에 보이는 중급 모의고사 회차 수 (mock/intermediate/1 ~ N)
 const MID_MOCK_ROUNDS = 30;
+// 미니모의고사 회차 수 (mini/1 ~ N). 교사용 해설 목록은 class/index.html 에 있어요
+const MINI_MOCK_ROUNDS = 1;
 // 말하기 페이지를 고칠 때마다 올려야 휴대폰에 저장된 예전 화면 대신 새 화면이 열려요
 const SPEAKING_VERSION = 'v2-1';
 let middleGrammarGrade = null;
@@ -23,7 +25,8 @@ function title(e){let [y,m]=e.date.split('-');return `${y}년 ${+m}월 Level ${c
 function leave(){if(exam&&!result&&answers.some(Boolean)&&!confirm('작성 중인 답안을 버리고 이동할까요?'))return false;document.querySelector('audio')?.pause();stopPronunciation();exam=null;return true}
 const subjects = {
   '문법': ['Grammar','grammar'], '독해': ['Reading','reading'], '말하기': ['Speaking','speaking'],
-  '쓰기': ['Writing','writing'], '듣기': ['Listening','listening'], '모의고사': ['Mock Tests','mock'], 'Voca': ['Voca','voca']
+  '쓰기': ['Writing','writing'], '듣기': ['Listening','listening'], '모의고사': ['Mock Tests','mock'], 'Voca': ['Voca','voca'],
+  '미니모의고사': ['미니모의고사','mini']
 };
 
 function subjectFrame(content, frame) {
@@ -48,7 +51,7 @@ function render() {
     if (leave()) {
       if (item !== menu) {
         if (item === '독해' || item === '문법' || item === '모의고사' || item === 'Voca') level = null;
-        else if (menu === '독해' || menu === '문법' || menu === '모의고사' || menu === 'Voca') level = '고급';
+        else if (menu === '독해' || menu === '문법' || menu === '모의고사' || menu === 'Voca' || menu === '미니모의고사') level = '고급';
         middleGrammarGrade = null;
         mockGrade = null;
       }
@@ -62,7 +65,7 @@ function render() {
   }));
   const levels = menu === 'Voca' || menu === '독해' ? ['초급', '중급', '고급']
     : menu === '모의고사' ? ['초급', '중급', '고급'] : ['초급', '중급', '고급', '성인'];
-  nav('levels', levels, level, item => {
+  nav('levels', menu === '미니모의고사' ? [] : levels, level, item => {
     if (leave()) {
       if (level !== item) {
         middleGrammarGrade = null;
@@ -216,6 +219,26 @@ function render() {
       : level === '고급' && mockGrade === null ? 'Level을 선택하세요.'
       : (level === '고급' ? '고급 Level ' + mockGrade + ' ' : level + ' ') + '모의고사 준비 중';
     content.append(message);
+    return;
+  }
+  if (menu === '미니모의고사') {
+    // 고2 미니 모의고사 (mini/index.html?round=). 난이도 없이 회차만 고릅니다
+    const heading = document.createElement('h2');
+    heading.textContent = subjects[menu][0];
+    content.append(heading);
+    if (!(mockGrade >= 1 && mockGrade <= MINI_MOCK_ROUNDS)) mockGrade = 1;
+    for (let round = 1; round <= MINI_MOCK_ROUNDS; round++) {
+      $('grades').append(btn('고2 ' + round + '회', () => {
+        if (mockGrade === round) return;
+        mockGrade = round;
+        render();
+      }, mockGrade === round));
+    }
+    const mini = document.createElement('iframe');
+    mini.src = '../mini/index.html?round=' + mockGrade + (guestMode ? '&mode=guest' : '');
+    mini.title = '고2 미니 모의고사 ' + mockGrade + '회';
+    mini.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
+    content.append(mini);
     return;
   }
   if (menu === '말하기') {
