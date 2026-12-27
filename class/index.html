@@ -29,6 +29,9 @@ h3.year{margin:18px 0 8px;font-size:17px;color:#142b48;border-bottom:2px solid #
 .chips a:hover{background:#1768bb;color:#fff;border-color:#1768bb}
 .chips a span{color:#7a8ca2;margin-left:4px;font-size:12px}
 .chips a:hover span{color:#dfe9f5}
+.rounds{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.rounds a{text-align:center;padding:9px 4px;border:1px solid #c4d0e0;border-radius:10px;text-decoration:none;color:#173454;font-weight:700}
+.rounds a:hover{background:#1768bb;border-color:#1768bb;color:#fff}
 </style>
 </head>
 <body>
@@ -37,7 +40,8 @@ h3.year{margin:18px 0 8px;font-size:17px;color:#142b48;border-bottom:2px solid #
   <section class="panel">
     <h2>고2 미니 모의고사 · 교사용 해설</h2>
     <p class="muted">정답 → 직독직해(영어 한 줄, 해석 한 줄) → 정답 근거와 오답 풀이 → 단어·숙어 순서예요. 교사용 PDF도 안에서 받을 수 있어요.</p>
-    <a class="item" href="mini.html?round=1"><b>1회</b><span class="muted">주제 2 · 제목 2 · 빈칸 추론 4</span></a>
+    <p class="muted">한 회는 주제 2 · 제목 2 · 빈칸 추론 4문항이에요.</p>
+    <div class="rounds" id="mini"></div>
   </section>
   <section class="panel">
     <h2>영어 모의고사 · 수업형</h2>
@@ -47,6 +51,9 @@ h3.year{margin:18px 0 8px;font-size:17px;color:#142b48;border-bottom:2px solid #
 </main>
 <script>
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+// 미니 모의고사 회차 수. 늘릴 때는 listening.js 의 MINI_MOCK_ROUNDS 도 함께 바꿔요
+const MINI_MOCK_ROUNDS = 5;
+document.getElementById('mini').innerHTML = Array.from({ length: MINI_MOCK_ROUNDS }, (_, i) => '<a href="mini.html?round=' + (i + 1) + '">' + (i + 1) + '회</a>').join('');
 let ALL = [], grade = sessionStorage.getItem('classGrade') || '고2';
 function draw() {
   const grades = ['고1', '고2', '고3'];

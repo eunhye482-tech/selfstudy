@@ -56,5 +56,5 @@
 저장소가 공개라서 정답과 해설은 `mini/<회차>/teacher.enc`, `teacher-pdf.enc`처럼 잠근 파일로만 올립니다. 여는 열쇠와 정답은 Supabase의 `mini_mock` 표에 있고, 선생님 비밀번호가 맞을 때만 `class/mini.html`이 받아 와요.
 
 - 서버 설정: [mini-mock.sql](mini-mock.sql) (선생님 비밀번호를 바꿔도 다시 실행할 필요 없어요)
-- 새 회차: `mini_mock`에 `round`, `answers`를 넣어 열쇠를 만든 뒤 `scripts/build-mini.mjs`를 실행하고, `listening.js`의 `MINI_MOCK_ROUNDS`와 `class/index.html` 목록을 늘립니다.
+- 새 회차: `mini_mock`에 `round`, `answers`를 넣어 열쇠를 만든 뒤 `scripts/build-mini.mjs`를 실행하고, `listening.js`의 `MINI_MOCK_ROUNDS`와 `class/index.html`의 `MINI_MOCK_ROUNDS`를 늘립니다.
 - 정답이 든 문항 원본(JSON)과 열쇠는 저장소에 올리지 마세요.
