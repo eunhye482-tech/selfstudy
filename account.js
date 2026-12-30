@@ -227,6 +227,133 @@
     book.words.splice(index, 1);
     saveBooks(books);
   }
+  // 단어장 하나를 A4 PDF 파일로 내려받아요. 글꼴 파일을 싣지 않으려고 이 기기의 한글 글꼴로
+  // 쪽을 그린 그림을 넣습니다(PDF 안에서 글자를 선택하거나 검색할 수는 없어요).
+  async function exportBookPdf(book) {
+    const W = 595, H = 842, SCALE = 2.5, LEFT = 40, RIGHT = 555, BOTTOM = 795;
+    const WORD_X = 76, WORD_W = 190, MEAN_X = 280, MEAN_W = RIGHT - MEAN_X, LINE = 17;
+    const FONT = '"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(W * SCALE);
+    canvas.height = Math.round(H * SCALE);
+    const ctx = canvas.getContext('2d');
+    ctx.scale(SCALE, SCALE);
+    ctx.textBaseline = 'alphabetic';
+    const setFont = (size, weight) => { ctx.font = (weight || 400) + ' ' + size + 'px ' + FONT; };
+    const wordFont = () => setFont(12.5, 700);
+    const meanFont = () => setFont(12);
+    function wrap(text, width) {
+      const lines = [];
+      let line = '';
+      // 띄어쓰기에서 줄을 바꾸고, 한 덩어리가 칸보다 길면 글자 단위로 나눠요.
+      for (const part of String(text || '').replace(/\s+/g, ' ').trim().match(/\S+ ?/g) || []) {
+        if (ctx.measureText((line + part).trimEnd()).width <= width) { line += part; continue; }
+        if (line) lines.push(line.trimEnd());
+        line = '';
+        for (const ch of part) {
+          if (line && ctx.measureText((line + ch).trimEnd()).width > width) { lines.push(line); line = ''; }
+          line += ch;
+        }
+      }
+      if (line.trim()) lines.push(line.trimEnd());
+      return lines.length ? lines : [''];
+    }
+    // 1) 줄 높이를 재서 쪽을 나눠요.
+    setFont(20, 700);
+    const title = wrap(book.name, RIGHT - LEFT);
+    const firstTop = 60 + title.length * 26 + 22;
+    const pages = [[]];
+    let y = firstTop;
+    book.words.forEach(([word, meaning], i) => {
+      wordFont();
+      const w = wrap(word, WORD_W);
+      meanFont();
+      const m = wrap(meaning, MEAN_W);
+      const height = Math.max(w.length, m.length) * LINE + 10;
+      if (y + height > BOTTOM && pages[pages.length - 1].length) { pages.push([]); y = 66; }
+      pages[pages.length - 1].push({ n: i + 1, w, m, y, height });
+      y += height;
+    });
+    // 2) 쪽마다 그려서 JPEG로 만들어요.
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const date = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+    const images = [];
+    for (let p = 0; p < pages.length; p++) {
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, W, H);
+      let top = 66;
+      if (p === 0) {
+        ctx.fillStyle = '#172b45';
+        setFont(20, 700);
+        title.forEach((t, i) => ctx.fillText(t, LEFT, 60 + i * 26));
+        ctx.fillStyle = '#66798d';
+        setFont(11);
+        ctx.fillText('단어 ' + book.words.length + '개 · ' + date, LEFT, 60 + title.length * 26 - 6);
+        top = firstTop;
+      }
+      ctx.fillStyle = '#365775';
+      ctx.fillRect(LEFT, top - 2, RIGHT - LEFT, 1.2);
+      for (const row of pages[p]) {
+        const base = row.y + 17;
+        ctx.fillStyle = '#8496a8';
+        setFont(10);
+        ctx.fillText(String(row.n), LEFT + 4, base);
+        ctx.fillStyle = '#172b45';
+        wordFont();
+        row.w.forEach((t, i) => ctx.fillText(t, WORD_X, base + i * LINE));
+        meanFont();
+        row.m.forEach((t, i) => ctx.fillText(t, MEAN_X, base + i * LINE));
+        ctx.fillStyle = '#dce4ee';
+        ctx.fillRect(LEFT, row.y + row.height - 1, RIGHT - LEFT, 0.7);
+      }
+      ctx.fillStyle = '#8496a8';
+      setFont(10);
+      ctx.textAlign = 'center';
+      ctx.fillText((p + 1) + ' / ' + pages.length, W / 2, 820);
+      ctx.textAlign = 'left';
+      const blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.88));
+      if (!blob) throw new Error('PDF를 만들지 못했어요.');
+      images.push(new Uint8Array(await blob.arrayBuffer()));
+    }
+    // 3) 그림을 한 쪽씩 담은 PDF 파일을 써요.
+    const parts = [], offsets = [];
+    let size = 0;
+    const encoder = new TextEncoder();
+    const put = data => {
+      const bytes = typeof data === 'string' ? encoder.encode(data) : data;
+      parts.push(bytes);
+      size += bytes.length;
+    };
+    const object = (id, ...body) => {
+      offsets[id] = size;
+      put(id + ' 0 obj\n');
+      body.forEach(put);
+      put('\nendobj\n');
+    };
+    put('%PDF-1.4\n');
+    object(1, '<</Type/Catalog/Pages 2 0 R>>');
+    object(2, '<</Type/Pages/Count ' + images.length + '/Kids[' + images.map((_, i) => (3 + i * 3) + ' 0 R').join(' ') + ']>>');
+    images.forEach((jpg, i) => {
+      const id = 3 + i * 3;
+      const draw = 'q ' + W + ' 0 0 ' + H + ' 0 0 cm /Im Do Q';
+      object(id, '<</Type/Page/Parent 2 0 R/MediaBox[0 0 ' + W + ' ' + H + ']/Resources<</XObject<</Im ' + (id + 2) + ' 0 R>>>>/Contents ' + (id + 1) + ' 0 R>>');
+      object(id + 1, '<</Length ' + draw.length + '>>\nstream\n' + draw + '\nendstream');
+      object(id + 2, '<</Type/XObject/Subtype/Image/Width ' + canvas.width + '/Height ' + canvas.height
+        + '/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ' + jpg.length + '>>\nstream\n', jpg, '\nendstream');
+    });
+    const xref = size;
+    put('xref\n0 ' + offsets.length + '\n0000000000 65535 f \n'
+      + offsets.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')
+      + 'trailer\n<</Size ' + offsets.length + '/Root 1 0 R>>\nstartxref\n' + xref + '\n%%EOF\n');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob(parts, { type: 'application/pdf' }));
+    link.download = book.name.replace(/[\\/:*?"<>|\s]+/g, ' ').trim() + ' ' + date + '.pdf';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  }
   const bookListeners = [];
   function booksChanged() {
     // 열려 있는 독해 화면은 브라우저의 storage 이벤트로 새 단어장을 읽어요(reading/study.js).
@@ -570,7 +697,23 @@
       if (books.some(b => b.name === keep)) select.value = keep;
       const groups = books.map(b => {
         const group = el('section');
-        group.append(el('h3', '', b.name + ' (' + b.words.length + ')'));
+        const heading = el('h3', '', b.name + ' (' + b.words.length + ') ');
+        if (b.words.length) {
+          const pdf = el('button', '', '📄 PDF로 내보내기');
+          pdf.type = 'button';
+          pdf.setAttribute('aria-label', b.name + ' PDF로 내보내기');
+          pdf.onclick = async () => {
+            pdf.disabled = true;
+            status.textContent = 'PDF를 만드는 중이에요.';
+            try {
+              await exportBookPdf(b);
+              status.textContent = 'PDF 파일을 내려받았어요. 다운로드 폴더에서 확인해 주세요.';
+            } catch (ex) { status.textContent = 'PDF를 만들지 못했어요. 다시 눌러 주세요.'; }
+            pdf.disabled = false;
+          };
+          heading.append(pdf);
+        }
+        group.append(heading);
         const list = el('ul');
         b.words.forEach(([word, meaning], i) => {
           const li = el('li', '', word + (meaning ? ' · ' + meaning : '') + ' ');
